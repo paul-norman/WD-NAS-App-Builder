@@ -20,16 +20,16 @@ Install the model-specific .bin package through the WD Dashboard, enable the app
 
 ## Usage
 
-Create an archive on the NAS:
+Upload a tar.gz archive to the NAS. It should as a minimum contain
 
-```sh
-umask 077
-tar -czf /tmp/ssh-keys.tar.gz -C /home/root .ssh
+```
+.ssh
+ \authorized_keys
 ```
 
-Transfer it securely to your computer, upload it through the application and remove temporary copies when no longer needed. Uploading does not immediately restore files. Select Restore now or leave the app enabled for automatic restoration after reboot.
+Upload it through the application. Uploading does not immediately restore files. Select Restore now and/or leave the app enabled for automatic restoration after reboot.
 
-Archives must contain only regular files and directories under .ssh, with no symbolic or hard links or special files. Limits: 512 KiB compressed, 2 MiB decompressed TAR, 1024 entries. The stored archive is not encrypted; protect copies containing private keys.
+Archives must contain only regular files and directories under .ssh, with no symbolic or hard links or special files. Limits: 512 kiB compressed, 2 MiB Gzip decompressed Tar, 1024 entries. The stored archive is not encrypted; protect copies containing private keys.
 
 Deleting the archive does not delete restored SSH files. Restoration replaces included files individually, not as a single atomic directory transaction.
 
