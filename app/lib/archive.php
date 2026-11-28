@@ -7,7 +7,9 @@ function tarNumber(string $field): int {
     if ($field === '' || !preg_match('/^[0-7]{1,11}$/D', $field)) {
         throw new RuntimeException('Invalid TAR number');
     }
-    return (int) octdec($field);
+    $number = octdec($field);
+    if ($number > PHP_INT_MAX) throw new RuntimeException('TAR number out of range');
+    return (int) $number;
 }
 
 function readExact($stream, int $length): string {
@@ -52,6 +54,7 @@ function readSshArchive(string $archive): array {
                     throw new RuntimeException('Invalid TAR ending');
                 }
                 $total += 512;
+                if ($total > $limit) throw new RuntimeException('Archive exceeds size limit');
                 while (!gzeof($stream)) {
                     $tail = gzread($stream, 8192);
                     if ($tail === false || ($tail === '' && !gzeof($stream))) {
@@ -94,6 +97,7 @@ function readSshArchive(string $archive): array {
                 throw new RuntimeException('Duplicate or invalid entry');
             }
             $size = tarNumber(substr($header, 124, 12));
+            if ($size > $limit - $total) throw new RuntimeException('Invalid entry size');
             $padded = (int) (ceil($size / 512) * 512);
             if ($padded > $limit - $total || ($type === '5' && $size !== 0)) {
                 throw new RuntimeException('Invalid entry size');
