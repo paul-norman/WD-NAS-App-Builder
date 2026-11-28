@@ -20,4 +20,5 @@ for script in "$APP_PATH"/*.sh; do chmod 755 "$script"; done
 umask 022
 mkdir -p "$APP_WEB_PATH"
 ln -sf "$APP_PATH/web/index.php" "$APP_WEB_PATH/index.php"
+ln -sf "$APP_PATH/web/logo.svg" "$APP_WEB_PATH/logo.svg"
 log "SshAutoKey web path and private storage initialized"
