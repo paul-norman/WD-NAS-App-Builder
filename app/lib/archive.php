@@ -29,6 +29,10 @@ function readSshArchive(string $archive): array {
     if (!is_file($archive) || is_link($archive) || filesize($archive) > $compressedLimit) {
         throw new RuntimeException('Invalid archive or archive too large');
     }
+    $magic = file_get_contents($archive, false, null, 0, 3);
+    if ($magic !== "\x1f\x8b\x08") {
+        throw new RuntimeException('Expected gzip-compressed TAR archive');
+    }
     $stream = gzopen($archive, 'rb');
     if (!$stream) {
         throw new RuntimeException('Cannot open archive');
