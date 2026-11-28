@@ -12,7 +12,7 @@ Restore root SSH keys automatically after WD My Cloud OS5 startup, and on demand
 - No modifications to WD startup scripts or additional software dependencies.
 
 ## Screenshot
-<img width="1179" height="1715" alt="image" src="https://github.com/user-attachments/assets/261fb922-29fa-4184-bd02-14dbc480ce17" />
+<img width="530" height="783" alt="SSH Auto Key Screenshot" src="https://github.com/user-attachments/assets/261fb922-29fa-4184-bd02-14dbc480ce17" />
 
 ## Installation
 
