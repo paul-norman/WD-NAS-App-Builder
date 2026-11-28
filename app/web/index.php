@@ -61,10 +61,10 @@ $csrf = h($_SESSION['sak_csrf']);
 <title>SSH Auto Key</title>
 <style>
 body{font:16px system-ui,sans-serif;max-width:760px;margin:30px auto;padding:0 20px;color:#222;background:#fff}
-header{display:flex;align-items:center;justify-content:space-between}section{border:1px solid #ddd;border-radius:6px;padding:18px;margin:18px 0}button,input{font:inherit}button{padding:8px 14px;cursor:pointer}button:disabled{cursor:default}form{margin:10px 0}small{color:#555}.actions{display:flex;gap:12px;flex-wrap:wrap}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+header h1{display:flex;align-items:center;gap:12px}header h1 img{width:48px;height:48px}header{display:flex;align-items:center;justify-content:space-between}section{border:1px solid #ddd;border-radius:6px;padding:18px;margin:18px 0}button,input{font:inherit}button{padding:8px 14px;cursor:pointer}button:disabled{cursor:default}form{margin:10px 0}small{color:#555}.actions{display:flex;gap:12px;flex-wrap:wrap}pre{white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head>
 <body>
-<header><h1>SSH Auto Key</h1><form method="post"><input type="hidden" name="sak_auth_action" value="logout"><input type="hidden" name="sak_auth_csrf" value="<?= $csrf ?>"><button>Sign out</button></form></header>
+<header><h1><img src="logo.svg" alt="">SSH Auto Key</h1><form method="post"><input type="hidden" name="sak_auth_action" value="logout"><input type="hidden" name="sak_auth_csrf" value="<?= $csrf ?>"><button>Sign out</button></form></header>
 <?php if ($message !== ''): ?><p role="status"><?= h($message) ?></p><?php endif; ?>
 <section><h2>Stored archive</h2>
 <p><?= $exists ? 'ssh-keys.tar.gz (' . (string)filesize($archive) . ' bytes)' : 'No archive configured.' ?></p>
@@ -83,7 +83,7 @@ header{display:flex;align-items:center;justify-content:space-between}section{bor
 <form method="post"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="action" value="restore"><button <?= $exists ? '' : 'disabled' ?>>Restore now</button></form>
 <form method="post" id="delete"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="confirm_delete" value="0"><button <?= $exists ? '' : 'disabled' ?>>Delete archive</button></form>
 </div></section>
-<footer><small>SSH Auto Key v0.1.0</small></footer>
+<footer><small>SSH Auto Key v0.1.1</small></footer>
 <script>
 document.getElementById('upload').addEventListener('submit', function(e) {
     this.elements.overwrite.value = '0';
