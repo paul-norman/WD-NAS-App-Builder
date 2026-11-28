@@ -1,5 +1,5 @@
 #!/bin/sh
-# Readiness-only prototype: deliberately does not restore files yet.
+# Wait for WD startup before restoring SSH files.
 set -eu
 umask 077
 nas_ready() {
@@ -18,4 +18,4 @@ while ! nas_ready; do
     sleep 2
     remaining=$((remaining - 1))
 done
-printf '%s NAS startup ready (diagnostic only)\n' "$(date)"
+exec php "$(dirname "$0")/restore_cli.php" auto
