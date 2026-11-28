@@ -26,4 +26,4 @@ Implementation and tests are pending. Do not use raw tar extraction on uploaded 
 
 ## Upload and replacement
 
-Accept arbitrary filenames ending in .tar.gz or .tgz. Verify actual gzip format and validate TAR contents, not just the extension or browser MIME type. Both compressed and decompressed limits are 2 MiB. Store internally as ssh-keys.tar.gz. If an archive exists, require one explicit overwrite confirmation, enforced server-side. Preserve the existing archive on cancellation or validation failure; replace atomically under the shared restoration lock. Uploading does not itself restore SSH files.
+Accept arbitrary filenames ending in .tar.gz or .tgz. Verify actual gzip format and validate TAR contents, not just the extension or browser MIME type. The compressed limit is 512 KiB and the decompressed TAR limit is 2 MiB. Store internally as ssh-keys.tar.gz. If an archive exists, require one explicit overwrite confirmation, enforced server-side. Preserve the existing archive on cancellation or validation failure; replace atomically under the shared restoration lock. Uploading does not itself restore SSH files.
