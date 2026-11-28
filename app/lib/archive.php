@@ -35,6 +35,8 @@ function readSshArchive(string $archive): array {
     if ($magic !== "\x1f\x8b\x08") {
         throw new RuntimeException('Expected gzip-compressed TAR archive');
     }
+    // gzread can accept a stream with a missing gzip trailer.
+    // Check integrity after bounded decompression, not before it.
     $stream = gzopen($archive, 'rb');
     if (!$stream) {
         throw new RuntimeException('Cannot open archive');
@@ -109,6 +111,10 @@ function readSshArchive(string $archive): array {
     } finally {
         gzclose($stream);
     }
+    $output = [];
+    $status = 1;
+    exec('gzip -t < ' . escapeshellarg($archive) . ' 2>&1', $output, $status);
+    if ($status !== 0) throw new RuntimeException('Invalid or truncated gzip archive');
     if (!$entries) throw new RuntimeException('Empty archive');
     foreach ($entries as $name => $entry) {
         for ($parent = dirname($name); $parent !== '.'; $parent = dirname($parent)) {
