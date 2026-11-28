@@ -24,8 +24,9 @@ function readExact($stream, int $length): string {
 
 // Return validated entries in memory; SSH archives should be small.
 function readSshArchive(string $archive): array {
+    $compressedLimit = 512 * 1024;
     $limit = 2 * 1024 * 1024;
-    if (!is_file($archive) || is_link($archive) || filesize($archive) > $limit) {
+    if (!is_file($archive) || is_link($archive) || filesize($archive) > $compressedLimit) {
         throw new RuntimeException('Invalid archive or archive too large');
     }
     $stream = gzopen($archive, 'rb');
