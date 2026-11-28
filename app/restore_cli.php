@@ -10,10 +10,12 @@ if (!is_dir($dir) || is_link($dir)) exit(1);
 $lock = fopen($dir . '/restore.lock', 'c');
 if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) exit(1);
 try {
+    if (file_exists($dir . '/disabled')) throw new RuntimeException('Application is stopped');
     $done = '/tmp/SshAutoKey.done';
     if ($mode === 'auto' && file_exists($done)) exit(0);
     $archive = $dir . '/ssh-keys.tar.gz';
     if (!file_exists($archive)) {
+        if ($mode === 'manual') throw new RuntimeException('No archive configured');
         $status = 'No archive configured';
     } else {
         restoreSshArchive($archive);
