@@ -39,7 +39,7 @@ function bm_auth_gate(): void {
             && (string)$_SERVER['SERVER_PORT'] === '8543';
     }
     if (!$https) {
-        http_response_code(403); exit('BackupManager requires HTTPS.');
+        http_response_code(403); exit('Backup Manager requires HTTPS.');
     }
     ini_set('session.use_strict_mode', '1');
     ini_set('session.cookie_httponly', '1');
@@ -80,7 +80,7 @@ function bm_auth_gate(): void {
     $csrf=htmlspecialchars($_SESSION['bm_csrf'], ENT_QUOTES, 'UTF-8');
     $heading=$admin === null ? 'Administrator setup' : 'Administrator login';
     $action=$admin === null ? 'setup' : 'login';
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BackupManager login</title><style>body{font:16px system-ui;max-width:420px;margin:8vh auto;padding:20px}input,button{display:block;margin:12px 0;padding:10px;width:100%;box-sizing:border-box}</style></head><body><h1>BackupManager</h1><h2>'.htmlspecialchars($heading,ENT_QUOTES,'UTF-8').'</h2>';
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Backup Manager login</title><style>body{font:16px system-ui;max-width:420px;margin:8vh auto;padding:20px}h1{display:flex;align-items:center;gap:12px}input,button{display:block;margin:12px 0;padding:10px;width:100%;box-sizing:border-box}</style></head><body><h1><img src="logo.svg" alt="" width="48" height="48">Backup Manager</h1><h2>'.htmlspecialchars($heading,ENT_QUOTES,'UTF-8').'</h2>';
     if ($error !== '') echo '<p role="alert">'.htmlspecialchars($error,ENT_QUOTES,'UTF-8').'</p>';
     echo '<form method="post"><input type="hidden" name="bm_auth_action" value="'.$action.'"><input type="hidden" name="bm_auth_csrf" value="'.$csrf.'">';
     if ($admin === null) echo '<label>One-time setup code<input name="setup_token" autocomplete="off" required></label>';
