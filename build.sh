@@ -100,10 +100,11 @@ fi
 # Stage only the NAS-installable runtime payload.
 cp -a "$APP_SOURCE" "$BUILDER_APP"
 rm -rf -- "$BUILDER_APP/development"
-chmod +x "$BUILDER_APP/build.sh"
+find "$BUILDER_APP" -type f -name '*.sh' -exec chmod a+x {} +
+chmod a+x "$BUILDER_APP/bin/usbmount-overlay" "$BUILDER_APP/bin/usbmount-wrapper"
 
 # Check the staged copy is identical to the source, apart from the
-# executable bit applied to build.sh and excluded development tests.
+# executable permissions applied to shell scripts and excluded development tests.
 diff -qr \
     --exclude=build.sh --exclude=development \
     "$APP_SOURCE" "$BUILDER_APP" ||
