@@ -214,7 +214,7 @@ function edm_auth_consume_setup_token($providedToken)
     return true;
 }
 
-function edm_auth_write_admin($password)
+function edm_auth_write_admin($password, $currentPassword = null)
 {
     $dataPath = edm_auth_data_path();
     $path = $dataPath . '/admin.json';
@@ -239,8 +239,19 @@ function edm_auth_write_admin($password)
             || !flock($lock, LOCK_EX)) {
             throw new RuntimeException('Could not secure authentication lock.');
         }
-        if (file_exists($path)) {
-            throw new RuntimeException('Administrator account has already been configured.');
+        $admin = edm_auth_read_admin();
+        if ($currentPassword === null) {
+            if ($admin !== null) {
+                throw new RuntimeException('Administrator account has already been configured.');
+            }
+        } else {
+            if (!edm_auth_is_authenticated() || $admin === null
+                || !password_verify($currentPassword, $admin['password_hash'])) {
+                throw new RuntimeException('The current password was not recognised.');
+            }
+            if (strlen($password) < 12 || strlen($password) > 72 || strpos($password, "\0") !== false) {
+                throw new RuntimeException('Choose a password of at least 12 characters and no more than 72 bytes.');
+            }
         }
 
         $hash = password_hash($password, PASSWORD_DEFAULT);
@@ -249,7 +260,7 @@ function edm_auth_write_admin($password)
         }
         $json = json_encode(array(
             'password_hash' => $hash,
-            'created_at' => time()
+            'created_at' => $admin === null ? time() : $admin['created_at']
         ), JSON_PRETTY_PRINT);
         if ($json === false) {
             throw new RuntimeException('Administrator configuration could not be encoded.');
@@ -263,8 +274,14 @@ function edm_auth_write_admin($password)
             $written = file_put_contents($temporary, $json . "\n", LOCK_EX);
             if ($written === false || $written !== strlen($json . "\n")
                 || !chown($temporary, 0) || !chgrp($temporary, 0)
-                || !chmod($temporary, 0600)
-                || !rename($temporary, $path)) {
+                || !chmod($temporary, 0600)) {
+                throw new RuntimeException('Could not safely save administrator credentials.');
+            }
+            if ($currentPassword !== null) {
+                edm_auth_rotate_session_epoch();
+                $_SESSION['auth_epoch'] = edm_auth_read_session_epoch();
+            }
+            if (!rename($temporary, $path)) {
                 throw new RuntimeException('Could not safely save administrator credentials.');
             }
         } finally {
