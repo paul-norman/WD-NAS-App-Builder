@@ -49,9 +49,27 @@ function bm_auth_gate(): void {
     if (!isset($_SESSION['bm_csrf'])) $_SESSION['bm_csrf'] = bin2hex(random_bytes(24));
     $admin = bm_read_admin();
     $error = '';
+    $authenticated = $admin !== null && !empty($_SESSION['bm_authenticated']);
+    $changePassword = $authenticated && (($_GET['account'] ?? '') === 'password' || ($_POST['bm_auth_action'] ?? '') === 'change-password');
+    header('Cache-Control: no-store');
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['bm_auth_action'])) {
         if (!hash_equals($_SESSION['bm_csrf'], (string)($_POST['bm_auth_csrf'] ?? ''))) $error='Invalid request token.';
-        elseif ($_POST['bm_auth_action'] === 'logout') {
+        elseif ($_POST['bm_auth_action'] === 'change-password' && $authenticated) {
+            $password = (string)($_POST['new_password'] ?? '');
+            if (!password_verify((string)($_POST['current_password'] ?? ''), $admin['hash'])) {
+                $error = 'Incorrect current password.';
+            } elseif (strlen($password) < 12 || strlen($password) > 72) {
+                $error = 'New password must be 12 to 72 bytes long.';
+            } elseif ($password !== (string)($_POST['confirm_password'] ?? '')) {
+                $error = 'New passwords do not match.';
+            } else {
+                bm_save_admin($password);
+                $_SESSION = [];
+                session_regenerate_id(true);
+                header('Location: ?', true, 303);
+                exit;
+            }
+        } elseif ($_POST['bm_auth_action'] === 'logout') {
             $_SESSION = []; session_regenerate_id(true);
             header('Location: ?', true, 303);
             exit;
@@ -75,14 +93,24 @@ function bm_auth_gate(): void {
             } else $error='Invalid password.';
         }
     }
-    if ($admin !== null && !empty($_SESSION['bm_authenticated'])) return;
+    if ($authenticated && !$changePassword) {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['bm_auth_action'])) {
+            http_response_code(403);
+            exit('Invalid authentication request.');
+        }
+        return;
+    }
     header('Content-Type: text/html; charset=utf-8');
     $csrf=htmlspecialchars($_SESSION['bm_csrf'], ENT_QUOTES, 'UTF-8');
-    $heading=$admin === null ? 'Administrator setup' : 'Administrator login';
-    $action=$admin === null ? 'setup' : 'login';
+    $heading=$changePassword ? 'Change Password' : ($admin === null ? 'Administrator setup' : 'Administrator login');
+    $action=$changePassword ? 'change-password' : ($admin === null ? 'setup' : 'login');
     echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Backup Manager login</title><style>body{font:16px system-ui;max-width:420px;margin:8vh auto;padding:20px}h1{display:flex;align-items:center;gap:12px}input,button{display:block;margin:12px 0;padding:10px;width:100%;box-sizing:border-box}</style></head><body><h1><img src="logo.svg" alt="" width="48" height="48">Backup Manager</h1><h2>'.htmlspecialchars($heading,ENT_QUOTES,'UTF-8').'</h2>';
     if ($error !== '') echo '<p role="alert">'.htmlspecialchars($error,ENT_QUOTES,'UTF-8').'</p>';
     echo '<form method="post"><input type="hidden" name="bm_auth_action" value="'.$action.'"><input type="hidden" name="bm_auth_csrf" value="'.$csrf.'">';
+    if ($changePassword) {
+        echo '<label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label><label>New password<input type="password" name="new_password" autocomplete="new-password" minlength="12" required></label><label>Confirm new password<input type="password" name="confirm_password" autocomplete="new-password" minlength="12" required></label><p>You will need to sign in again after changing your password.</p><button>Change Password</button><a href="?">Cancel</a></form></body></html>';
+        exit;
+    }
     if ($admin === null) echo '<label>One-time setup code<input name="setup_token" autocomplete="off" required></label>';
     echo '<label>Password<input type="password" name="password" autocomplete="'.($admin===null?'new-password':'current-password').'" required></label><button>'.($admin===null?'Create administrator':'Sign in').'</button></form></body></html>';
     exit;
