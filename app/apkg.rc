@@ -1,9 +1,9 @@
 Package: SshAutoKey
-Version: 1.0.0
+Version: 1.1.0
 Packager: Local
 Description: Restore root SSH keys after WD My Cloud OS5 startup
 Icon: logo.svg
-AddonShowName: SSH Auto Key
+AddonShowName: Ssh Auto-Key
 AddonIndexPage: index.php
 CenterType: 0
 UserControl: 1
