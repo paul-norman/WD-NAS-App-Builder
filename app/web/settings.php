@@ -124,7 +124,8 @@ header('Referrer-Policy: same-origin');
 <title>Settings · Encrypted Disk Manager</title>
 <style>
 body{margin:0;background:#f3f5f6;color:#20272c;font:16px/1.5 Arial,Helvetica,sans-serif}
-header{background:#fff;border-bottom:1px solid #d9dfe2;padding:18px 24px}
+header{background:#fff;border-bottom:1px solid #d9dfe2;padding:18px 24px;display:flex;align-items:center;gap:14px}
+header img{width:58px;height:58px;object-fit:contain;flex-shrink:0}
 main{max-width:780px;margin:24px auto;padding:0 18px}
 .panel{background:#fff;border:1px solid #d9dfe2;border-radius:8px;padding:20px;margin-bottom:18px}
 h1{font-size:1.4rem;margin:0}h2{font-size:1.15rem;margin:0 0 8px}
@@ -145,7 +146,7 @@ button{margin-top:16px;padding:10px 15px;border:0;border-radius:5px;background:#
 </style>
 </head>
 <body>
-<header><h1>Encrypted Disk Manager<?php if (edm_app_version() !== ''): ?> · v<?php echo edm_settings_h(edm_app_version()); ?><?php endif; ?> · Settings</h1></header>
+<header><img src="logo.svg" alt=""><h1>Encrypted Disk Manager<?php if (edm_app_version() !== ''): ?> · v<?php echo edm_settings_h(edm_app_version()); ?><?php endif; ?> · Settings</h1></header>
 <main>
 <p><a href="index.php">← Return to Encrypted Disk Manager</a></p>
 <?php if ($error !== ''): ?><p class="error"><?php echo edm_settings_h($error); ?></p><?php endif; ?>
