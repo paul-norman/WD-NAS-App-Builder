@@ -1,4 +1,4 @@
-# SSH Auto Key
+# Ssh Auto-Key
 
 Restore root SSH keys automatically after WD My Cloud OS5 startup, and on demand.
 
@@ -17,6 +17,10 @@ Restore root SSH keys automatically after WD My Cloud OS5 startup, and on demand
 ## Installation
 
 Install the model-specific .bin package through the WD Dashboard, enable the app and select Configure. Retrieve the initial administrator setup code over SSH from the application's private data directory (on EX4100: /mnt/HD/HD_a2/Nas_Prog/_SshAutoKey/setup-token). Set an administrator password.
+
+## Changing the administrator password
+
+Select Change Password beside Sign out. Enter the current password, a new password of at least 12 characters, and confirmation. Other existing authenticated sessions are not automatically revoked.
 
 ## Usage
 
