@@ -9,13 +9,14 @@ set -Eeuo pipefail
 BM_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_SOURCE="$BM_ROOT/app"
 
-STAGE="${BUILDER_STAGE:-$HOME/Nextcloud/src/BackupManager_Staging}"
+STAGE="${STAGE_OVERRIDE:-${BUILDER_STAGE:-$BM_ROOT/../BackupManager_Staging}}"
 BUILDER_APP="$STAGE/apps/BackupManager"
 HELPERS="$STAGE/apps/build_helpers.sh"
 APKG_HELPERS="$STAGE/apps/apkg_helpers.sh"
 
 DOCKER_IMAGE="wd_builder:latest"
-MODEL="${MODEL_OVERRIDE:-WDMyCloudEX4100}"
+MODELS_ARMHF=(WDCloud WDMyCloud WDMyCloudMirror WDMyCloudEX4100 WDMyCloudEX2100 MyCloudEX2Ultra)
+MODELS_AMD64=(MyCloudPR4100 MyCloudPR2100 WDMyCloudDL4100 WDMyCloudDL2100)
 
 VERSION="$(awk -F: '/^Version:/ {
     gsub(/^[ \t]+|[ \t]+$/, "", $2); print $2
@@ -42,7 +43,7 @@ die() {
 
 echo "Backup Manager standalone build"
 echo "Version: $VERSION"
-echo "Model:   $MODEL"
+echo "Models:  ${MODELS_ARMHF[*]} ${MODELS_AMD64[*]}"
 echo "Source:  $APP_SOURCE"
 echo "Stage:   $STAGE"
 
@@ -65,7 +66,7 @@ sudo docker image inspect "$DOCKER_IMAGE" >/dev/null ||
 # Refuse unexpected paths or a builder workspace that resolves to the
 # original WD-NAS-App-Builder checkout.
 STAGE_REAL="$(realpath "$STAGE")"
-ORIGINAL_BUILDER="${ORIGINAL_BUILDER:-$HOME/NextCloud/src/WD-NAS-App-Builder-main}"
+ORIGINAL_BUILDER="${ORIGINAL_BUILDER:-$BM_ROOT/../WD-NAS-App-Builder}"
 
 [[ ! -e "$ORIGINAL_BUILDER" || "$STAGE_REAL" != "$(realpath "$ORIGINAL_BUILDER")" ]] ||
     die "Refusing to use the original builder workspace."
@@ -73,11 +74,8 @@ ORIGINAL_BUILDER="${ORIGINAL_BUILDER:-$HOME/NextCloud/src/WD-NAS-App-Builder-mai
 [[ "$STAGE_REAL" != "$BM_ROOT" ]] ||
     die "Builder staging directory must be separate from the BackupManager checkout."
 
-# Limit the model to names supported by this builder.
-case " WDCloud WDMyCloud WDMyCloudMirror WDMyCloudEX4100 WDMyCloudEX2100 MyCloudEX2Ultra MyCloudPR4100 MyCloudPR2100 WDMyCloudDL4100 WDMyCloudDL2100 " in
-    *" $MODEL "*) ;;
-    *) die "Unsupported model name: $MODEL" ;;
-esac
+[[ "$(basename "$STAGE_REAL")" == BackupManager_Staging* ]] ||
+    die "Unexpected staging directory."
 
 # Never silently replace an already-published standalone release.
 [[ ! -e "$FINAL_RELEASE" ]] ||
@@ -130,17 +128,16 @@ echo "Starting Docker build..."
 
 sudo docker run --rm \
     -v "$STAGE:/data" \
-    -e MODEL_OVERRIDE="$MODEL" \
     -w /data/apps/BackupManager \
     "$DOCKER_IMAGE" \
     /bin/bash -lc './build.sh'
 
 # Check expected outputs before publishing.
-ARCHIVE="$STAGE_RELEASE/BackupManager_${VERSION}_armhf.tar.gz"
-BINARY="$STAGE_RELEASE/BackupManager_${VERSION}_${MODEL}.bin"
-
-[[ -s "$ARCHIVE" ]] || die "ARM archive was not produced."
-[[ -s "$BINARY" ]] || die "Model package was not produced."
+ARTIFACTS=()
+for ARCH in armhf amd64; do
+ARCHIVE="$STAGE_RELEASE/BackupManager_${VERSION}_${ARCH}.tar.gz"
+[[ -s "$ARCHIVE" ]] || die "Archive was not produced: $ARCH"
+ARTIFACTS+=("$ARCHIVE")
 
 # Verify executable permissions as stored in the actual archive.
 for script in install.sh init.sh start.sh stop.sh clean.sh preinst.sh remove.sh; do
@@ -150,14 +147,14 @@ for script in install.sh init.sh start.sh stop.sh clean.sh preinst.sh remove.sh;
         die "Packaged lifecycle script is not executable: $script ($mode)"
 done
 
-gzip -t "$ARCHIVE" || die "ARM archive failed gzip integrity check."
+gzip -t "$ARCHIVE" || die "architecture archive failed gzip integrity check."
 
 # Read the archive listing once. Piping tar into grep -q under pipefail can
 # produce a false failure when grep exits early and tar receives SIGPIPE.
 ARCHIVE_LIST="$(tar -tzf "$ARCHIVE")" ||
-    die "Could not read ARM archive contents."
+    die "Could not read architecture archive contents."
 
-for required in web/index.php lib/auth.php init.sh install.sh apkg.rc; do
+for required in web/index.php web/logo.svg lib/auth.php init.sh install.sh apkg.rc; do
     if ! grep -Eq "(^|/)${required}$" <<< "$ARCHIVE_LIST"; then
         die "Required runtime file missing from archive: $required"
     fi
@@ -166,6 +163,13 @@ done
 if grep -E '(^|/)(\\.git|development|packages)(/|$)' <<< "$ARCHIVE_LIST" >/dev/null; then
     die "Archive contains unwanted Git, development or package content."
 fi
+
+done
+for MODEL in "${MODELS_ARMHF[@]}" "${MODELS_AMD64[@]}"; do
+    BINARY="$STAGE_RELEASE/BackupManager_${VERSION}_${MODEL}.bin"
+    [[ -s "$BINARY" ]] || die "Model package was not produced: $MODEL"
+    ARTIFACTS+=("$BINARY")
+done
 
 # Verify the build helper restored the app's build script.
 [[ -f "$BUILDER_APP/build.sh" ]] ||
@@ -178,7 +182,7 @@ PUBLISH_TMP="$BM_ROOT/releases/.${VERSION}.tmp-$STAMP"
 [[ ! -e "$PUBLISH_TMP" ]] || die "Temporary publish directory already exists."
 
 mkdir -p "$PUBLISH_TMP"
-cp -a "$ARCHIVE" "$BINARY" "$PUBLISH_TMP/"
+cp -a "${ARTIFACTS[@]}" "$PUBLISH_TMP/"
 
 mkdir -p "$BM_ROOT/releases"
 mv "$PUBLISH_TMP" "$FINAL_RELEASE"
