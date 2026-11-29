@@ -83,7 +83,7 @@ header h1{display:flex;align-items:center;gap:12px}header h1 img{width:48px;heig
 <form method="post"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="action" value="restore"><button <?= $exists ? '' : 'disabled' ?>>Restore now</button></form>
 <form method="post" id="delete"><input type="hidden" name="csrf" value="<?= $csrf ?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="confirm_delete" value="0"><button <?= $exists ? '' : 'disabled' ?>>Delete archive</button></form>
 </div></section>
-<footer><small>Ssh Auto-Key v1.0.0</small></footer>
+<footer><small>Ssh Auto-Key v1.1.0</small></footer>
 <script>
 document.getElementById('upload').addEventListener('submit', function(e) {
     this.elements.overwrite.value = '0';
