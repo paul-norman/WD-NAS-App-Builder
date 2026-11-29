@@ -56,6 +56,7 @@ echo "Stage:   $STAGE"
 [[ -f "$HELPERS" ]] || die "Builder build_helpers.sh is missing at $HELPERS. Set BUILDER_STAGE to the existing builder workspace."
 [[ -f "$APKG_HELPERS" ]] || die "Builder apkg_helpers.sh is missing."
 [[ -f "$STAGE/build.sh" ]] || die "Builder root build.sh is missing."
+[[ -x "$STAGE/mksapkg-OS5" ]] || die "Builder mksapkg-OS5 is missing or not executable. Set its permissions to 755 in staging."
 [[ -d "$STAGE/apps" ]] || die "Builder apps directory is missing."
 
 # Confirm Docker and the required image before changing staging contents.
@@ -94,7 +95,7 @@ fi
 if [[ -e "$STAGE_RELEASE" ]]; then
     [[ ! -e "$RELEASE_BACKUP" ]] || die "Release backup destination already exists."
     mkdir -p "$(dirname "$RELEASE_BACKUP")"
-    cp -a "$STAGE_RELEASE" "$RELEASE_BACKUP"
+    mv "$STAGE_RELEASE" "$RELEASE_BACKUP"
     echo "Preserved previous staging release: $RELEASE_BACKUP"
 fi
 
