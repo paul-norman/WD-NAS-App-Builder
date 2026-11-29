@@ -127,11 +127,22 @@ fi
 echo
 echo "Starting Docker build..."
 
+BUILD_STATUS=0
 sudo docker run --rm \
     -v "$STAGE:/data" \
     -w /data/apps/BackupManager \
     "$DOCKER_IMAGE" \
-    /bin/bash -lc './build.sh'
+    /bin/bash -lc './build.sh' || BUILD_STATUS=$?
+
+# Docker runs as root; return generated staging files to the invoking user.
+sudo chown -R "$(id -u):$(id -g)" "$BUILDER_APP" "$STAGE/packages/BackupManager" 2>/dev/null || {
+    for generated in "$BUILDER_APP" "$STAGE/packages/BackupManager"; do
+        if [[ -e "$generated" ]]; then
+            sudo chown -R "$(id -u):$(id -g)" "$generated" || die "Could not restore staging ownership."
+        fi
+    done
+}
+[[ "$BUILD_STATUS" -eq 0 ]] || die "Docker build failed ($BUILD_STATUS)."
 
 # Check expected outputs before publishing.
 ARTIFACTS=()
