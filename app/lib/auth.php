@@ -56,6 +56,19 @@ function sak_auth_gate(): void {
             $_SESSION = []; session_regenerate_id(true);
             header('Location: ?', true, 303);
             exit;
+        } elseif ($_POST['sak_auth_action'] === 'change_password' && $admin !== null && !empty($_SESSION['sak_authenticated'])) {
+            $current = (string)($_POST['current_password'] ?? '');
+            $password = (string)($_POST['password'] ?? '');
+            if (!password_verify($current, $admin['hash'])) $error = 'Current password is incorrect.';
+            elseif (strlen($password) < 12) $error = 'New password must contain at least 12 characters.';
+            elseif ($password !== (string)($_POST['confirm_password'] ?? '')) $error = 'New passwords do not match.';
+            else {
+                sak_save_admin($password);
+                session_regenerate_id(true);
+                $_SESSION['sak_message'] = 'Password changed successfully.';
+                header('Location: ?', true, 303);
+                exit;
+            }
         } elseif ($_POST['sak_auth_action'] === 'setup' && $admin === null) {
             $tokenPath = sak_token_file();
             $token = !is_link($tokenPath) && is_file($tokenPath) ? trim((string)file_get_contents($tokenPath)) : '';
@@ -76,12 +89,20 @@ function sak_auth_gate(): void {
             } else $error='Invalid password.';
         }
     }
-    if ($admin !== null && !empty($_SESSION['sak_authenticated'])) return;
+    if ($admin !== null && !empty($_SESSION['sak_authenticated'])) {
+        if (($_GET['view'] ?? '') !== 'password' && ($_POST['sak_auth_action'] ?? '') !== 'change_password') return;
+        header('Cache-Control: no-store');
+        $csrf = htmlspecialchars($_SESSION['sak_csrf'], ENT_QUOTES, 'UTF-8');
+        echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ssh Auto-Key - Change Password</title><style>body{font:16px system-ui;max-width:420px;margin:8vh auto;padding:20px}h1{display:flex;align-items:center;gap:12px}h1 img{width:48px;height:48px}input,button{display:block;margin:12px 0;padding:10px;width:100%;box-sizing:border-box}</style></head><body><h1><img src="logo.svg" alt="">Ssh Auto-Key</h1><h2>Change Password</h2>';
+        if ($error !== '') echo '<p role="alert">'.htmlspecialchars($error, ENT_QUOTES, 'UTF-8').'</p>';
+        echo '<form method="post" action="?view=password"><input type="hidden" name="sak_auth_action" value="change_password"><input type="hidden" name="sak_auth_csrf" value="'.$csrf.'"><label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label><label>New password<input type="password" name="password" autocomplete="new-password" minlength="12" required></label><label>Confirm new password<input type="password" name="confirm_password" autocomplete="new-password" minlength="12" required></label><button>Change Password</button></form><a href="?">Cancel</a></body></html>';
+        exit;
+    }
     header('Content-Type: text/html; charset=utf-8');
     $csrf=htmlspecialchars($_SESSION['sak_csrf'], ENT_QUOTES, 'UTF-8');
     $heading=$admin === null ? 'Administrator setup' : 'Administrator login';
     $action=$admin === null ? 'setup' : 'login';
-    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SshAutoKey login</title><style>body{font:16px system-ui;max-width:420px;margin:8vh auto;padding:20px}input,button{display:block;margin:12px 0;padding:10px;width:100%;box-sizing:border-box}</style></head><body><h1>SshAutoKey</h1><h2>'.htmlspecialchars($heading,ENT_QUOTES,'UTF-8').'</h2>';
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Ssh Auto-Key login</title><style>body{font:16px system-ui;max-width:420px;margin:8vh auto;padding:20px}h1{display:flex;align-items:center;gap:12px}h1 img{width:48px;height:48px}input,button{display:block;margin:12px 0;padding:10px;width:100%;box-sizing:border-box}</style></head><body><h1><img src="logo.svg" alt="">Ssh Auto-Key</h1><h2>'.htmlspecialchars($heading,ENT_QUOTES,'UTF-8').'</h2>';
     if ($error !== '') echo '<p role="alert">'.htmlspecialchars($error,ENT_QUOTES,'UTF-8').'</p>';
     echo '<form method="post"><input type="hidden" name="sak_auth_action" value="'.$action.'"><input type="hidden" name="sak_auth_csrf" value="'.$csrf.'">';
     if ($admin === null) echo '<label>One-time setup code<input name="setup_token" autocomplete="off" required></label>';
