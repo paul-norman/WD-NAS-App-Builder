@@ -1,5 +1,5 @@
 # Backup Manager
-Incremental Backups on the WD Ex4100/OS5 NAS
+Incremental backups for WD My Cloud OS5 NAS devices
 
 Intended for WD My Cloud OS5, initially targeting the WD MyCloud EX4100 model (armhf - Marvell Armada).
 
@@ -10,12 +10,15 @@ Intended for WD My Cloud OS5, initially targeting the WD MyCloud EX4100 model (a
 - Save per-destination source selections to `<mount>/.backupmanager/config.json` using the filesystem UUID.
 - List existing `backup_YYYYMMDD_HHMMSS` snapshots, newest first.
 - Show timestamps as local NAS time without UTC conversion.
-- Keep Start Backup disabled until the backup engine is implemented; show invalid/missing configuration status.
+- Run incremental rsync backups with hard-linked snapshots; require a valid destination configuration.
+- Start and stop backups, view snapshot status and inspect backup logs.
+- Administrator sign-in over HTTPS, with Change Password and Sign Out controls.
+- Per-destination share selection and backup filters.
 
 ## Important deployment note
 If you choose to install this it is _at your own risk_: **Be sure and have backups of your data before embarking**.
 
-This is a simple PHP based application that manages backups using 'rsync' in a manner similar to Apple's Time Machine, where incremental backups happen after the first complete backup. It uses Hard Links so files are copied from backup to backup without additional disk space being consumed. While it writes per-disk configuration to the attached backup disk, the pruning function acts globally, when used. If there is not enough space on the disk the oldest backup is removed and it will try again.
+This is a simple PHP based application that manages backups using 'rsync' in a manner similar to Apple's Time Machine, where incremental backups happen after the first complete backup. Unchanged files are hard-linked between snapshots, avoiding duplicate file data; new and changed files require additional space. While it writes per-disk configuration to the attached backup disk, the pruning function acts globally, when used. If there is not enough space on the disk the oldest backup is removed and it will try again.
 
 The config directory on the attached disk is created only when saving a configuration, and only on the target disk. Backup and log directories are not created during discovery but on creation of the backup.
 
@@ -41,3 +44,20 @@ The application knows it 'owns' the disk by writing a configuration there.
 A wide range of options to prune the backups on the selected disk
 <img width="959" height="786" alt="Pruning" src="https://github.com/user-attachments/assets/a5b35241-90c2-4750-8e10-f56bcfac8e6c" />
 
+
+## Supported build targets (v1.1.0)
+
+| Architecture | Models |
+| --- | --- |
+| armhf | WDCloud, WDMyCloud, WDMyCloudMirror, WDMyCloudEX4100, WDMyCloudEX2100, MyCloudEX2Ultra |
+| amd64 | MyCloudPR4100, MyCloudPR2100, WDMyCloudDL4100, WDMyCloudDL2100 |
+
+Minimum firmware: 5.27.157. Installation, password change and incremental backup have been tested on the EX4100; other targets have been built but not hardware-tested.
+
+## Building
+
+Use the WD-NAS-App-Builder and a separate sibling `BackupManager_Staging` directory with the `wd_builder:latest` Docker image. Ensure the staging `mksapkg-OS5` utility is executable. Run `./build.sh` as a normal user with sudo access for Docker. The build restores ownership of generated staging files and writes ten model installers and two architecture archives to `releases/<version>/`, printing SHA-256 checksums. Release binaries are distributed as GitHub Release assets rather than committed to Git.
+
+## Changing the administrator password
+
+Select **Change Password** beside **Sign Out**, enter the current password and confirm the new password. After a successful change, sign in again using the new password. The current session is ended; other existing sessions are not explicitly revoked.
