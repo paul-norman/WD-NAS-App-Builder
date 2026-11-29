@@ -8,7 +8,7 @@ set -Eeuo pipefail
 EDM_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_SOURCE="$EDM_ROOT/app"
 
-STAGE="/home/steven/Nextcloud/src/EncDiskManager-build-0.5.2"
+STAGE="${STAGE_OVERRIDE:-$EDM_ROOT/../EncDiskManager_Staging}"
 BUILDER_APP="$STAGE/apps/EncDiskManager"
 HELPERS="$STAGE/apps/build_helpers.sh"
 APKG_HELPERS="$STAGE/apps/apkg_helpers.sh"
@@ -62,12 +62,12 @@ sudo docker image inspect "$DOCKER_IMAGE" >/dev/null ||
 # Refuse unexpected paths or a builder workspace that resolves to the
 # original WD-NAS-App-Builder checkout.
 STAGE_REAL="$(realpath "$STAGE")"
-ORIGINAL_BUILDER="/home/steven/Nextcloud/src/WD-NAS-App-Builder-main"
+ORIGINAL_BUILDER="$EDM_ROOT/../WD-NAS-App-Builder"
 
 [[ "$STAGE_REAL" != "$(realpath "$ORIGINAL_BUILDER")" ]] ||
     die "Refusing to use the original builder workspace."
 
-[[ "$(basename "$STAGE_REAL")" == "EncDiskManager-build-0.5.2" ]] ||
+[[ "$(basename "$STAGE_REAL")" == EncDiskManager_Staging* ]] ||
     die "Unexpected staging directory."
 
 # Limit the model to names supported by this builder.
@@ -99,12 +99,14 @@ fi
 
 # Stage only the NAS-installable runtime payload.
 cp -a "$APP_SOURCE" "$BUILDER_APP"
-chmod +x "$BUILDER_APP/build.sh"
+rm -rf -- "$BUILDER_APP/development"
+find "$BUILDER_APP" -type f -name '*.sh' -exec chmod a+x {} +
+chmod a+x "$BUILDER_APP/bin/usbmount-overlay" "$BUILDER_APP/bin/usbmount-wrapper"
 
 # Check the staged copy is identical to the source, apart from the
-# executable bit applied to build.sh.
+# executable permissions applied to shell scripts and excluded development tests.
 diff -qr \
-    --exclude=build.sh \
+    --exclude=build.sh --exclude=development \
     "$APP_SOURCE" "$BUILDER_APP" ||
     die "Staged app differs from standalone app source."
 
