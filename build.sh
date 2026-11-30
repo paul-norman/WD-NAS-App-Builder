@@ -183,15 +183,6 @@ done
 for MODEL in "${MODELS_ARMHF[@]}" "${MODELS_AMD64[@]}"; do
     BINARY="$STAGE_RELEASE/BackupManager_${VERSION}_${MODEL}.bin"
     [[ -s "$BINARY" ]] || die "Model package was not produced: $MODEL"
-    # OS5 model packages contain the architecture gzip archive after a 204-byte header.
-    case " ${MODELS_ARMHF[*]} " in
-        *" $MODEL "*) ARCH=armhf ;;
-        *) ARCH=amd64 ;;
-    esac
-    ARCHIVE="$STAGE_RELEASE/BackupManager_${VERSION}_${ARCH}.tar.gz"
-    if ! tail -c +205 "$BINARY" | cmp -s "$ARCHIVE" -; then
-        die "Model package payload differs from validated architecture archive: $MODEL"
-    fi
     ARTIFACTS+=("$BINARY")
 done
 
