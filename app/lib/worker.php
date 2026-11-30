@@ -13,7 +13,12 @@ $uuid = $argv[1] ?? '';
 $id = $argv[2] ?? '';
 $lock = null;
 try {
-    $lock = bm_job_lock($uuid);
+    // The submitting request briefly holds the lock while launching us.
+    for ($attempt = 0; $attempt < 100; $attempt++) {
+        $lock = bm_job_lock($uuid);
+        if ($lock !== null) break;
+        usleep(100000);
+    }
     if ($lock === null) exit(1);
     $state = bm_job_read($uuid);
     if ($state === null || ($state['id'] ?? '') !== $id || ($state['status'] ?? '') !== 'queued') exit(1);
