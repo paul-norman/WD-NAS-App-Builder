@@ -138,3 +138,18 @@ function bm_job_status(string $uuid): ?array {
 function bm_job_busy(?array $state): bool {
     return in_array($state['status'] ?? '', ['queued', 'running'], true);
 }
+
+function bm_job_cancel_path(string $uuid, string $id): string {
+    if (!preg_match('/^[a-f0-9]{32}$/D', $id)) throw new RuntimeException('Invalid job ID.');
+    return bm_job_path($uuid) . '-' . $id . '.cancel';
+}
+
+function bm_job_request_stop(string $uuid, string $mount): bool {
+    $state = bm_job_read($uuid);
+    if (!bm_job_busy($state) || $state['operation'] !== 'backup' || $state['mount'] !== $mount) return false;
+    if (file_put_contents(bm_job_cancel_path($uuid, $state['id']), 'stop', LOCK_EX) === false) {
+        throw new RuntimeException('Cannot record stop request.');
+    }
+    bm_stop_backup($mount);
+    return true;
+}
