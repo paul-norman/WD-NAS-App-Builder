@@ -16,7 +16,9 @@ if (!isset($disks[$selected])) $selected = (count($disks) ? key($disks) : '');
 if (($_GET['action'] ?? '') === 'backup-status') {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    echo json_encode(['running' => $selected !== '' && bm_backup_running($selected),
+    $statusUuid = $selected !== '' ? diskUuid($disks[$selected]['device']) : null;
+    $job = $statusUuid !== null ? bm_job_status($statusUuid) : null;
+    echo json_encode(['job' => $job, 'running' => $selected !== '' && bm_backup_running($selected),
         'snapshot' => $selected !== '' ? bm_running_snapshot($selected) : null,
         'statuses' => $selected !== '' ? array_reduce(snapshots($selected), static function ($out, $b) use ($selected) { $out[$b['name']] = bm_snapshot_status($selected, $b['name']); return $out; }, []) : [],
         'free' => $selected !== '' && disk_free_space($selected) !== false ? bmSize((float) disk_free_space($selected)) : 'Unavailable']);
@@ -179,9 +181,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'backu
 }
 $checked = $config['sources'] ?? [];
 $backups = $selected !== '' ? snapshots($selected) : [];
+$job = $uuid !== null ? bm_job_status($uuid) : null;
+$busy = bm_job_busy($job);
 $running = $selected !== '' && bm_backup_running($selected);
+if (!$busy && $job !== null && $message === '' && $error === '') {
+    if ($job['status'] === 'complete') $message = $job['message'];
+    elseif (in_array($job['status'], ['error', 'interrupted'], true)) $error = $job['message'];
+}
 $runningSnapshot = $running ? bm_running_snapshot($selected) : null;
-$activeTab = 'backups';
+$activeTab = in_array($_GET['tab'] ?? '', ['backups','configuration','pruning'], true) ? $_GET['tab'] : 'backups';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     if ($action === 'save' || $action === 'backfill') $activeTab = 'configuration';
@@ -198,6 +206,7 @@ if ($selected !== '' && $config !== null && $uuid !== null && ($config['filesyst
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backup Manager</title>
 <style>body{font:15px system-ui,sans-serif;background:#f5f7fa;color:#1d2939;margin:0}main{max-width:950px;margin:35px auto;padding:0 18px}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.brand{display:flex;align-items:center;gap:12px}.brand h1{margin:0}.account-actions{display:flex;align-items:center;gap:8px}h1{font-size:26px}h2{font-size:19px;margin-top:0}.panel{background:white;border:1px solid #e0e5ec;border-radius:12px;padding:22px;margin:18px 0}select,button{font:inherit;padding:9px 12px;border-radius:7px;border:1px solid #b8c1cc}select{width:100%;max-width:650px}button{background:#165caa;color:white;border-color:#165caa;cursor:pointer}form.backup-actions{display:inline-block;margin:0}#stop-form{display:inline-block;margin:0 0 0 10px}#stop-form[hidden]{display:none}form.delete-form{display:inline}button.delete{background:#b42318;border-color:#b42318;padding:6px 11px}button.delete:disabled{background:#d5d9df;border-color:#d5d9df}button.stop{background:#b42318;border-color:#b42318;margin-left:10px}button.stop:disabled{background:#d5d9df;border-color:#d5d9df}button:disabled{background:#d5d9df;border-color:#d5d9df;color:#697586;cursor:not-allowed}.spinner{display:none;width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-3px;margin-right:8px;animation:bm-spin .7s linear infinite}button.is-running .spinner{display:inline-block}@keyframes bm-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spinner{animation-duration:2s}}.muted{color:#667085}.warn{color:#a15c00}.good{color:#167047}.error{color:#b42318}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #e7eaf0;padding:11px 8px}th{color:#667085}.sort-heading{background:none;border:0;color:inherit;font-weight:inherit;padding:0;cursor:pointer;text-align:left}.sort-heading:hover{text-decoration:underline}.sort-heading:focus-visible{outline:2px solid #165caa;outline-offset:4px}.sort-arrow{font-size:11px;margin-left:4px}label.share{display:flex;gap:12px;align-items:center;padding:10px;border-bottom:1px solid #eee}code{font-size:12px;overflow-wrap:anywhere}.small{font-size:13px}.backup-controls{margin-top:18px}.tabs{display:flex;gap:0;margin-top:20px;border-bottom:1px solid #d0d5dd}.tabs .tab{background:transparent;color:#667085;border:0;border-bottom:3px solid transparent;border-radius:0;padding:12px 18px;margin-bottom:-1px;font-weight:600}.tabs .tab:hover{color:#165caa;background:#f0f4f9}.tabs .tab.active{background:transparent;color:#165caa;border-bottom-color:#165caa}.tabs .tab:focus-visible{outline:2px solid #165caa;outline-offset:-2px}.tab-panel{margin-top:0;border-top:0;border-radius:0 0 12px 12px}.tab-panel[hidden]{display:none}#filters-table input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #b8c1cc;border-radius:6px}#filters-table select{width:auto;max-width:150px;padding:7px}#filters-table .remove-filter{background:#667085;border-color:#667085;padding:6px 9px}#pruning-table input[type=number]{width:65px;padding:7px}#pruning-table select{width:auto;max-width:160px;padding:7px}#pruning-table th,#pruning-table td{padding:9px 5px}#pruning-table .remove-rule{background:#667085;border-color:#667085;padding:6px 9px}</style></head><body><main><header><div class="brand"><img src="logo.svg" alt="" width="48" height="48"><div><h1>Backup Manager</h1><span class="muted">WD My Cloud OS5</span></div></div><div class="account-actions"><form method="get"><input type="hidden" name="account" value="password"><button type="submit">Change Password</button></form><form method="post" action="?"><input type="hidden" name="bm_auth_action" value="logout"><input type="hidden" name="bm_auth_csrf" value="<?=h($_SESSION['bm_csrf'])?>"><button type="submit">Sign Out</button></form></div></header>
+<p id="job-status" role="status" class="muted"></p>
 <?php if ($message): ?><p class="good"><?=h($message)?></p><?php endif; ?><?php if ($error): ?><p class="error"><?=h($error)?></p><?php endif; ?>
 <section class="panel"><h2>Destination disk</h2><?php if (!$disks): ?><p class="warn">No mounted USB ext4 destination disks detected.</p><?php else: ?><form method="get"><select name="disk" onchange="this.form.submit()" aria-label="Destination disk"><?php foreach ($disks as $path=>$disk): ?><option value="<?=h($path)?>" <?=$path===$selected?'selected':''?>><?=h($path)?></option><?php endforeach; ?></select><noscript><button>Choose disk</button></noscript></form><p class="small muted">Available space: <span id="disk-free"><?=h(disk_free_space($selected) !== false ? bmSize((float) disk_free_space($selected)) : 'Unavailable')?></span> / <?=h(disk_total_space($selected) !== false ? bmSize((float) disk_total_space($selected)) : 'Unavailable')?> total</p><p class="small muted">Device mapper: <?=h($disks[$selected]['device'] ?? 'Unavailable')?></p><p class="small muted">Filesystem UUID: <?=h($uuid ?? 'Unavailable')?></p><div class="backup-controls"><?php if (!$valid): ?><p class="warn">No valid backup configuration for this disk. Backups are disabled until you save a valid selection.</p><?php endif; ?><?php if ($valid): ?><form method="post" id="backup-form" class="backup-actions"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="action" value="backup"><button type="submit" id="backup-button" <?=$running?'disabled class="is-running" aria-busy="true"':''?>><span class="spinner" aria-hidden="true"></span><span id="backup-button-label"><?=$running?'Backup running…':'Start backup'?></span></button></form><?php else: ?><button disabled>Start backup</button><?php endif; ?><form method="post" id="stop-form" <?=$running?'':'hidden'?>><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="action" value="stop"><button class="stop" id="stop-button" type="submit">Stop backup</button></form></div><?php endif; ?></section>
 <?php if ($selected !== ''): ?><nav class="tabs" role="tablist" aria-label="BackupManager sections"><button type="button" class="tab<?=$activeTab==='backups'?' active':''?>" role="tab" id="tab-backups" aria-controls="panel-backups" aria-selected="<?=$activeTab==='backups'?'true':'false'?>">Available backups</button><button type="button" class="tab<?=$activeTab==='configuration'?' active':''?>" role="tab" id="tab-configuration" aria-controls="panel-configuration" aria-selected="<?=$activeTab==='configuration'?'true':'false'?>">Configuration</button><button type="button" class="tab<?=$activeTab==='pruning'?' active':''?>" role="tab" id="tab-pruning" aria-controls="panel-pruning" aria-selected="<?=$activeTab==='pruning'?'true':'false'?>">Pruning</button></nav>
@@ -349,12 +358,14 @@ if ($selected !== '' && $config !== null && $uuid !== null && ($config['filesyst
         });
     }
 
+    var operationBusy = <?=json_encode($busy || $running)?>;
+    var previousJob = <?=json_encode($job, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE)?>;
     document.querySelectorAll('form.delete-form').forEach(function (deleteForm) {
         var check = deleteForm.querySelector('input[name=confirm_delete]');
         var del = deleteForm.querySelector('button');
-        check.addEventListener('change', function () { del.disabled = !check.checked || button.disabled; });
+        check.addEventListener('change', function () { del.disabled = !check.checked || operationBusy; });
     });
-    if (!form || !button) return;
+    if (!<?=json_encode($selected !== '')?>) return;
     document.querySelectorAll('form.delete-form').forEach(function (deleteForm) {
         deleteForm.querySelector('input[name=confirm_delete]').checked = false;
         deleteForm.querySelector('button').disabled = true;
@@ -374,28 +385,60 @@ if ($selected !== '' && $config !== null && $uuid !== null && ($config['filesyst
                 cell.textContent = status;
             }
         });
-        button.disabled = running;
+        if (button) button.disabled = running || operationBusy;
         document.querySelectorAll('form.delete-form').forEach(function (deleteForm) {
-            deleteForm.querySelector('button').disabled = running || !deleteForm.querySelector('input[name=confirm_delete]').checked;
+            deleteForm.querySelector('button').disabled = running || operationBusy || !deleteForm.querySelector('input[name=confirm_delete]').checked;
         });
         if (stopForm) stopForm.hidden = !running || stopRequested;
         if (stopButton) stopButton.disabled = !running || stopRequested;
-        button.classList.toggle('is-running', running);
-        if (running) button.setAttribute('aria-busy', 'true');
-        else button.removeAttribute('aria-busy');
-        label.textContent = running ? 'Backup running…' : 'Start backup';
+        if (button) {
+            button.classList.toggle('is-running', running);
+            if (running) button.setAttribute('aria-busy', 'true');
+            else button.removeAttribute('aria-busy');
+            label.textContent = running ? 'Backup running…' : 'Start backup';
+        }
     }
+    var pruneAllowed = <?=json_encode((bool) $pruneCandidates)?>;
+    function updateJob(job, rsyncRunning) {
+        var active = job && (job.status === 'queued' || job.status === 'running');
+        operationBusy = !!active || rsyncRunning;
+        var op = active ? job.operation : '';
+        var status = document.getElementById('job-status');
+        status.textContent = active ? ({backup:'Backup running…',prune:'Pruning...',delete:'Deleting...'})[op] : '';
+        var diskSelect = document.querySelector('select[name=disk]');
+        if (diskSelect) diskSelect.disabled = operationBusy;
+        if (pruneButton) {
+            pruneButton.disabled = operationBusy || !pruneAllowed;
+            pruneButton.classList.toggle('is-running', op === 'prune');
+            document.getElementById('prune-now-label').textContent = op === 'prune' ? 'Pruning...' : 'Prune now';
+        }
+        document.querySelectorAll('form.delete-form').forEach(function (f) {
+            var del = f.querySelector('button');
+            var deleting = op === 'delete' && f.getAttribute('data-snapshot') === job.snapshot;
+            del.textContent = deleting ? 'Deleting...' : 'Delete';
+            del.disabled = operationBusy || !f.querySelector('input[name=confirm_delete]').checked;
+        });
+        if (previousJob && (previousJob.status === 'queued' || previousJob.status === 'running') && job && !active) {
+            var tab = document.querySelector('.tab.active');
+            window.location.replace('?disk=' + encodeURIComponent(<?=json_encode($selected)?>) + '&tab=' + encodeURIComponent(tab ? tab.id.slice(4) : 'backups'));
+        }
+        previousJob = job;
+    }
+    updateJob(previousJob, <?=json_encode($running)?>);
     function poll() {
         fetch(statusUrl, {credentials: 'same-origin', cache: 'no-store'})
             .then(function (response) { return response.ok ? response.json() : null; })
             .then(function (data) {
-                if (data && typeof data.running === 'boolean') showRunning(data.running, data.snapshot, data.statuses);
+                if (!data) return;
+                updateJob(data.job, data.running);
+                if (typeof data.running === 'boolean') showRunning(data.running || (operationBusy && data.job && data.job.operation === 'backup'), data.snapshot, data.statuses);
+                if (stopForm) stopForm.hidden = !data.running || stopRequested;
                 var free = document.getElementById('disk-free');
                 if (free && data.free) free.textContent = data.free;
             })
             .catch(function () {});
     }
-    form.addEventListener('submit', function () { showRunning(true, null, null); });
+    if (form) form.addEventListener('submit', function (event) { if (operationBusy) { event.preventDefault(); return; } showRunning(true, null, null); });
     if (stopForm) stopForm.addEventListener('submit', function (event) {
         if (!window.confirm('Stop the running backup? The incomplete snapshot will be retained.')) {
             event.preventDefault();
