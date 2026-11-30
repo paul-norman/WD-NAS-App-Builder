@@ -170,7 +170,7 @@ function bm_log_has_disk_full(string $log): bool {
     return is_string($tail) && stripos($tail, 'No space left on device') !== false;
 }
 
-function bm_run_backup(string $mount, array $disk, array $available, array $config, ?callable $cancelled = null): string {
+function bm_run_backup(string $mount, array $disk, array $available, array $config, ?callable $cancelled = null, ?callable $finalise = null): string {
     $uuid = diskUuid($disk['device']);
     if ($uuid === null || ($config['filesystem_uuid'] ?? '') !== $uuid) {
         throw new RuntimeException('Destination filesystem UUID has changed.');
@@ -296,6 +296,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
             }
         }
         if ((($cancelled !== null && $cancelled()) || bm_snapshot_status($mount, $snapshot) === 'Cancelled')) throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
+        if ($finalise !== null) $finalise();
         $newLink = $root . '/.current-' . $stamp;
         if (!symlink($snapshot, $newLink) || !rename($newLink, $current)) {
             @unlink($newLink);
