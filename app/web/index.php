@@ -12,7 +12,10 @@ require_once __DIR__ . '/../lib/filters.php';
 require_once __DIR__ . '/../lib/jobs.php';
 $disks = mounts();
 $selected = (string) ($_POST['disk'] ?? $_GET['disk'] ?? '');
-if (!isset($disks[$selected])) $selected = (count($disks) ? key($disks) : '');
+$invalidDestination = $_SERVER['REQUEST_METHOD'] === 'POST' && !isset($disks[$selected]);
+if (!isset($disks[$selected])) {
+    $selected = $_SERVER['REQUEST_METHOD'] === 'POST' ? '' : (count($disks) ? key($disks) : '');
+}
 if (($_GET['action'] ?? '') === 'backup-status') {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
@@ -69,9 +72,10 @@ if (($_GET['action'] ?? '') === 'view-log' || ($_GET['action'] ?? '') === 'downl
     exit;
 }
 $available = sources();
-$message = ''; $error = '';
+$message = ''; $error = $invalidDestination ? 'The requested destination disk is no longer available. No operation was performed.' : '';
 $configurationLock = null;
 if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && !$invalidDestination
     && hash_equals($_SESSION['bm_csrf'], (string)($_POST['csrf'] ?? ''))
     && in_array($_POST['action'] ?? '', ['save', 'save-pruning', 'backfill'], true)) {
     try {
@@ -214,6 +218,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'backu
             }
         }
     }
+}
+// Select an available disk for display only, after rejecting the invalid POST.
+if ($invalidDestination && $disks) {
+    $selected = key($disks);
+    $config = readConfig($selected);
+    $uuid = diskUuid($disks[$selected]['device']);
+    $valid = $config !== null && $uuid !== null && ($config['filesystem_uuid'] ?? '') === $uuid
+        && !empty($config['sources']) && !array_diff($config['sources'], array_keys($available));
 }
 $checked = $config['sources'] ?? [];
 $backups = $selected !== '' ? snapshots($selected) : [];
