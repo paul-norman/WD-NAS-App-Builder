@@ -47,6 +47,25 @@ function bm_job_read(string $uuid): ?array {
 function bm_job_reconcile(string $uuid): ?array {
     $state = bm_job_read($uuid);
     if ($state !== null && in_array($state['status'] ?? '', ['queued', 'running'], true)) {
+        if (($state['operation'] ?? '') === 'backup') {
+            $mount = $state['mount'] ?? '';
+            $disk = mounts()[$mount] ?? null;
+            if ($disk !== null && diskUuid($disk['device']) === $uuid && !bm_backup_running($mount)) {
+                $root = $mount . '/backup';
+                $pointer = $root . '/running';
+                if (!is_link($root) && is_link($pointer)) {
+                    $name = readlink($pointer);
+                    if (is_string($name) && preg_match('/^backup_[0-9]{8}_[0-9]{6}$/D', $name)
+                        && is_dir($root . '/' . $name) && !is_link($root . '/' . $name)) {
+                        $current = realpath($root . '/current');
+                        if ($current !== realpath($root . '/' . $name)) {
+                            bm_set_snapshot_status($mount, $name, 'Error');
+                            if (!unlink($pointer)) throw new RuntimeException('Cannot clear interrupted backup pointer.');
+                        }
+                    }
+                }
+            }
+        }
         $state['status'] = 'interrupted';
         $state['message'] = 'Background operation was interrupted; inspect the destination before retrying.';
         $state['finished'] = time();
