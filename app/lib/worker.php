@@ -41,6 +41,16 @@ try {
                 $message = bm_run_backup($mount, $disk, sources(), $config, static function () use ($cancelPath): bool {
                     clearstatcache(true, $cancelPath);
                     return is_file($cancelPath);
+                }, static function () use ($uuid, $cancelPath, &$state): void {
+                    $control = bm_job_control_lock($uuid);
+                    try {
+                        clearstatcache(true, $cancelPath);
+                        if (is_file($cancelPath)) throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
+                        $state['finalising'] = true;
+                        bm_job_write($uuid, $state);
+                    } finally {
+                        fclose($control);
+                    }
                 });
                 break;
             case 'prune':
