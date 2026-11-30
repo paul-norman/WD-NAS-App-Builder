@@ -170,7 +170,7 @@ function bm_log_has_disk_full(string $log): bool {
     return is_string($tail) && stripos($tail, 'No space left on device') !== false;
 }
 
-function bm_run_backup(string $mount, array $disk, array $available, array $config, ?callable $cancelled = null, ?callable $finalise = null): string {
+function bm_run_backup(string $mount, array $disk, array $available, array $config, ?callable $cancelled = null, ?callable $finalise = null, ?callable $pruningStarted = null): string {
     $uuid = diskUuid($disk['device']);
     if ($uuid === null || ($config['filesystem_uuid'] ?? '') !== $uuid) {
         throw new RuntimeException('Destination filesystem UUID has changed.');
@@ -307,6 +307,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
         $result = 'Backup completed: ' . $snapshot;
         if (!empty($config['pruning']['enabled'])) {
             try {
+                if ($pruningStarted !== null) $pruningStarted();
                 $rules = bm_pruning_validate($config['pruning']['rules'] ?? []);
                 $removed = bm_pruning_apply($mount, bm_pruning_plan($mount, $rules));
                 $result .= '; automatically pruned ' . $removed . ' older backup(s).';
