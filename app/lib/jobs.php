@@ -144,12 +144,29 @@ function bm_job_cancel_path(string $uuid, string $id): string {
     return bm_job_path($uuid) . '-' . $id . '.cancel';
 }
 
-function bm_job_request_stop(string $uuid, string $mount): bool {
-    $state = bm_job_read($uuid);
-    if (!bm_job_busy($state) || $state['operation'] !== 'backup' || $state['mount'] !== $mount) return false;
-    if (file_put_contents(bm_job_cancel_path($uuid, $state['id']), 'stop', LOCK_EX) === false) {
-        throw new RuntimeException('Cannot record stop request.');
+// Short-lived control lock, separate from the operation lock.
+function bm_job_control_lock(string $uuid) {
+    $handle = fopen(bm_job_path($uuid) . '.control', 'c');
+    if ($handle === false) throw new RuntimeException('Cannot open job control lock.');
+    if (!flock($handle, LOCK_EX)) {
+        fclose($handle);
+        throw new RuntimeException('Cannot acquire job control lock.');
     }
-    bm_stop_backup($mount);
-    return true;
+    return $handle;
+}
+
+function bm_job_request_stop(string $uuid, string $mount): bool {
+    $lock = bm_job_control_lock($uuid);
+    try {
+        $state = bm_job_read($uuid);
+        if (!bm_job_busy($state) || $state['operation'] !== 'backup' || $state['mount'] !== $mount
+            || !empty($state['finalising'])) return false;
+        if (file_put_contents(bm_job_cancel_path($uuid, $state['id']), 'stop', LOCK_EX) === false) {
+            throw new RuntimeException('Cannot record stop request.');
+        }
+        bm_stop_backup($mount);
+        return true;
+    } finally {
+        fclose($lock);
+    }
 }
