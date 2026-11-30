@@ -100,3 +100,22 @@ function bm_job_submit(string $uuid, string $mount, string $operation, string $s
         fclose($lock);
     }
 }
+
+function bm_job_status(string $uuid): ?array {
+    $lock = bm_job_lock($uuid);
+    if ($lock === null) return bm_job_read($uuid);
+    try {
+        $state = bm_job_read($uuid);
+        if (($state['status'] ?? '') === 'queued' && time() - (int) ($state['queued'] ?? 0) < 30) {
+            return $state;
+        }
+        return bm_job_reconcile($uuid);
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
+
+function bm_job_busy(?array $state): bool {
+    return in_array($state['status'] ?? '', ['queued', 'running'], true);
+}
