@@ -46,31 +46,41 @@ function bm_job_read(string $uuid): ?array {
 // Caller must hold the destination lock when reconciling an interrupted job.
 function bm_job_reconcile(string $uuid): ?array {
     $state = bm_job_read($uuid);
-    if ($state !== null && in_array($state['status'] ?? '', ['queued', 'running'], true)) {
-        if (($state['operation'] ?? '') === 'backup') {
-            $mount = $state['mount'] ?? '';
-            $disk = mounts()[$mount] ?? null;
-            if ($disk !== null && diskUuid($disk['device']) === $uuid && !bm_backup_running($mount)) {
-                $root = $mount . '/backup';
-                $pointer = $root . '/running';
-                if (!is_link($root) && is_link($pointer)) {
-                    $name = readlink($pointer);
-                    if (is_string($name) && preg_match('/^backup_[0-9]{8}_[0-9]{6}$/D', $name)
-                        && is_dir($root . '/' . $name) && !is_link($root . '/' . $name)) {
-                        $current = realpath($root . '/current');
-                        if ($current !== realpath($root . '/' . $name)) {
-                            bm_set_snapshot_status($mount, $name, 'Error');
-                            if (!unlink($pointer)) throw new RuntimeException('Cannot clear interrupted backup pointer.');
-                        }
-                    }
+    if ($state === null || !in_array($state['status'] ?? '', ['queued', 'running', 'interrupted'], true)) return $state;
+    if (($state['status'] ?? '') === 'interrupted' && empty($state['recovery_pending'])) return $state;
+    $state['status'] = 'interrupted';
+    $state['message'] = 'Background operation was interrupted; inspect the destination before retrying.';
+    $state['finished'] = $state['finished'] ?? time();
+    $state['recovery_pending'] = false;
+    if (($state['operation'] ?? '') === 'backup') {
+        $mount = $state['mount'] ?? '';
+        $disk = mounts()[$mount] ?? null;
+        if ($disk === null || diskUuid($disk['device']) !== $uuid || bm_backup_running($mount)) {
+            $state['recovery_pending'] = true;
+            $state['message'] = 'Interrupted backup; waiting for safe destination recovery.';
+        } else {
+            $root = $mount . '/backup';
+            $pointer = $root . '/running';
+            if (is_link($root)) throw new RuntimeException('Unsafe backup directory during recovery.');
+            if (is_link($pointer)) {
+                $name = readlink($pointer);
+                if (!is_string($name) || !preg_match('/^backup_[0-9]{8}_[0-9]{6}$/D', $name)
+                    || !is_dir($root . '/' . $name) || is_link($root . '/' . $name)) {
+                    throw new RuntimeException('Unsafe running snapshot pointer; inspect destination.');
                 }
+                if (realpath($root . '/current') === realpath($root . '/' . $name)
+                    && !empty($state['finalising'])) {
+                    bm_set_snapshot_status($mount, $name, 'Complete');
+                } else {
+                    bm_set_snapshot_status($mount, $name, 'Error');
+                }
+                if (!unlink($pointer)) throw new RuntimeException('Cannot clear interrupted backup pointer.');
+            } elseif (file_exists($pointer)) {
+                throw new RuntimeException('Unexpected running snapshot path; inspect destination.');
             }
         }
-        $state['status'] = 'interrupted';
-        $state['message'] = 'Background operation was interrupted; inspect the destination before retrying.';
-        $state['finished'] = time();
-        bm_job_write($uuid, $state);
     }
+    bm_job_write($uuid, $state);
     return $state;
 }
 
@@ -86,7 +96,8 @@ function bm_job_submit(string $uuid, string $mount, string $operation, string $s
         if (($previous['status'] ?? '') === 'queued' && time() - (int) ($previous['queued'] ?? 0) < 30) {
             throw new RuntimeException('A destination operation is already starting.');
         }
-        bm_job_reconcile($uuid);
+        $recovered = bm_job_reconcile($uuid);
+        if (!empty($recovered['recovery_pending'])) throw new RuntimeException('Interrupted backup recovery is pending.');
         if (bm_backup_running($mount)) throw new RuntimeException('A backup is already running.');
         $disk = mounts()[$mount] ?? null;
         if ($disk === null || diskUuid($disk['device']) !== $uuid) {
