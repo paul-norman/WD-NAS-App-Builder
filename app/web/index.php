@@ -4,106 +4,42 @@ declare(strict_types=1);
 require_once __DIR__ . '/../lib/auth.php';
 bm_auth_gate();
 
-const SOURCE_ROOT = '/mnt/HD/HD_a2';
-const SHARE_ROOT = '/shares';
-const CONFIG_DIR = '.backupmanager';
-const CONFIG_FILE = 'config.json';
 function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
-function mountDecode(string $s): string { return preg_replace_callback('/\\\\([0-7]{3})/', static fn($m) => chr(octdec($m[1])), $s); }
-function isUsbBlockDevice(string $device): bool {
-    if (strpos($device, '/dev/') !== 0) return false;
-    $name = basename($device);
-    // Map /dev/mapper/LUKS names to their dm-N kernel block device.
-    $stat = @stat($device);
-    if ($stat === false) return false;
-    $major = ($stat['rdev'] >> 8) & 0xfff;
-    $minor = ($stat['rdev'] & 0xff) | (($stat['rdev'] >> 12) & 0xfff00);
-    $sys = realpath('/sys/dev/block/' . $major . ':' . $minor);
-    if ($sys === false) return false;
-    return blockPathIsUsb($sys, []);
-}
-function blockPathIsUsb(string $sys, array $seen): bool {
-    if (isset($seen[$sys])) return false;
-    $seen[$sys] = true;
-    // Direct USB devices contain a USB bus segment in their sysfs ancestry.
-    if (preg_match('#/usb[0-9]+/#', $sys)) return true;
-    // Device-mapper layers expose underlying block devices as slaves.
-    foreach (glob($sys . '/slaves/*') ?: [] as $slave) {
-        $underlying = realpath($slave);
-        if ($underlying !== false && blockPathIsUsb($underlying, $seen)) return true;
-    }
-    return false;
-}
-function mounts(): array {
-    $out = [];
-    foreach (@file('/proc/mounts', FILE_IGNORE_NEW_LINES) ?: [] as $line) {
-        $p = preg_split('/\s+/', trim($line));
-        if (count($p) < 3) continue;
-        [$device,$mount,$type] = $p;
-        $mount = mountDecode($mount);
-        if ($type !== 'ext4' || strpos($mount, '/mnt/') !== 0 || $mount === SOURCE_ROOT || strpos($mount, SOURCE_ROOT . '/') === 0 || !isUsbBlockDevice(mountDecode($device))) continue;
-        if (!is_dir($mount)) continue;
-        $out[$mount] = ['path'=>$mount, 'device'=>mountDecode($device), 'type'=>$type];
-    }
-    ksort($out);
-    return $out;
-}
-function diskUuid(string $device): ?string {
-    if (strpos($device, '/dev/') !== 0) return null;
-    $cmd = '/usr/bin/blkid -s UUID -o value ' . escapeshellarg($device) . ' 2>/dev/null';
-    $value = trim((string) shell_exec($cmd));
-    return preg_match('/^[a-zA-Z0-9-]{8,80}$/D', $value) ? $value : null;
-}
-function sources(): array {
-    $out = []; $base = realpath(SOURCE_ROOT);
-    if ($base === false) return [];
-    foreach (scandir(SHARE_ROOT) ?: [] as $name) {
-        if ($name === '.' || $name === '..') continue;
-        $link = SHARE_ROOT . '/' . $name;
-        if (!is_link($link)) continue;
-        $target = realpath($link);
-        if ($target === false || !is_dir($target) || dirname($target) !== $base) continue;
-        $out[$name] = $target;
-    }
-    ksort($out, SORT_NATURAL | SORT_FLAG_CASE);
-    return $out;
-}
-function configPath(string $mount): string { return $mount . '/' . CONFIG_DIR . '/' . CONFIG_FILE; }
-function readConfig(string $mount): ?array {
-    $file = configPath($mount);
-    if (!is_file($file) || is_link($file)) return null;
-    $config = json_decode((string) @file_get_contents($file), true);
-    if (!is_array($config) || ($config['version'] ?? null) !== 1 || !isset($config['sources']) || !is_array($config['sources'])) return null;
-    return $config;
-}
-function bmSize(float $bytes): string {
-    return number_format($bytes / 1073741824, 1) . ' GiB';
-}
-function snapshots(string $mount): array {
-    $dir = $mount . '/backup';
-    if (!is_dir($dir) || is_link($dir)) return [];
-    $out = [];
-    foreach (scandir($dir) ?: [] as $name) {
-        if (!preg_match('/^backup_(\d{8})_(\d{6})$/D', $name, $m) || !is_dir($dir . '/' . $name) || is_link($dir . '/' . $name)) continue;
-        $dt = DateTimeImmutable::createFromFormat('!Ymd_His', $m[1] . '_' . $m[2]);
-        if (!$dt || $dt->format('Ymd_His') !== $m[1] . '_' . $m[2]) continue;
-        $out[] = ['name'=>$name, 'date'=>$dt->format('d M Y, H:i:s')];
-    }
-    usort($out, static fn($a,$b) => strcmp($b['name'], $a['name']));
-    return $out;
-}
+require_once __DIR__ . '/../lib/storage.php';
 require_once __DIR__ . '/../lib/backup.php';
 require_once __DIR__ . '/../lib/pruning.php';
 require_once __DIR__ . '/../lib/filters.php';
+require_once __DIR__ . '/../lib/jobs.php';
+// Only the active worker's running pointer can extend Running beyond rsync.
+function bm_display_snapshot_status(string $mount, string $name, ?array $job): string {
+    $status = bm_snapshot_status($mount, $name);
+    if ($status === 'Error - Incomplete' && bm_job_busy($job)
+        && $job['operation'] === 'backup' && $job['mount'] === $mount
+        && is_link($mount . '/backup/running')
+        && readlink($mount . '/backup/running') === $name
+        && trim((string) @file_get_contents($mount . '/backup/' . $name . '/.backupmanager-status')) === 'Running') {
+        return 'Running';
+    }
+    return $status;
+}
 $disks = mounts();
 $selected = (string) ($_POST['disk'] ?? $_GET['disk'] ?? '');
-if (!isset($disks[$selected])) $selected = (count($disks) ? key($disks) : '');
+$submittedUuid = $_POST['filesystem_uuid'] ?? null;
+$invalidDestination = $_SERVER['REQUEST_METHOD'] === 'POST' && (
+    !isset($disks[$selected]) || !is_string($submittedUuid) || $submittedUuid === ''
+    || diskUuid($disks[$selected]['device']) !== $submittedUuid
+);
+if (!isset($disks[$selected])) {
+    $selected = $_SERVER['REQUEST_METHOD'] === 'POST' ? '' : (count($disks) ? key($disks) : '');
+}
 if (($_GET['action'] ?? '') === 'backup-status') {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    echo json_encode(['running' => $selected !== '' && bm_backup_running($selected),
+    $statusUuid = $selected !== '' ? diskUuid($disks[$selected]['device']) : null;
+    $job = $statusUuid !== null ? bm_job_status($statusUuid) : null;
+    echo json_encode(['job' => $job, 'running' => $selected !== '' && bm_backup_running($selected),
         'snapshot' => $selected !== '' ? bm_running_snapshot($selected) : null,
-        'statuses' => $selected !== '' ? array_reduce(snapshots($selected), static function ($out, $b) use ($selected) { $out[$b['name']] = bm_snapshot_status($selected, $b['name']); return $out; }, []) : [],
+        'statuses' => $selected !== '' ? array_reduce(snapshots($selected), static function ($out, $b) use ($selected, $job) { $out[$b['name']] = bm_display_snapshot_status($selected, $b['name'], $job); return $out; }, []) : [],
         'free' => $selected !== '' && disk_free_space($selected) !== false ? bmSize((float) disk_free_space($selected)) : 'Unavailable']);
     exit;
 }
@@ -152,9 +88,32 @@ if (($_GET['action'] ?? '') === 'view-log' || ($_GET['action'] ?? '') === 'downl
     exit;
 }
 $available = sources();
-$message = ''; $error = '';
+$message = ''; $error = $invalidDestination ? 'The requested destination disk is unavailable or has changed. No operation was performed.' : '';
+$configurationLock = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && !$invalidDestination
+    && hash_equals($_SESSION['bm_csrf'], (string)($_POST['csrf'] ?? ''))
+    && in_array($_POST['action'] ?? '', ['save', 'save-pruning', 'backfill'], true)) {
+    try {
+        $destinationUuid = isset($disks[$selected]) ? diskUuid($disks[$selected]['device']) : null;
+        if ($destinationUuid === null || $destinationUuid !== $submittedUuid) throw new RuntimeException('Destination filesystem has changed.');
+        $configurationLock = bm_job_lock($destinationUuid);
+        if ($configurationLock === null) throw new RuntimeException('A destination operation is already running.');
+        $state = bm_job_read($destinationUuid);
+        if (($state['status'] ?? '') === 'queued' && time() - (int) ($state['queued'] ?? 0) < 30) {
+            throw new RuntimeException('A destination operation is already starting.');
+        }
+        if (bm_backup_running($selected)) throw new RuntimeException('A backup is already running.');
+        $recovered = bm_job_reconcile($destinationUuid);
+        if (!empty($recovered['recovery_pending'])) throw new RuntimeException('Interrupted backup recovery is pending.');
+    } catch (Throwable $e) {
+        $error = $e->getMessage();
+    }
+}
+try {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($_SESSION['bm_csrf'], (string)($_POST['csrf'] ?? ''))) { http_response_code(403); $error='Invalid request token.'; }
+    elseif ($error !== '') { /* Reject conflicting configuration changes. */ }
     elseif (($_POST['action'] ?? '') === 'save-pruning' && isset($disks[$selected])) {
         try {
             $config = readConfig($selected);
@@ -177,8 +136,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($config === null || diskUuid($disks[$selected]['device']) !== ($config['filesystem_uuid'] ?? '')) throw new RuntimeException('Invalid destination configuration.');
             if (($_POST['confirm_prune'] ?? '') !== 'yes') throw new RuntimeException('Confirm pruning before deleting snapshots.');
             $rules = bm_pruning_validate($config['pruning']['rules'] ?? bm_pruning_defaults());
-            $count = bm_pruning_apply($selected, bm_pruning_plan($selected, $rules));
-            $message = 'Pruned ' . $count . ' backup(s).';
+            bm_job_submit($submittedUuid, $selected, 'prune');
+            $message = 'Pruning requested.';
         } catch (Throwable $e) { $error = $e->getMessage(); }
     }
     elseif (($_POST['action'] ?? '') === 'backfill' && isset($disks[$selected])) {
@@ -204,15 +163,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (($_POST['confirm_delete'] ?? '') !== 'yes') {
             $error = 'Tick the confirmation checkbox before deleting.';
         } else try {
-            bm_delete_snapshot($selected, $snapshot);
-            $message = 'Deleted backup: ' . $snapshot;
+            if (!in_array($snapshot, array_column(snapshots($selected), 'name'), true)) throw new RuntimeException('Invalid backup directory.');
+            $destinationUuid = diskUuid($disks[$selected]['device']);
+            if ($destinationUuid === null || $destinationUuid !== $submittedUuid) throw new RuntimeException('Destination filesystem has changed.');
+            bm_job_submit($submittedUuid, $selected, 'delete', $snapshot);
+            $message = 'Deletion requested: ' . $snapshot;
         } catch (Throwable $e) {
             $error = $e->getMessage();
         }
     }
     elseif (($_POST['action'] ?? '') === 'stop' && isset($disks[$selected])) {
-        $stopped = bm_stop_backup($selected);
-        $message = $stopped ? 'Stop requested for ' . $stopped . ' rsync process(es).' : 'No matching rsync processes found.';
+        try {
+            $destinationUuid = diskUuid($disks[$selected]['device']);
+            if ($destinationUuid === null || $destinationUuid !== $submittedUuid) throw new RuntimeException('Destination filesystem has changed.');
+            $state = bm_job_read($destinationUuid);
+            if (bm_job_busy($state)) {
+                $message = bm_job_request_stop($destinationUuid, $selected) ? 'Backup stop requested.' : 'This operation cannot be stopped.';
+            } else {
+                $stopped = bm_stop_backup($selected);
+                $message = $stopped ? 'Backup stop requested.' : 'No running backup found.';
+            }
+        } catch (Throwable $e) { $error = $e->getMessage(); }
     }
     elseif (($_POST['action'] ?? '') === 'save' && isset($disks[$selected])) {
         try { $filters = bm_validate_filters($_POST['filters'] ?? []); }
@@ -239,6 +210,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
     }
+ }
+} finally {
+    if (is_resource($configurationLock)) {
+        flock($configurationLock, LOCK_UN);
+        fclose($configurationLock);
+    }
 }
 $config = $selected !== '' ? readConfig($selected) : null;
 $uuid = $selected !== '' ? diskUuid($disks[$selected]['device']) : null;
@@ -247,11 +224,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'backu
     if (!$valid || $selected === '') {
         $error = 'A valid USB destination configuration is required.';
     } else {
-        // Allow long-running rsync without holding the administrator session lock.
-        session_write_close();
-        @set_time_limit(0);
         try {
-            $message = bm_run_backup($selected, $disks[$selected], $available, $config);
+            bm_job_submit($submittedUuid, $selected, 'backup');
+            $message = 'Backup requested.';
         } catch (Throwable $e) {
             if ($e->getMessage() === 'Another backup is already running.') {
                 $message = 'Backup is already in progress.';
@@ -261,36 +236,66 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'backu
         }
     }
 }
+// Select an available disk for display only, after rejecting the invalid POST.
+if ($invalidDestination && $disks) {
+    $selected = key($disks);
+    $config = readConfig($selected);
+    $uuid = diskUuid($disks[$selected]['device']);
+    $valid = $config !== null && $uuid !== null && ($config['filesystem_uuid'] ?? '') === $uuid
+        && !empty($config['sources']) && !array_diff($config['sources'], array_keys($available));
+}
 $checked = $config['sources'] ?? [];
 $backups = $selected !== '' ? snapshots($selected) : [];
+$job = $uuid !== null ? bm_job_status($uuid) : null;
+$busy = bm_job_busy($job);
 $running = $selected !== '' && bm_backup_running($selected);
+$backupActive = ($running || ($busy && $job['operation'] === 'backup')) && empty($job['finalising']);
+if (!$busy && $job !== null && $message === '' && $error === '') {
+    if ($job['status'] === 'complete') $message = $job['message'];
+    elseif (in_array($job['status'], ['error', 'interrupted'], true)) $error = $job['message'];
+}
 $runningSnapshot = $running ? bm_running_snapshot($selected) : null;
+$activeTab = in_array($_GET['tab'] ?? '', ['backups','configuration','pruning'], true) ? $_GET['tab'] : 'backups';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    if ($action === 'save' || $action === 'backfill') $activeTab = 'configuration';
+    if ($action === 'save-pruning' || $action === 'prune-now') $activeTab = 'pruning';
+}
+$pruning = $config['pruning'] ?? ['enabled'=>false,'rules'=>bm_pruning_defaults()];
+$pruneRules = $pruning['rules'];
+$pruneCandidates = [];
+$prunePreviewError = '';
+if ($selected !== '' && $config !== null && $uuid !== null && ($config['filesystem_uuid'] ?? '') === $uuid) {
+    try { $pruneCandidates = bm_pruning_plan($selected, $pruneRules); }
+    catch (Throwable $e) { $prunePreviewError = 'Pruning preview unavailable: ' . $e->getMessage(); }
+}
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Backup Manager</title>
 <style>body{font:15px system-ui,sans-serif;background:#f5f7fa;color:#1d2939;margin:0}main{max-width:950px;margin:35px auto;padding:0 18px}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.brand{display:flex;align-items:center;gap:12px}.brand h1{margin:0}.account-actions{display:flex;align-items:center;gap:8px}h1{font-size:26px}h2{font-size:19px;margin-top:0}.panel{background:white;border:1px solid #e0e5ec;border-radius:12px;padding:22px;margin:18px 0}select,button{font:inherit;padding:9px 12px;border-radius:7px;border:1px solid #b8c1cc}select{width:100%;max-width:650px}button{background:#165caa;color:white;border-color:#165caa;cursor:pointer}form.backup-actions{display:inline-block;margin:0}#stop-form{display:inline-block;margin:0 0 0 10px}#stop-form[hidden]{display:none}form.delete-form{display:inline}button.delete{background:#b42318;border-color:#b42318;padding:6px 11px}button.delete:disabled{background:#d5d9df;border-color:#d5d9df}button.stop{background:#b42318;border-color:#b42318;margin-left:10px}button.stop:disabled{background:#d5d9df;border-color:#d5d9df}button:disabled{background:#d5d9df;border-color:#d5d9df;color:#697586;cursor:not-allowed}.spinner{display:none;width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-3px;margin-right:8px;animation:bm-spin .7s linear infinite}button.is-running .spinner{display:inline-block}@keyframes bm-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.spinner{animation-duration:2s}}.muted{color:#667085}.warn{color:#a15c00}.good{color:#167047}.error{color:#b42318}table{border-collapse:collapse;width:100%}th,td{text-align:left;border-bottom:1px solid #e7eaf0;padding:11px 8px}th{color:#667085}.sort-heading{background:none;border:0;color:inherit;font-weight:inherit;padding:0;cursor:pointer;text-align:left}.sort-heading:hover{text-decoration:underline}.sort-heading:focus-visible{outline:2px solid #165caa;outline-offset:4px}.sort-arrow{font-size:11px;margin-left:4px}label.share{display:flex;gap:12px;align-items:center;padding:10px;border-bottom:1px solid #eee}code{font-size:12px;overflow-wrap:anywhere}.small{font-size:13px}.backup-controls{margin-top:18px}.tabs{display:flex;gap:0;margin-top:20px;border-bottom:1px solid #d0d5dd}.tabs .tab{background:transparent;color:#667085;border:0;border-bottom:3px solid transparent;border-radius:0;padding:12px 18px;margin-bottom:-1px;font-weight:600}.tabs .tab:hover{color:#165caa;background:#f0f4f9}.tabs .tab.active{background:transparent;color:#165caa;border-bottom-color:#165caa}.tabs .tab:focus-visible{outline:2px solid #165caa;outline-offset:-2px}.tab-panel{margin-top:0;border-top:0;border-radius:0 0 12px 12px}.tab-panel[hidden]{display:none}#filters-table input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:8px;border:1px solid #b8c1cc;border-radius:6px}#filters-table select{width:auto;max-width:150px;padding:7px}#filters-table .remove-filter{background:#667085;border-color:#667085;padding:6px 9px}#pruning-table input[type=number]{width:65px;padding:7px}#pruning-table select{width:auto;max-width:160px;padding:7px}#pruning-table th,#pruning-table td{padding:9px 5px}#pruning-table .remove-rule{background:#667085;border-color:#667085;padding:6px 9px}</style></head><body><main><header><div class="brand"><img src="logo.svg" alt="" width="48" height="48"><div><h1>Backup Manager</h1><span class="muted">WD My Cloud OS5</span></div></div><div class="account-actions"><form method="get"><input type="hidden" name="account" value="password"><button type="submit">Change Password</button></form><form method="post" action="?"><input type="hidden" name="bm_auth_action" value="logout"><input type="hidden" name="bm_auth_csrf" value="<?=h($_SESSION['bm_csrf'])?>"><button type="submit">Sign Out</button></form></div></header>
+<p id="job-status" role="status" class="muted"></p>
 <?php if ($message): ?><p class="good"><?=h($message)?></p><?php endif; ?><?php if ($error): ?><p class="error"><?=h($error)?></p><?php endif; ?>
-<section class="panel"><h2>Destination disk</h2><?php if (!$disks): ?><p class="warn">No mounted USB ext4 destination disks detected.</p><?php else: ?><form method="get"><select name="disk" onchange="this.form.submit()" aria-label="Destination disk"><?php foreach ($disks as $path=>$disk): ?><option value="<?=h($path)?>" <?=$path===$selected?'selected':''?>><?=h($path)?></option><?php endforeach; ?></select><noscript><button>Choose disk</button></noscript></form><p class="small muted">Available space: <span id="disk-free"><?=h(disk_free_space($selected) !== false ? bmSize((float) disk_free_space($selected)) : 'Unavailable')?></span> / <?=h(disk_total_space($selected) !== false ? bmSize((float) disk_total_space($selected)) : 'Unavailable')?> total</p><p class="small muted">Device mapper: <?=h($disks[$selected]['device'] ?? 'Unavailable')?></p><p class="small muted">Filesystem UUID: <?=h($uuid ?? 'Unavailable')?></p><div class="backup-controls"><?php if (!$valid): ?><p class="warn">No valid backup configuration for this disk. Backups are disabled until you save a valid selection.</p><?php endif; ?><?php if ($valid): ?><form method="post" id="backup-form" class="backup-actions"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="action" value="backup"><button type="submit" id="backup-button" <?=$running?'disabled class="is-running" aria-busy="true"':''?>><span class="spinner" aria-hidden="true"></span><span id="backup-button-label"><?=$running?'Backup running…':'Start backup'?></span></button></form><?php else: ?><button disabled>Start backup</button><?php endif; ?><form method="post" id="stop-form" <?=$running?'':'hidden'?>><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="action" value="stop"><button class="stop" id="stop-button" type="submit">Stop backup</button></form></div><?php endif; ?></section>
-<?php if ($selected !== ''): ?><nav class="tabs" role="tablist" aria-label="BackupManager sections"><button type="button" class="tab active" role="tab" id="tab-backups" aria-controls="panel-backups" aria-selected="true">Available backups</button><button type="button" class="tab" role="tab" id="tab-configuration" aria-controls="panel-configuration" aria-selected="false">Configuration</button><button type="button" class="tab" role="tab" id="tab-pruning" aria-controls="panel-pruning" aria-selected="false">Pruning</button></nav>
-<section class="panel tab-panel" id="panel-backups" role="tabpanel" aria-labelledby="tab-backups"><h2>Available backups (<?=count($backups)?>)</h2><table id="backups-table"><thead><tr><th aria-sort="descending"><button type="button" class="sort-heading" data-column="0">Backup directory <span class="sort-arrow" aria-hidden="true">▼</span></button></th><th><button type="button" class="sort-heading" data-column="1">Date and time (NAS local) <span class="sort-arrow" aria-hidden="true"></span></button></th><th><button type="button" class="sort-heading" data-column="2">Status <span class="sort-arrow" aria-hidden="true"></span></button></th><th>Action</th></tr></thead><tbody><?php foreach ($backups as $b): ?><tr data-sort-name="<?=h($b['name'])?>"><td><code><?=h($b['name'])?></code></td><td><?=h($b['date'])?></td><td class="backup-status" data-snapshot="<?=h($b['name'])?>"><?php $status = bm_snapshot_status($selected, $b['name']); if (strpos($status, 'Error') === 0): ?><a href="?disk=<?=rawurlencode($selected)?>&amp;action=view-log&amp;snapshot=<?=rawurlencode($b['name'])?>"><?=h($status)?></a><?php else: ?><?=h($status)?><?php endif; ?></td><td><form method="post" class="delete-form" data-snapshot="<?=h($b['name'])?>"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="snapshot" value="<?=h($b['name'])?>"><label class="small" aria-label="Confirm deletion"><input type="checkbox" name="confirm_delete" value="yes" autocomplete="off"></label> <button type="submit" class="delete" disabled>Delete</button></form></td></tr><?php endforeach; ?><?php if (!$backups): ?><tr><td colspan="4" class="muted">No backups found on this disk.</td></tr><?php endif; ?></tbody></table></section>
-<section class="panel tab-panel" id="panel-configuration" role="tabpanel" aria-labelledby="tab-configuration" hidden><h2>Configuration — backup sources</h2><p class="muted">Select shares to backup. Settings are saved on this destination disk. Backups are incremental.</p><form method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="action" value="save"><?php foreach ($available as $name=>$path): ?><label class="share"><input type="checkbox" name="sources[]" value="<?=h($name)?>" <?=in_array($name,$checked,true)?'checked':''?>><strong><?=h($name)?></strong><code class="muted"><?=h($path)?></code></label><?php endforeach; ?><?php if (!$available): ?><p class="warn">No eligible shares detected.</p><?php endif; ?>
+<section class="panel"><h2>Destination disk</h2><?php if (!$disks): ?><p class="warn">No mounted USB ext4 destination disks detected.</p><?php else: ?><form method="get"><select name="disk" onchange="this.form.submit()" aria-label="Destination disk"><?php foreach ($disks as $path=>$disk): ?><option value="<?=h($path)?>" <?=$path===$selected?'selected':''?>><?=h($path)?></option><?php endforeach; ?></select><noscript><button>Choose disk</button></noscript></form><p class="small muted">Available space: <span id="disk-free"><?=h(disk_free_space($selected) !== false ? bmSize((float) disk_free_space($selected)) : 'Unavailable')?></span> / <?=h(disk_total_space($selected) !== false ? bmSize((float) disk_total_space($selected)) : 'Unavailable')?> total</p><p class="small muted">Device mapper: <?=h($disks[$selected]['device'] ?? 'Unavailable')?></p><p class="small muted">Filesystem UUID: <?=h($uuid ?? 'Unavailable')?></p><div class="backup-controls"><?php if (!$valid): ?><p class="warn">No valid backup configuration for this disk. Backups are disabled until you save a valid selection.</p><?php endif; ?><?php if ($valid): ?><form method="post" id="backup-form" class="backup-actions"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="filesystem_uuid" value="<?=h($uuid ?? '')?>"><input type="hidden" name="action" value="backup"><button type="submit" id="backup-button" <?=$running?'disabled class="is-running" aria-busy="true"':''?>><span class="spinner" aria-hidden="true"></span><span id="backup-button-label"><?=$running?'Backup running…':'Start backup'?></span></button></form><?php else: ?><button disabled>Start backup</button><?php endif; ?><form method="post" id="stop-form" <?=$backupActive?'':'hidden'?>><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="filesystem_uuid" value="<?=h($uuid ?? '')?>"><input type="hidden" name="action" value="stop"><button class="stop" id="stop-button" type="submit"><span class="spinner" aria-hidden="true"></span><span id="stop-button-label">Stop backup</span></button></form></div><?php endif; ?></section>
+<?php if ($selected !== ''): ?><nav class="tabs" role="tablist" aria-label="BackupManager sections"><button type="button" class="tab<?=$activeTab==='backups'?' active':''?>" role="tab" id="tab-backups" aria-controls="panel-backups" aria-selected="<?=$activeTab==='backups'?'true':'false'?>">Available backups</button><button type="button" class="tab<?=$activeTab==='configuration'?' active':''?>" role="tab" id="tab-configuration" aria-controls="panel-configuration" aria-selected="<?=$activeTab==='configuration'?'true':'false'?>">Configuration</button><button type="button" class="tab<?=$activeTab==='pruning'?' active':''?>" role="tab" id="tab-pruning" aria-controls="panel-pruning" aria-selected="<?=$activeTab==='pruning'?'true':'false'?>">Pruning</button></nav>
+<section class="panel tab-panel" id="panel-backups" role="tabpanel" aria-labelledby="tab-backups" <?=$activeTab==='backups'?'':'hidden'?>><h2>Available backups (<?=count($backups)?>)</h2><p class="small muted">A tick in Prune marks a backup that would be deleted by Prune now using saved rules.</p><?php if ($prunePreviewError !== ''): ?><p class="warn"><?=h($prunePreviewError)?></p><?php endif; ?><table id="backups-table"><thead><tr><th aria-sort="descending"><button type="button" class="sort-heading" data-column="0">Backup directory <span class="sort-arrow" aria-hidden="true">▼</span></button></th><th><button type="button" class="sort-heading" data-column="1">Date and time (NAS local) <span class="sort-arrow" aria-hidden="true"></span></button></th><th><button type="button" class="sort-heading" data-column="2">Status <span class="sort-arrow" aria-hidden="true"></span></button></th><th>Action</th><th>Prune</th></tr></thead><tbody><?php foreach ($backups as $b): ?><tr data-sort-name="<?=h($b['name'])?>"><td><code><?=h($b['name'])?></code></td><td><?=h($b['date'])?></td><td class="backup-status" data-snapshot="<?=h($b['name'])?>"><?php $status = bm_display_snapshot_status($selected, $b['name'], $job); if (strpos($status, 'Error') === 0): ?><a href="?disk=<?=rawurlencode($selected)?>&amp;action=view-log&amp;snapshot=<?=rawurlencode($b['name'])?>"><?=h($status)?></a><?php else: ?><?=h($status)?><?php endif; ?></td><td><form method="post" class="delete-form" data-snapshot="<?=h($b['name'])?>"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="filesystem_uuid" value="<?=h($uuid ?? '')?>"><input type="hidden" name="action" value="delete"><input type="hidden" name="snapshot" value="<?=h($b['name'])?>"><label class="small" aria-label="Confirm deletion"><input type="checkbox" name="confirm_delete" value="yes" autocomplete="off"></label> <button type="submit" class="delete" disabled><span class="spinner" aria-hidden="true"></span><span class="delete-label">Delete</span></button></form></td><td><?php if (in_array($b['name'], $pruneCandidates, true)): ?><span class="warn" title="Would be deleted by Prune now using saved rules">✓</span><?php endif; ?></td></tr><?php endforeach; ?><?php if (!$backups): ?><tr><td colspan="5" class="muted">No backups found on this disk.</td></tr><?php endif; ?></tbody></table></section>
+<section class="panel tab-panel" id="panel-configuration" role="tabpanel" aria-labelledby="tab-configuration" <?=$activeTab==='configuration'?'':'hidden'?>><h2>Configuration — backup sources</h2><p class="muted">Select shares to backup. Settings are saved on this destination disk. Backups are incremental.</p><form method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="filesystem_uuid" value="<?=h($uuid ?? '')?>"><input type="hidden" name="action" value="save"><?php foreach ($available as $name=>$path): ?><label class="share"><input type="checkbox" name="sources[]" value="<?=h($name)?>" <?=in_array($name,$checked,true)?'checked':''?>><strong><?=h($name)?></strong><code class="muted"><?=h($path)?></code></label><?php endforeach; ?><?php if (!$available): ?><p class="warn">No eligible shares detected.</p><?php endif; ?>
 <h3>Rsync include / exclude rules</h3><p class="muted">Rules are applied in table order. Choose Global to apply a rule to every share, or choose an individual share. Removing all rows means no filters.</p>
 <?php $filterRows = $config['filters'] ?? bm_default_filters(); ?>
 <table id="filters-table"><thead><tr><th>Action</th><th>Pattern</th><th>Scope</th><th></th></tr></thead><tbody>
 <?php foreach ($filterRows as $i=>$filter): ?><tr><td><select name="filters[<?=$i?>][type]"><option value="exclude" <?=$filter['type']==='exclude'?'selected':''?>>Exclude</option><option value="include" <?=$filter['type']==='include'?'selected':''?>>Include</option></select></td><td><input type="text" name="filters[<?=$i?>][pattern]" value="<?=h($filter['pattern'])?>" maxlength="512" required></td><td><select name="filters[<?=$i?>][share]"><option value="*" <?=$filter['share']==='*'?'selected':''?>>Global</option><?php foreach ($available as $shareName=>$sharePath): ?><option value="<?=h($shareName)?>" <?=$filter['share']===$shareName?'selected':''?>><?=h($shareName)?></option><?php endforeach; ?></select></td><td><button type="button" class="remove-filter">Remove</button></td></tr><?php endforeach; ?>
 </tbody></table><p><button type="button" id="add-filter">Add rule</button></p>
-<p><button <?=!$available?'disabled':''?>>Save configuration</button></p></form><?php $unmarked = array_filter($backups, static function ($b) use ($selected) { $file = $selected . '/backup/' . $b['name'] . '/.backupmanager-status'; return !file_exists($file) && !is_link($file); }); if ($unmarked): ?><hr><h3>Import existing backups</h3><p class="muted"><?=count($unmarked)?> existing backup(s) have no status marker. If you know they completed successfully, you can mark them as Complete. Backup data will not be changed.</p><form method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="action" value="backfill"><label><input type="checkbox" name="confirm_backfill" value="yes" required> I confirm these backups completed successfully</label><p><button type="submit" <?=$running?'disabled':''?>>Mark existing backups as Complete</button></p></form><?php endif; ?></section>
-<section class="panel tab-panel" id="panel-pruning" role="tabpanel" aria-labelledby="tab-pruning" hidden><h2>Pruning</h2>
+<p><button data-job-control data-unavailable="<?=!$available?'yes':'no'?>" <?=(!$available || $busy || $running)?'disabled':''?>>Save configuration</button></p></form><?php $unmarked = array_filter($backups, static function ($b) use ($selected) { $file = $selected . '/backup/' . $b['name'] . '/.backupmanager-status'; return !file_exists($file) && !is_link($file); }); if ($unmarked): ?><hr><h3>Import existing backups</h3><p class="muted"><?=count($unmarked)?> existing backup(s) have no status marker. If you know they completed successfully, you can mark them as Complete. Backup data will not be changed.</p><form method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="filesystem_uuid" value="<?=h($uuid ?? '')?>"><input type="hidden" name="action" value="backfill"><label><input type="checkbox" name="confirm_backfill" value="yes" required> I confirm these backups completed successfully</label><p><button type="submit" data-job-control <?=$busy || $running?'disabled':''?>>Mark existing backups as Complete</button></p></form><?php endif; ?></section>
+<section class="panel tab-panel" id="panel-pruning" role="tabpanel" aria-labelledby="tab-pruning" <?=$activeTab==='pruning'?'':'hidden'?>><h2>Pruning</h2>
 <p class="muted">Rules are evaluated in order. Keep 0 means keep every backup in that interval. The earliest backups in each calendar interval are retained. The newest successful backup and current snapshot are always protected.</p>
-<?php $pruning = $config['pruning'] ?? ['enabled'=>false,'rules'=>bm_pruning_defaults()]; $pruneRules = $pruning['rules']; ?>
-<form method="post" id="pruning-form"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="action" value="save-pruning">
+
+<form method="post" id="pruning-form"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="filesystem_uuid" value="<?=h($uuid ?? '')?>"><input type="hidden" name="action" value="save-pruning">
 <label><input type="checkbox" name="pruning_enabled" value="1" <?=!empty($pruning['enabled'])?'checked':''?>> Automatically prune after a successful backup</label>
 <table id="pruning-table"><thead><tr><th>Keep backups</th><th>Per interval</th><th>For previous</th><th>Time period</th><th></th></tr></thead><tbody>
 <?php foreach ($pruneRules as $i=>$rule): ?><tr><td><input type="number" min="0" max="100" name="rules[<?=$i?>][keep]" value="<?=h((string)$rule['keep'])?>" required></td><td><select name="rules[<?=$i?>][unit]"><?php foreach (['day'=>'Day','week'=>'Week','month'=>'Month','six_months'=>'6 months','year'=>'Year'] as $v=>$label): ?><option value="<?=$v?>" <?=$rule['unit']===$v?'selected':''?>><?=$label?></option><?php endforeach; ?></select></td><td><input type="number" min="1" max="100" name="rules[<?=$i?>][period]" value="<?=h((string)$rule['period'])?>" required></td><td><select name="rules[<?=$i?>][span]"><?php foreach (['day'=>'Days','week'=>'Weeks','month'=>'Months','year'=>'Years'] as $v=>$label): ?><option value="<?=$v?>" <?=$rule['span']===$v?'selected':''?>><?=$label?></option><?php endforeach; ?></select></td><td><button type="button" class="remove-rule">Remove</button></td></tr><?php endforeach; ?>
-</tbody></table><p><button type="button" id="add-rule">Add rule</button> <button type="submit">Save pruning rules</button></p></form>
-<?php try { $pruneCandidates = bm_pruning_plan($selected, $pruneRules); } catch (Throwable $e) { $pruneCandidates = []; } ?>
-<h3>Pruning preview</h3><p><?=count($pruneCandidates)?> backup(s) would be deleted using the saved rules.</p>
+</tbody></table><p><button type="button" id="add-rule">Add rule</button> <button type="submit" data-job-control <?=$busy || $running?'disabled':''?>>Save pruning rules</button></p></form>
+
+<h3>Pruning preview</h3><?php if ($prunePreviewError !== ''): ?><p class="warn"><?=h($prunePreviewError)?></p><?php endif; ?><p><?=count($pruneCandidates)?> backup(s) would be deleted using the saved rules.</p>
 <?php if ($pruneCandidates): ?><details><summary>Show backups eligible for deletion</summary><ul><?php foreach ($pruneCandidates as $candidate): ?><li><code><?=h($candidate)?></code></li><?php endforeach; ?></ul></details><?php endif; ?>
-<form method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="action" value="prune-now"><label><input type="checkbox" name="confirm_prune" value="yes" required> Confirm deletion of backups in preview</label><p><button type="submit" <?=$running || !$pruneCandidates?'disabled':''?>>Prune now</button></p></form>
+<form method="post" id="prune-now-form"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="filesystem_uuid" value="<?=h($uuid ?? '')?>"><input type="hidden" name="action" value="prune-now"><label><input type="checkbox" name="confirm_prune" value="yes" required> Confirm deletion of backups in preview</label><p><button type="submit" id="prune-now-button" <?=$running || !$pruneCandidates?'disabled':''?>><span class="spinner" aria-hidden="true"></span><span id="prune-now-label">Prune now</span></button></p></form>
 <?php endif; ?>
 </main><script>
 (function () {
@@ -299,7 +304,18 @@ $runningSnapshot = $running ? bm_running_snapshot($selected) : null;
     var label = document.getElementById('backup-button-label');
     var stopButton = document.getElementById('stop-button');
     var stopForm = document.getElementById('stop-form');
-    var stopRequested = false;
+    var stopRequested = <?=json_encode($backupActive && $message === 'Backup stop requested.')?>;
+    var pruneForm = document.getElementById('prune-now-form');
+    var pruneButton = document.getElementById('prune-now-button');
+    if (pruneForm && pruneButton) {
+        pruneForm.addEventListener('submit', function (event) {
+            if (pruneButton.disabled) { event.preventDefault(); return; }
+            pruneButton.disabled = true;
+            pruneButton.classList.add('is-running');
+            pruneButton.setAttribute('aria-busy', 'true');
+            document.getElementById('prune-now-label').textContent = 'Pruning...';
+        });
+    }
     var tabs = document.querySelectorAll('.tab');
     tabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
@@ -408,12 +424,14 @@ $runningSnapshot = $running ? bm_running_snapshot($selected) : null;
         });
     }
 
+    var operationBusy = <?=json_encode($busy || $running)?>;
+    var previousJob = <?=json_encode($job, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE)?>;
     document.querySelectorAll('form.delete-form').forEach(function (deleteForm) {
         var check = deleteForm.querySelector('input[name=confirm_delete]');
         var del = deleteForm.querySelector('button');
-        check.addEventListener('change', function () { del.disabled = !check.checked || button.disabled; });
+        check.addEventListener('change', function () { del.disabled = !check.checked || operationBusy; });
     });
-    if (!form || !button) return;
+    if (!<?=json_encode($selected !== '')?>) return;
     document.querySelectorAll('form.delete-form').forEach(function (deleteForm) {
         deleteForm.querySelector('input[name=confirm_delete]').checked = false;
         deleteForm.querySelector('button').disabled = true;
@@ -422,7 +440,8 @@ $runningSnapshot = $running ? bm_running_snapshot($selected) : null;
     function showRunning(running, snapshot, statuses) {
         document.querySelectorAll('.backup-status').forEach(function (cell) {
             var name = cell.getAttribute('data-snapshot');
-            var status = statuses && statuses[name] ? statuses[name] : (running && snapshot === name ? 'Running' : 'Error');
+            if (!statuses || !Object.prototype.hasOwnProperty.call(statuses, name)) return;
+            var status = statuses[name];
             cell.textContent = '';
             if (status.indexOf('Error') === 0) {
                 var link = document.createElement('a');
@@ -433,40 +452,107 @@ $runningSnapshot = $running ? bm_running_snapshot($selected) : null;
                 cell.textContent = status;
             }
         });
-        button.disabled = running;
+        if (button) button.disabled = running || operationBusy;
         document.querySelectorAll('form.delete-form').forEach(function (deleteForm) {
-            deleteForm.querySelector('button').disabled = running || !deleteForm.querySelector('input[name=confirm_delete]').checked;
+            deleteForm.querySelector('button').disabled = running || operationBusy || !deleteForm.querySelector('input[name=confirm_delete]').checked;
         });
-        if (stopForm) stopForm.hidden = !running || stopRequested;
+        if (stopForm) stopForm.hidden = !running;
         if (stopButton) stopButton.disabled = !running || stopRequested;
-        button.classList.toggle('is-running', running);
-        if (running) button.setAttribute('aria-busy', 'true');
-        else button.removeAttribute('aria-busy');
-        label.textContent = running ? 'Backup running…' : 'Start backup';
+        if (button) {
+            button.classList.toggle('is-running', running);
+            if (running) button.setAttribute('aria-busy', 'true');
+            else button.removeAttribute('aria-busy');
+            label.textContent = running ? 'Backup running…' : 'Start backup';
+        }
     }
+    var pruneAllowed = <?=json_encode((bool) $pruneCandidates)?>;
+    function updateJob(job, rsyncRunning) {
+        var active = job && (job.status === 'queued' || job.status === 'running');
+        operationBusy = !!active || rsyncRunning;
+        var op = active ? job.operation : '';
+        var status = document.getElementById('job-status');
+        var backupLabel = active && job.phase === 'pruning' ? 'Automatically pruning...' : active && job.finalising ? 'Finalising backup...' : active && job.status === 'queued' ? 'Starting backup...' : 'Backup running…';
+        status.textContent = active ? ({backup:backupLabel,prune:'Pruning...',delete:'Deleting...'})[op] : '';
+        var diskSelect = document.querySelector('select[name=disk]');
+        if (diskSelect) diskSelect.disabled = operationBusy;
+        document.querySelectorAll('[data-job-control]').forEach(function (control) {
+            control.disabled = operationBusy || control.getAttribute('data-unavailable') === 'yes';
+        });
+        if (button) button.disabled = operationBusy;
+        if (!rsyncRunning && op !== 'backup') stopRequested = false;
+        if (stopForm) stopForm.hidden = !(rsyncRunning || op === 'backup') || !!(job && job.finalising);
+        if (stopButton) {
+            stopButton.disabled = !(rsyncRunning || op === 'backup') || !!(job && job.finalising) || stopRequested;
+            stopButton.classList.toggle('is-running', stopRequested);
+            document.getElementById('stop-button-label').textContent = stopRequested ? 'Stopping...' : 'Stop backup';
+            if (stopRequested) stopButton.setAttribute('aria-busy', 'true');
+            else stopButton.removeAttribute('aria-busy');
+        }
+        if (button && op === 'backup') {
+            button.classList.add('is-running');
+            button.setAttribute('aria-busy', 'true');
+            document.getElementById('backup-button-label').textContent = backupLabel;
+        }
+        if (pruneButton) {
+            pruneButton.disabled = operationBusy || !pruneAllowed;
+            pruneButton.classList.toggle('is-running', op === 'prune');
+            document.getElementById('prune-now-label').textContent = op === 'prune' ? 'Pruning...' : 'Prune now';
+        }
+        document.querySelectorAll('form.delete-form').forEach(function (f) {
+            var del = f.querySelector('button');
+            var deleting = op === 'delete' && f.getAttribute('data-snapshot') === job.snapshot;
+            del.querySelector('.delete-label').textContent = deleting ? 'Deleting...' : 'Delete';
+            del.classList.toggle('is-running', deleting);
+            if (deleting) del.setAttribute('aria-busy', 'true');
+            else del.removeAttribute('aria-busy');
+            del.disabled = operationBusy || !f.querySelector('input[name=confirm_delete]').checked;
+        });
+        if (previousJob && (previousJob.status === 'queued' || previousJob.status === 'running') && job && !active) {
+            var tab = document.querySelector('.tab.active');
+            window.location.replace('?disk=' + encodeURIComponent(<?=json_encode($selected)?>) + '&tab=' + encodeURIComponent(tab ? tab.id.slice(4) : 'backups'));
+        }
+        previousJob = job;
+    }
+    updateJob(previousJob, <?=json_encode($running)?>);
     function poll() {
         fetch(statusUrl, {credentials: 'same-origin', cache: 'no-store'})
             .then(function (response) { return response.ok ? response.json() : null; })
             .then(function (data) {
-                if (data && typeof data.running === 'boolean') showRunning(data.running, data.snapshot, data.statuses);
+                if (!data) return;
+                if (typeof data.running === 'boolean') showRunning(data.running || !!(data.job && (data.job.status === 'queued' || data.job.status === 'running') && data.job.operation === 'backup'), data.snapshot, data.statuses);
+                updateJob(data.job, data.running);
                 var free = document.getElementById('disk-free');
                 if (free && data.free) free.textContent = data.free;
             })
             .catch(function () {});
     }
-    form.addEventListener('submit', function () { showRunning(true, null, null); });
+    if (form) form.addEventListener('submit', function (event) { if (operationBusy) { event.preventDefault(); return; } showRunning(true, null, null); });
     if (stopForm) stopForm.addEventListener('submit', function (event) {
+        if (stopRequested || stopButton.disabled) { event.preventDefault(); return; }
         if (!window.confirm('Stop the running backup? The incomplete snapshot will be retained.')) {
             event.preventDefault();
         } else {
             stopRequested = true;
-            stopForm.hidden = true;
+            stopButton.disabled = true;
+            stopButton.classList.add('is-running');
+            stopButton.setAttribute('aria-busy', 'true');
+            document.getElementById('stop-button-label').textContent = 'Stopping...';
         }
     });
     document.querySelectorAll('form.delete-form').forEach(function (deleteForm) {
         deleteForm.addEventListener('submit', function (event) {
+            if (operationBusy) { event.preventDefault(); return; }
             var name = deleteForm.getAttribute('data-snapshot');
-            if (!window.confirm('Permanently delete backup ' + name + '? This cannot be undone.')) event.preventDefault();
+            if (!window.confirm('Permanently delete backup ' + name + '? This cannot be undone.')) {
+                event.preventDefault();
+                return;
+            }
+            operationBusy = true;
+            var del = deleteForm.querySelector('button');
+            del.disabled = true;
+            del.classList.add('is-running');
+            del.setAttribute('aria-busy', 'true');
+            del.querySelector('.delete-label').textContent = 'Deleting...';
         });
     });
     // Check live rsync processes, including after reload or navigation.

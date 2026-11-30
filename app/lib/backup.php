@@ -68,7 +68,13 @@ function bm_set_snapshot_status(string $mount, string $snapshot, string $status)
 
 function bm_stop_backup(string $mount): int {
     $processes = bm_rsync_processes($mount);
-    foreach (array_unique(array_values($processes)) as $snapshot) {
+    $names = array_values($processes);
+    $pointer = $mount . '/backup/running';
+    if (is_link($pointer)) {
+        $name = readlink($pointer);
+        if (is_string($name) && preg_match('/^backup_[0-9]{8}_[0-9]{6}$/D', $name)) $names[] = $name;
+    }
+    foreach (array_unique($names) as $snapshot) {
         bm_set_snapshot_status($mount, $snapshot, 'Cancelled');
     }
     foreach (array_keys($processes) as $pid) {
@@ -78,6 +84,18 @@ function bm_stop_backup(string $mount): int {
         }
     }
     return count($processes);
+}
+
+// Invalidate the success marker before removing any snapshot data.
+function bm_mark_deleting(string $dir): void {
+    $marker = $dir . '/.backupmanager-status';
+    if (is_link($marker) || (file_exists($marker) && !is_file($marker))) {
+        throw new RuntimeException('Unsafe snapshot status marker.');
+    }
+    // Removing the marker needs no additional data blocks on a full disk.
+    if (is_file($marker) && !unlink($marker)) {
+        throw new RuntimeException('Cannot invalidate snapshot status before deletion.');
+    }
 }
 
 function bm_delete_snapshot(string $mount, string $snapshot): void {
@@ -95,6 +113,7 @@ function bm_delete_snapshot(string $mount, string $snapshot): void {
     }
     $current = $root . '/current';
     $isCurrent = is_link($current) && realpath($current) === realpath($target);
+    bm_mark_deleting($target);
     $iterator = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator($target, FilesystemIterator::SKIP_DOTS),
         RecursiveIteratorIterator::CHILD_FIRST
@@ -126,6 +145,7 @@ function bm_thin_oldest(string $mount, string $running): ?string {
     if (!$names) return null;
     $name = $names[0];
     $dir = $root . '/' . $name;
+    bm_mark_deleting($dir);
     $items = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
         RecursiveIteratorIterator::CHILD_FIRST
@@ -150,7 +170,7 @@ function bm_log_has_disk_full(string $log): bool {
     return is_string($tail) && stripos($tail, 'No space left on device') !== false;
 }
 
-function bm_run_backup(string $mount, array $disk, array $available, array $config): string {
+function bm_run_backup(string $mount, array $disk, array $available, array $config, ?callable $cancelled = null, ?callable $finalise = null, ?callable $pruningStarted = null): string {
     $uuid = diskUuid($disk['device']);
     if ($uuid === null || ($config['filesystem_uuid'] ?? '') !== $uuid) {
         throw new RuntimeException('Destination filesystem UUID has changed.');
@@ -170,8 +190,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
     if (bm_backup_running($mount)) {
         throw new RuntimeException('Another backup is already running.');
     }
-    // Process detection replaces the old lock; no persistent PID or lock file.
-    // Simultaneous submissions may still race before rsync starts.
+    if ($cancelled !== null && $cancelled()) throw new RuntimeException('Backup cancelled before starting.');
         // Recheck destination before beginning.
         if (!isset(mounts()[$mount]) || diskUuid($disk['device']) !== $uuid) {
             throw new RuntimeException('Destination changed before backup started.');
@@ -214,6 +233,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
         }
         $log = $logs . '/rsync_timemachine_' . $stamp . '.log';
         foreach ($names as $name) {
+            if ((($cancelled !== null && $cancelled()) || bm_snapshot_status($mount, $snapshot) === 'Cancelled')) throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
             if (!is_string($name) || !isset($available[$name]) || $name === ''
                 || $name === '.' || $name === '..' || strpos($name, '/') !== false) {
                 throw new RuntimeException('Invalid source share name.');
@@ -242,6 +262,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
             // On ENOSPC, remove one old snapshot and retry this share in place.
             // Rsync can reuse files already copied into the running snapshot.
             while (true) {
+                if ((($cancelled !== null && $cancelled()) || bm_snapshot_status($mount, $snapshot) === 'Cancelled')) throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
                 $offset = is_file($log) ? (int) filesize($log) : 0;
                 $exit = 0;
                 exec($cmd, $ignored, $exit);
@@ -252,7 +273,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
                 if (is_file($strayFile) && !is_link($strayFile)) {
                     @unlink($strayFile);
                 }
-                if (bm_snapshot_status($mount, $snapshot) === 'Cancelled') {
+                if ((($cancelled !== null && $cancelled()) || bm_snapshot_status($mount, $snapshot) === 'Cancelled')) {
                     throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
                 }
                 if ($exit === 0) break;
@@ -274,6 +295,8 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
                 @file_put_contents($log, "\nBackupManager: disk full; removed oldest backup " . $removed . " and retrying " . $name . ".\n", FILE_APPEND);
             }
         }
+        if ((($cancelled !== null && $cancelled()) || bm_snapshot_status($mount, $snapshot) === 'Cancelled')) throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
+        if ($finalise !== null) $finalise();
         $newLink = $root . '/.current-' . $stamp;
         if (!symlink($snapshot, $newLink) || !rename($newLink, $current)) {
             @unlink($newLink);
@@ -284,6 +307,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
         $result = 'Backup completed: ' . $snapshot;
         if (!empty($config['pruning']['enabled'])) {
             try {
+                if ($pruningStarted !== null) $pruningStarted();
                 $rules = bm_pruning_validate($config['pruning']['rules'] ?? []);
                 $removed = bm_pruning_apply($mount, bm_pruning_plan($mount, $rules));
                 $result .= '; automatically pruned ' . $removed . ' older backup(s).';

@@ -15,6 +15,7 @@ HELPERS="$STAGE/apps/build_helpers.sh"
 APKG_HELPERS="$STAGE/apps/apkg_helpers.sh"
 
 DOCKER_IMAGE="wd_builder:latest"
+REQUIRED_RUNTIME=(web/index.php web/logo.svg lib/auth.php lib/storage.php lib/backup.php lib/filters.php lib/pruning.php lib/jobs.php lib/worker.php init.sh install.sh apkg.rc)
 MODELS_ARMHF=(WDCloud WDMyCloud WDMyCloudMirror WDMyCloudEX4100 WDMyCloudEX2100 MyCloudEX2Ultra)
 MODELS_AMD64=(MyCloudPR4100 MyCloudPR2100 WDMyCloudDL4100 WDMyCloudDL2100)
 
@@ -52,7 +53,9 @@ echo "Stage:   $STAGE"
 [[ -f "$APP_SOURCE/apkg.rc" ]] || die "app/apkg.rc is missing."
 [[ -f "$APP_SOURCE/build.sh" ]] || die "app/build.sh is missing."
 [[ -f "$APP_SOURCE/web/index.php" ]] || die "app/web/index.php is missing."
-[[ -f "$APP_SOURCE/lib/auth.php" ]] || die "app/lib/auth.php is missing."
+for required in "${REQUIRED_RUNTIME[@]}"; do
+    [[ -f "$APP_SOURCE/$required" ]] || die "Required source file missing: $required"
+done
 [[ -f "$HELPERS" ]] || die "Builder build_helpers.sh is missing at $HELPERS. Set BUILDER_STAGE to the existing builder workspace."
 [[ -f "$APKG_HELPERS" ]] || die "Builder apkg_helpers.sh is missing."
 [[ -f "$STAGE/build.sh" ]] || die "Builder root build.sh is missing."
@@ -166,7 +169,7 @@ gzip -t "$ARCHIVE" || die "architecture archive failed gzip integrity check."
 ARCHIVE_LIST="$(tar -tzf "$ARCHIVE")" ||
     die "Could not read architecture archive contents."
 
-for required in web/index.php web/logo.svg lib/auth.php init.sh install.sh apkg.rc; do
+for required in "${REQUIRED_RUNTIME[@]}"; do
     if ! grep -Eq "(^|/)${required}$" <<< "$ARCHIVE_LIST"; then
         die "Required runtime file missing from archive: $required"
     fi
