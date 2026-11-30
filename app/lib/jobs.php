@@ -54,3 +54,49 @@ function bm_job_reconcile(string $uuid): ?array {
     }
     return $state;
 }
+
+function bm_job_submit(string $uuid, string $mount, string $operation, string $snapshot = ''): array {
+    if (!in_array($operation, ['backup', 'prune', 'delete'], true)) {
+        throw new RuntimeException('Invalid background operation.');
+    }
+    $lock = bm_job_lock($uuid);
+    if ($lock === null) throw new RuntimeException('A destination operation is already running.');
+    try {
+        $previous = bm_job_read($uuid);
+        // A freshly queued job reserves the destination during worker startup.
+        if (($previous['status'] ?? '') === 'queued' && time() - (int) ($previous['queued'] ?? 0) < 30) {
+            throw new RuntimeException('A destination operation is already starting.');
+        }
+        bm_job_reconcile($uuid);
+        if (bm_backup_running($mount)) throw new RuntimeException('A backup is already running.');
+        $disk = mounts()[$mount] ?? null;
+        if ($disk === null || diskUuid($disk['device']) !== $uuid) {
+            throw new RuntimeException('Destination filesystem has changed.');
+        }
+        $state = [
+            'id' => bin2hex(random_bytes(16)),
+            'mount' => $mount,
+            'operation' => $operation,
+            'snapshot' => $snapshot,
+            'status' => 'queued',
+            'queued' => time(),
+            'message' => ''
+        ];
+        bm_job_write($uuid, $state);
+        $command = 'nohup php ' . escapeshellarg(__DIR__ . '/worker.php')
+            . ' ' . escapeshellarg($uuid) . ' ' . escapeshellarg($state['id'])
+            . ' </dev/null >>' . escapeshellarg(bm_job_path($uuid) . '.log') . ' 2>&1 &';
+        exec($command, $output, $exit);
+        if ($exit !== 0) {
+            $state['status'] = 'error';
+            $state['message'] = 'Could not launch background worker.';
+            $state['finished'] = time();
+            bm_job_write($uuid, $state);
+            throw new RuntimeException($state['message']);
+        }
+        return $state;
+    } finally {
+        flock($lock, LOCK_UN);
+        fclose($lock);
+    }
+}
