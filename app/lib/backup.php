@@ -156,7 +156,7 @@ function bm_log_has_disk_full(string $log): bool {
     return is_string($tail) && stripos($tail, 'No space left on device') !== false;
 }
 
-function bm_run_backup(string $mount, array $disk, array $available, array $config): string {
+function bm_run_backup(string $mount, array $disk, array $available, array $config, ?callable $cancelled = null): string {
     $uuid = diskUuid($disk['device']);
     if ($uuid === null || ($config['filesystem_uuid'] ?? '') !== $uuid) {
         throw new RuntimeException('Destination filesystem UUID has changed.');
@@ -176,8 +176,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
     if (bm_backup_running($mount)) {
         throw new RuntimeException('Another backup is already running.');
     }
-    // Process detection replaces the old lock; no persistent PID or lock file.
-    // Simultaneous submissions may still race before rsync starts.
+    if ($cancelled !== null && $cancelled()) throw new RuntimeException('Backup cancelled before starting.');
         // Recheck destination before beginning.
         if (!isset(mounts()[$mount]) || diskUuid($disk['device']) !== $uuid) {
             throw new RuntimeException('Destination changed before backup started.');
@@ -220,7 +219,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
         }
         $log = $logs . '/rsync_timemachine_' . $stamp . '.log';
         foreach ($names as $name) {
-            if (bm_snapshot_status($mount, $snapshot) === 'Cancelled') throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
+            if ((($cancelled !== null && $cancelled()) || bm_snapshot_status($mount, $snapshot) === 'Cancelled')) throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
             if (!is_string($name) || !isset($available[$name]) || $name === ''
                 || $name === '.' || $name === '..' || strpos($name, '/') !== false) {
                 throw new RuntimeException('Invalid source share name.');
@@ -249,7 +248,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
             // On ENOSPC, remove one old snapshot and retry this share in place.
             // Rsync can reuse files already copied into the running snapshot.
             while (true) {
-                if (bm_snapshot_status($mount, $snapshot) === 'Cancelled') throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
+                if ((($cancelled !== null && $cancelled()) || bm_snapshot_status($mount, $snapshot) === 'Cancelled')) throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
                 $offset = is_file($log) ? (int) filesize($log) : 0;
                 $exit = 0;
                 exec($cmd, $ignored, $exit);
@@ -260,7 +259,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
                 if (is_file($strayFile) && !is_link($strayFile)) {
                     @unlink($strayFile);
                 }
-                if (bm_snapshot_status($mount, $snapshot) === 'Cancelled') {
+                if ((($cancelled !== null && $cancelled()) || bm_snapshot_status($mount, $snapshot) === 'Cancelled')) {
                     throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
                 }
                 if ($exit === 0) break;
@@ -282,7 +281,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
                 @file_put_contents($log, "\nBackupManager: disk full; removed oldest backup " . $removed . " and retrying " . $name . ".\n", FILE_APPEND);
             }
         }
-        if (bm_snapshot_status($mount, $snapshot) === 'Cancelled') throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
+        if ((($cancelled !== null && $cancelled()) || bm_snapshot_status($mount, $snapshot) === 'Cancelled')) throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
         $newLink = $root . '/.current-' . $stamp;
         if (!symlink($snapshot, $newLink) || !rename($newLink, $current)) {
             @unlink($newLink);
