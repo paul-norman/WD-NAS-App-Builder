@@ -68,7 +68,13 @@ function bm_set_snapshot_status(string $mount, string $snapshot, string $status)
 
 function bm_stop_backup(string $mount): int {
     $processes = bm_rsync_processes($mount);
-    foreach (array_unique(array_values($processes)) as $snapshot) {
+    $names = array_values($processes);
+    $pointer = $mount . '/backup/running';
+    if (is_link($pointer)) {
+        $name = readlink($pointer);
+        if (is_string($name) && preg_match('/^backup_[0-9]{8}_[0-9]{6}$/D', $name)) $names[] = $name;
+    }
+    foreach (array_unique($names) as $snapshot) {
         bm_set_snapshot_status($mount, $snapshot, 'Cancelled');
     }
     foreach (array_keys($processes) as $pid) {
@@ -214,6 +220,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
         }
         $log = $logs . '/rsync_timemachine_' . $stamp . '.log';
         foreach ($names as $name) {
+            if (bm_snapshot_status($mount, $snapshot) === 'Cancelled') throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
             if (!is_string($name) || !isset($available[$name]) || $name === ''
                 || $name === '.' || $name === '..' || strpos($name, '/') !== false) {
                 throw new RuntimeException('Invalid source share name.');
@@ -242,6 +249,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
             // On ENOSPC, remove one old snapshot and retry this share in place.
             // Rsync can reuse files already copied into the running snapshot.
             while (true) {
+                if (bm_snapshot_status($mount, $snapshot) === 'Cancelled') throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
                 $offset = is_file($log) ? (int) filesize($log) : 0;
                 $exit = 0;
                 exec($cmd, $ignored, $exit);
@@ -274,6 +282,7 @@ function bm_run_backup(string $mount, array $disk, array $available, array $conf
                 @file_put_contents($log, "\nBackupManager: disk full; removed oldest backup " . $removed . " and retrying " . $name . ".\n", FILE_APPEND);
             }
         }
+        if (bm_snapshot_status($mount, $snapshot) === 'Cancelled') throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
         $newLink = $root . '/.current-' . $stamp;
         if (!symlink($snapshot, $newLink) || !rename($newLink, $current)) {
             @unlink($newLink);
