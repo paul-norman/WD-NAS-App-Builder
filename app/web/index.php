@@ -237,7 +237,7 @@ $backups = $selected !== '' ? snapshots($selected) : [];
 $job = $uuid !== null ? bm_job_status($uuid) : null;
 $busy = bm_job_busy($job);
 $running = $selected !== '' && bm_backup_running($selected);
-$backupActive = $running || ($busy && $job['operation'] === 'backup');
+$backupActive = ($running || ($busy && $job['operation'] === 'backup')) && empty($job['finalising']);
 if (!$busy && $job !== null && $message === '' && $error === '') {
     if ($job['status'] === 'complete') $message = $job['message'];
     elseif (in_array($job['status'], ['error', 'interrupted'], true)) $error = $job['message'];
@@ -458,14 +458,20 @@ if ($selected !== '' && $config !== null && $uuid !== null && ($config['filesyst
         operationBusy = !!active || rsyncRunning;
         var op = active ? job.operation : '';
         var status = document.getElementById('job-status');
-        status.textContent = active ? ({backup:'Backup running…',prune:'Pruning...',delete:'Deleting...'})[op] : '';
+        var backupLabel = active && job.phase === 'pruning' ? 'Automatically pruning...' : active && job.finalising ? 'Finalising backup...' : active && job.status === 'queued' ? 'Starting backup...' : 'Backup running…';
+        status.textContent = active ? ({backup:backupLabel,prune:'Pruning...',delete:'Deleting...'})[op] : '';
         var diskSelect = document.querySelector('select[name=disk]');
         if (diskSelect) diskSelect.disabled = operationBusy;
         document.querySelectorAll('[data-job-control]').forEach(function (control) {
             control.disabled = operationBusy || control.getAttribute('data-unavailable') === 'yes';
         });
         if (button) button.disabled = operationBusy;
-        if (stopForm) stopForm.hidden = !(rsyncRunning || op === 'backup') || stopRequested;
+        if (stopForm) stopForm.hidden = !(rsyncRunning || op === 'backup') || !!(job && job.finalising) || stopRequested;
+        if (button && op === 'backup') {
+            button.classList.add('is-running');
+            button.setAttribute('aria-busy', 'true');
+            document.getElementById('backup-button-label').textContent = backupLabel;
+        }
         if (pruneButton) {
             pruneButton.disabled = operationBusy || !pruneAllowed;
             pruneButton.classList.toggle('is-running', op === 'prune');
@@ -492,9 +498,8 @@ if ($selected !== '' && $config !== null && $uuid !== null && ($config['filesyst
             .then(function (response) { return response.ok ? response.json() : null; })
             .then(function (data) {
                 if (!data) return;
+                if (typeof data.running === 'boolean') showRunning(data.running || !!(data.job && (data.job.status === 'queued' || data.job.status === 'running') && data.job.operation === 'backup'), data.snapshot, data.statuses);
                 updateJob(data.job, data.running);
-                if (typeof data.running === 'boolean') showRunning(data.running || (operationBusy && data.job && data.job.operation === 'backup'), data.snapshot, data.statuses);
-                if (stopForm) stopForm.hidden = !(data.running || (operationBusy && data.job && data.job.operation === 'backup')) || stopRequested;
                 var free = document.getElementById('disk-free');
                 if (free && data.free) free.textContent = data.free;
             })
