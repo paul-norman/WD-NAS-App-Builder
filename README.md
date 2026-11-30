@@ -18,7 +18,7 @@ Intended for WD My Cloud OS5, initially targeting the WD MyCloud EX4100 model (a
 ## Important deployment note
 If you choose to install this it is _at your own risk_: **Be sure and have backups of your data before embarking**.
 
-This is a simple PHP based application that manages backups using 'rsync' in a manner similar to Apple's Time Machine, where incremental backups happen after the first complete backup. Unchanged files are hard-linked between snapshots, avoiding duplicate file data; new and changed files require additional space. While it writes per-disk configuration to the attached backup disk, the pruning function acts globally, when used. If there is not enough space on the disk the oldest backup is removed and it will try again.
+This is a simple PHP based application that manages backups using 'rsync' in a manner similar to Apple's Time Machine, where incremental backups happen after the first complete backup. Unchanged files are hard-linked between snapshots, avoiding duplicate file data; new and changed files require additional space. Configuration and pruning rules are saved on the selected destination disk. Pruning applies to snapshots on that disk. If there is not enough space on the disk the oldest backup is removed and it will try again.
 
 The config directory on the attached disk is created only when saving a configuration, and only on the target disk. Backup and log directories are not created during discovery but on creation of the backup.
 
@@ -45,14 +45,22 @@ A wide range of options to prune the backups on the selected disk
 <img width="959" height="786" alt="Pruning" src="https://github.com/user-attachments/assets/a5b35241-90c2-4750-8e10-f56bcfac8e6c" />
 
 
-## Supported build targets (v1.1.0)
+## Background operations (v1.1.1)
+
+Backup, manual pruning and snapshot deletion run in detached PHP CLI workers rather than long-running web requests. The interface polls job status and disables conflicting controls while an operation is active. Closing the browser does not stop the worker. A per-filesystem exclusive lock prevents overlapping destination operations.
+
+Stop Backup shows a disabled **Stopping...** button while cancellation is in progress. Finalisation and pruning cannot be cancelled. Interrupted backups retain incomplete data; recovery checks the destination filesystem UUID before clearing stale running state. Do not disconnect or unmount a destination while an operation is active.
+
+The Available Backups table includes a Prune indicator showing which snapshots would be removed using the saved retention rules. Saving Configuration or Pruning keeps the corresponding tab selected.
+
+## Supported build targets (v1.1.1)
 
 | Architecture | Models |
 | --- | --- |
 | armhf | WDCloud, WDMyCloud, WDMyCloudMirror, WDMyCloudEX4100, WDMyCloudEX2100, MyCloudEX2Ultra |
 | amd64 | MyCloudPR4100, MyCloudPR2100, WDMyCloudDL4100, WDMyCloudDL2100 |
 
-Minimum firmware: 5.27.157. Installation, password change and incremental backup have been tested on the EX4100; other targets have been built but not hardware-tested.
+Minimum firmware: 5.27.157. Installation, password change, incremental backup and v1.1.1 background-operation acceptance tests have been performed on the EX4100; other targets have been built but not hardware-tested.
 
 ## Building
 
