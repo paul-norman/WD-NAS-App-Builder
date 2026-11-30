@@ -304,7 +304,7 @@ if ($selected !== '' && $config !== null && $uuid !== null && ($config['filesyst
 
 <h3>Pruning preview</h3><?php if ($prunePreviewError !== ''): ?><p class="warn"><?=h($prunePreviewError)?></p><?php endif; ?><p><?=count($pruneCandidates)?> backup(s) would be deleted using the saved rules.</p>
 <?php if ($pruneCandidates): ?><details><summary>Show backups eligible for deletion</summary><ul><?php foreach ($pruneCandidates as $candidate): ?><li><code><?=h($candidate)?></code></li><?php endforeach; ?></ul></details><?php endif; ?>
-<form method="post"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="action" value="prune-now"><label><input type="checkbox" name="confirm_prune" value="yes" required> Confirm deletion of backups in preview</label><p><button type="submit" <?=$running || !$pruneCandidates?'disabled':''?>>Prune now</button></p></form>
+<form method="post" id="prune-now-form"><input type="hidden" name="csrf" value="<?=h($_SESSION['bm_csrf'])?>"><input type="hidden" name="disk" value="<?=h($selected)?>"><input type="hidden" name="action" value="prune-now"><label><input type="checkbox" name="confirm_prune" value="yes" required> Confirm deletion of backups in preview</label><p><button type="submit" id="prune-now-button" <?=$running || !$pruneCandidates?'disabled':''?>><span class="spinner" aria-hidden="true"></span><span id="prune-now-label">Prune now</span></button></p></form>
 <?php endif; ?>
 </main><script>
 (function () {
@@ -314,6 +314,17 @@ if ($selected !== '' && $config !== null && $uuid !== null && ($config['filesyst
     var stopButton = document.getElementById('stop-button');
     var stopForm = document.getElementById('stop-form');
     var stopRequested = false;
+    var pruneForm = document.getElementById('prune-now-form');
+    var pruneButton = document.getElementById('prune-now-button');
+    if (pruneForm && pruneButton) {
+        pruneForm.addEventListener('submit', function (event) {
+            if (pruneButton.disabled) { event.preventDefault(); return; }
+            pruneButton.disabled = true;
+            pruneButton.classList.add('is-running');
+            pruneButton.setAttribute('aria-busy', 'true');
+            document.getElementById('prune-now-label').textContent = 'Pruning...';
+        });
+    }
     var tabs = document.querySelectorAll('.tab');
     tabs.forEach(function (tab) {
         tab.addEventListener('click', function () {
