@@ -8,7 +8,6 @@ require_once __DIR__ . '/pruning.php';
 require_once __DIR__ . '/jobs.php';
 
 set_time_limit(0);
-umask(0077);
 $uuid = $argv[1] ?? '';
 $id = $argv[2] ?? '';
 $lock = null;
@@ -38,7 +37,11 @@ try {
                 if ($config === null || ($config['filesystem_uuid'] ?? '') !== $uuid) {
                     throw new RuntimeException('Invalid destination configuration.');
                 }
-                $message = bm_run_backup($mount, $disk, sources(), $config);
+                $cancelPath = bm_job_cancel_path($uuid, $id);
+                $message = bm_run_backup($mount, $disk, sources(), $config, static function () use ($cancelPath): bool {
+                    clearstatcache(true, $cancelPath);
+                    return is_file($cancelPath);
+                });
                 break;
             case 'prune':
                 if ($config === null || ($config['filesystem_uuid'] ?? '') !== $uuid) {
@@ -61,6 +64,7 @@ try {
         $state['status'] = 'error';
         $state['message'] = $e->getMessage();
     }
+    if (isset($cancelPath) && is_file($cancelPath)) @unlink($cancelPath);
     $state['finished'] = time();
     bm_job_write($uuid, $state);
     exit($state['status'] === 'complete' ? 0 : 1);
