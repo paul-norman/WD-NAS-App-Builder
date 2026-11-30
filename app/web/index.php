@@ -70,8 +70,29 @@ if (($_GET['action'] ?? '') === 'view-log' || ($_GET['action'] ?? '') === 'downl
 }
 $available = sources();
 $message = ''; $error = '';
+$configurationLock = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST'
+    && hash_equals($_SESSION['bm_csrf'], (string)($_POST['csrf'] ?? ''))
+    && in_array($_POST['action'] ?? '', ['save', 'save-pruning', 'backfill'], true)) {
+    try {
+        $destinationUuid = isset($disks[$selected]) ? diskUuid($disks[$selected]['device']) : null;
+        if ($destinationUuid === null) throw new RuntimeException('Cannot identify destination filesystem.');
+        $configurationLock = bm_job_lock($destinationUuid);
+        if ($configurationLock === null) throw new RuntimeException('A destination operation is already running.');
+        $state = bm_job_read($destinationUuid);
+        if (($state['status'] ?? '') === 'queued' && time() - (int) ($state['queued'] ?? 0) < 30) {
+            throw new RuntimeException('A destination operation is already starting.');
+        }
+        if (bm_backup_running($selected)) throw new RuntimeException('A backup is already running.');
+        bm_job_reconcile($destinationUuid);
+    } catch (Throwable $e) {
+        $error = $e->getMessage();
+    }
+}
+try {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($_SESSION['bm_csrf'], (string)($_POST['csrf'] ?? ''))) { http_response_code(403); $error='Invalid request token.'; }
+    elseif ($error !== '') { /* Reject conflicting configuration changes. */ }
     elseif (($_POST['action'] ?? '') === 'save-pruning' && isset($disks[$selected])) {
         try {
             $config = readConfig($selected);
@@ -158,6 +179,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
         }
+    }
+ }
+} finally {
+    if (is_resource($configurationLock)) {
+        flock($configurationLock, LOCK_UN);
+        fclose($configurationLock);
     }
 }
 $config = $selected !== '' ? readConfig($selected) : null;
