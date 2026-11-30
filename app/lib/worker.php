@@ -47,10 +47,14 @@ try {
                         clearstatcache(true, $cancelPath);
                         if (is_file($cancelPath)) throw new RuntimeException('Backup cancelled. Incomplete snapshot retained.');
                         $state['finalising'] = true;
+                        $state['phase'] = 'finalising';
                         bm_job_write($uuid, $state);
                     } finally {
                         fclose($control);
                     }
+                }, static function () use ($uuid, &$state): void {
+                    $state['phase'] = 'pruning';
+                    bm_job_write($uuid, $state);
                 });
                 break;
             case 'prune':
