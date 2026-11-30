@@ -86,6 +86,18 @@ function bm_stop_backup(string $mount): int {
     return count($processes);
 }
 
+// Invalidate the success marker before removing any snapshot data.
+function bm_mark_deleting(string $dir): void {
+    $marker = $dir . '/.backupmanager-status';
+    if (is_link($marker) || (file_exists($marker) && !is_file($marker))) {
+        throw new RuntimeException('Unsafe snapshot status marker.');
+    }
+    // Removing the marker needs no additional data blocks on a full disk.
+    if (is_file($marker) && !unlink($marker)) {
+        throw new RuntimeException('Cannot invalidate snapshot status before deletion.');
+    }
+}
+
 function bm_delete_snapshot(string $mount, string $snapshot): void {
     if (!preg_match('/^backup_[0-9]{8}_[0-9]{6}$/D', $snapshot)) {
         throw new RuntimeException('Invalid backup directory.');
@@ -101,6 +113,7 @@ function bm_delete_snapshot(string $mount, string $snapshot): void {
     }
     $current = $root . '/current';
     $isCurrent = is_link($current) && realpath($current) === realpath($target);
+    bm_mark_deleting($target);
     $iterator = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator($target, FilesystemIterator::SKIP_DOTS),
         RecursiveIteratorIterator::CHILD_FIRST
@@ -132,6 +145,7 @@ function bm_thin_oldest(string $mount, string $running): ?string {
     if (!$names) return null;
     $name = $names[0];
     $dir = $root . '/' . $name;
+    bm_mark_deleting($dir);
     $items = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
         RecursiveIteratorIterator::CHILD_FIRST
