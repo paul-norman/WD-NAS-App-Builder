@@ -9,6 +9,7 @@ require_once __DIR__ . '/../lib/storage.php';
 require_once __DIR__ . '/../lib/backup.php';
 require_once __DIR__ . '/../lib/pruning.php';
 require_once __DIR__ . '/../lib/filters.php';
+require_once __DIR__ . '/../lib/jobs.php';
 $disks = mounts();
 $selected = (string) ($_POST['disk'] ?? $_GET['disk'] ?? '');
 if (!isset($disks[$selected])) $selected = (count($disks) ? key($disks) : '');
@@ -91,8 +92,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($config === null || diskUuid($disks[$selected]['device']) !== ($config['filesystem_uuid'] ?? '')) throw new RuntimeException('Invalid destination configuration.');
             if (($_POST['confirm_prune'] ?? '') !== 'yes') throw new RuntimeException('Confirm pruning before deleting snapshots.');
             $rules = bm_pruning_validate($config['pruning']['rules'] ?? bm_pruning_defaults());
-            $count = bm_pruning_apply($selected, bm_pruning_plan($selected, $rules));
-            $message = 'Pruned ' . $count . ' backup(s).';
+            bm_job_submit(diskUuid($disks[$selected]['device']), $selected, 'prune');
+            $message = 'Pruning requested.';
         } catch (Throwable $e) { $error = $e->getMessage(); }
     }
     elseif (($_POST['action'] ?? '') === 'backfill' && isset($disks[$selected])) {
@@ -118,8 +119,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (($_POST['confirm_delete'] ?? '') !== 'yes') {
             $error = 'Tick the confirmation checkbox before deleting.';
         } else try {
-            bm_delete_snapshot($selected, $snapshot);
-            $message = 'Deleted backup: ' . $snapshot;
+            if (!in_array($snapshot, array_column(snapshots($selected), 'name'), true)) throw new RuntimeException('Invalid backup directory.');
+            $destinationUuid = diskUuid($disks[$selected]['device']);
+            if ($destinationUuid === null) throw new RuntimeException('Cannot identify destination filesystem.');
+            bm_job_submit($destinationUuid, $selected, 'delete', $snapshot);
+            $message = 'Deletion requested: ' . $snapshot;
         } catch (Throwable $e) {
             $error = $e->getMessage();
         }
@@ -161,11 +165,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'backu
     if (!$valid || $selected === '') {
         $error = 'A valid USB destination configuration is required.';
     } else {
-        // Allow long-running rsync without holding the administrator session lock.
-        session_write_close();
-        @set_time_limit(0);
         try {
-            $message = bm_run_backup($selected, $disks[$selected], $available, $config);
+            bm_job_submit($uuid, $selected, 'backup');
+            $message = 'Backup requested.';
         } catch (Throwable $e) {
             if ($e->getMessage() === 'Another backup is already running.') {
                 $message = 'Backup is already in progress.';
