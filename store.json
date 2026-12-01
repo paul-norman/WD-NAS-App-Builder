@@ -4,8 +4,8 @@
     "summary": "Native apps and Docker recipes for WD My Cloud OS5 NAS devices",
     "homepage": "https://github.com/paul-norman/WD-NAS-App-Builder",
     "maintainer": "Paul Norman",
-    "updated": "2026-11-26T10:34:35Z",
-    "base_url": "https://raw.githubusercontent.com/paul-norman/WD-NAS-App-Builder/08c6f56a20565a371579b46852c0374896c1cafe/",
+    "updated": "2026-12-01T16:44:14Z",
+    "base_url": "https://raw.githubusercontent.com/paul-norman/WD-NAS-App-Builder/a7cea505af5b65eca64f01ad129b4e11b577e4a1/",
     "public_key": "ed25519:MCowBQYDK2VwAyEAHsYCEvCfStihrnbt6J59Q7pbTRldt3PXdjxkwBJI3RY=",
     "apps": [
         {
@@ -15,7 +15,7 @@
             "summary": "Blocks ads and trackers for every device on the network, as its DNS server - with its own web interface",
             "icon": "apps/adguardhome/web/adguardhome.svg",
             "homepage": "https://adguard.com/adguard-home/overview.html",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/adguardhome",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/adguardhome",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/adguardhome-v1.0.0",
             "firmware": {
                 "min": "5.27.157"
@@ -103,7 +103,7 @@
             "summary": "Manage the MariaDB and PostgreSQL apps' databases in a web browser (through the Nginx app)",
             "icon": "apps/adminer/web/adminer.svg",
             "homepage": "https://www.adminer.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/adminer",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/adminer",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/adminer-v6.3.1",
             "firmware": {
                 "min": "5.27.157"
@@ -190,7 +190,7 @@
             "summary": "Your audiobooks and podcasts, streamed to your phone and browser - with your place kept across devices",
             "icon": "apps/audiobookshelf/web/audiobookshelf.svg",
             "homepage": "https://www.audiobookshelf.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/audiobookshelf",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/audiobookshelf",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/audiobookshelf-v2.38.0",
             "firmware": {
                 "min": "5.27.157"
@@ -242,7 +242,7 @@
             "summary": "A simple wiki organised like a library - shelves, books, chapters and pages - kept in MariaDB",
             "icon": "apps/bookstack/web/bookstack.png",
             "homepage": "https://www.bookstackapp.com/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/bookstack",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/bookstack",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/bookstack-v26.09.3-2",
             "firmware": {
                 "min": "5.27.157"
@@ -335,7 +335,7 @@
             "summary": "Error tracking for your own programs and websites - they report their errors with Sentry's SDKs, Bugsink groups them into issues",
             "icon": "apps/bugsink/web/bugsink.png",
             "homepage": "https://www.bugsink.com/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/bugsink",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/bugsink",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/bugsink-v2.6.3-3",
             "firmware": {
                 "min": "5.27.157"
@@ -426,7 +426,7 @@
             "summary": "Your e-book library in the browser - read, convert, send to e-readers and sync Kobos",
             "icon": "apps/calibre-web/web/calibre-web.svg",
             "homepage": "https://github.com/janeczku/calibre-web",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/calibre-web",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/calibre-web",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/calibre-web-v0.6.27-7",
             "firmware": {
                 "min": "5.27.157"
@@ -478,7 +478,7 @@
             "summary": "Watches web pages for changes (prices, stock, news, documents) and alerts you - with Patchright for pages that need a browser",
             "icon": "apps/changedetection/web/changedetection.svg",
             "homepage": "https://changedetection.io/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/changedetection",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/changedetection",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/changedetection-v0.70.4",
             "firmware": {
                 "min": "5.27.157"
@@ -530,7 +530,7 @@
             "summary": "MongoDB Compass in the browser - browse, query, edit, import and export the MongoDB app's documents",
             "icon": "apps/compass-web/web/compass-web.svg",
             "homepage": "https://github.com/haohanyang/compass-web",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/compass-web",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/compass-web",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/compass-web-v0.5.2-3",
             "firmware": {
                 "min": "5.27.157"
@@ -588,7 +588,7 @@
             "summary": "Your shares in the browser - upload (resumable, any size), download, search, thumbnails and media playback, WebDAV and SFTP",
             "icon": "apps/copyparty/web/copyparty.svg",
             "homepage": "https://github.com/9001/copyparty",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/copyparty",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/copyparty",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/copyparty-v1.20.28",
             "firmware": {
                 "min": "5.27.157"
@@ -676,7 +676,7 @@
             "summary": "Run applications in containers on the NAS, with Docker Compose and the Portainer web UI",
             "icon": "apps/docker/web/logo.svg",
             "homepage": "https://docker.com",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/docker",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/docker",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/docker-v29.10.1",
             "firmware": {
                 "min": "5.27.157"
@@ -837,7 +837,7 @@
             "summary": "The opkg package manager, with thousands of extra command line tools for the NAS",
             "icon": "apps/entware/web/entware.svg",
             "homepage": "https://entware.net/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/entware",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/entware",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/entware-v26.10.19-2",
             "firmware": {
                 "min": "5.27.157"
@@ -914,12 +914,12 @@
         {
             "id": "firefly-iii",
             "name": "Firefly III",
-            "version": "6.7.9-1",
+            "version": "6.7.14",
             "summary": "A personal finance manager - accounts, budgets, bills, categories, rules and reports - kept in MariaDB",
             "icon": "apps/firefly-iii/web/firefly-iii.png",
             "homepage": "https://www.firefly-iii.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/firefly-iii",
-            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/firefly-iii-v6.7.9-1",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/firefly-iii",
+            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/firefly-iii-v6.7.14",
             "firmware": {
                 "min": "5.27.157"
             },
@@ -945,63 +945,63 @@
             "packages": [
                 {
                     "model": "MyCloudEX2Ultra",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.9-1/firefly-iii_6.7.9-1_MyCloudEX2Ultra.bin",
-                    "size": 16434381,
-                    "sha256": "fb170763d7f29daf905ac306fba3393dffa661232642f383284aa1597bc01cec"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.14/firefly-iii_6.7.14_MyCloudEX2Ultra.bin",
+                    "size": 26290935,
+                    "sha256": "b105346e0fd0fb304ea8ee4090c35b721652fb2d73f6d26c0c100145769d39ed"
                 },
                 {
                     "model": "MyCloudPR2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.9-1/firefly-iii_6.7.9-1_MyCloudPR2100.bin",
-                    "size": 16433952,
-                    "sha256": "41d552d6b5e254dcd16d0de5977513ffef79280dec8fee3dc25d8e26fc6d76a9"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.14/firefly-iii_6.7.14_MyCloudPR2100.bin",
+                    "size": 26289656,
+                    "sha256": "008998689c0b4e01b092a28ba0a190b3029527fc77cac63a5270d57ba7ccaac4"
                 },
                 {
                     "model": "MyCloudPR4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.9-1/firefly-iii_6.7.9-1_MyCloudPR4100.bin",
-                    "size": 16433949,
-                    "sha256": "5eb6ff48f4927c049d90f07a21f933ae23163380dd836aee7748d52972071984"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.14/firefly-iii_6.7.14_MyCloudPR4100.bin",
+                    "size": 26289661,
+                    "sha256": "c645e0a746de2f8a00dff34f8fc96fe1904e62745a07278fc455a9a3c6c5ad56"
                 },
                 {
                     "model": "WDCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.9-1/firefly-iii_6.7.9-1_WDCloud.bin",
-                    "size": 16434344,
-                    "sha256": "f68f5ec98c21268a5d136fb887c69b534cc997092a3e26131134bc475682c1fe"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.14/firefly-iii_6.7.14_WDCloud.bin",
+                    "size": 26290580,
+                    "sha256": "66a64b5bff2a7d36bfd8ca35ab564db5599798d7a6bfb7cf086b108fb69b1cc4"
                 },
                 {
                     "model": "WDMyCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.9-1/firefly-iii_6.7.9-1_WDMyCloud.bin",
-                    "size": 16434379,
-                    "sha256": "760420b8f61efaa4f63b5589f1d4f5e0908e6f91c3025a59c13b80e9e51664f6"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.14/firefly-iii_6.7.14_WDMyCloud.bin",
+                    "size": 26290552,
+                    "sha256": "a4d88b0853c3c187d575b8a7d56f854e21d482fe4e154d4049f10897d117e866"
                 },
                 {
                     "model": "WDMyCloudDL2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.9-1/firefly-iii_6.7.9-1_WDMyCloudDL2100.bin",
-                    "size": 16433956,
-                    "sha256": "9de9ea32aa8d835b148b6dce8ee7fa4d30a0ae009a8344012f584d682962c12d"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.14/firefly-iii_6.7.14_WDMyCloudDL2100.bin",
+                    "size": 26289659,
+                    "sha256": "a5b4bab7ed04a76b99122c6f7682056fdbaa6affe863057b835d59d4b564a6bb"
                 },
                 {
                     "model": "WDMyCloudDL4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.9-1/firefly-iii_6.7.9-1_WDMyCloudDL4100.bin",
-                    "size": 16433954,
-                    "sha256": "78a17f3f38783664063cca85be74907b64642a2d4185c61943dd6b47fd6f1f5a"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.14/firefly-iii_6.7.14_WDMyCloudDL4100.bin",
+                    "size": 26289769,
+                    "sha256": "3286e3fb9bc41381f16c646f00c2338b05f0f6233c51b500f97ad73bf565b94b"
                 },
                 {
                     "model": "WDMyCloudEX2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.9-1/firefly-iii_6.7.9-1_WDMyCloudEX2100.bin",
-                    "size": 16434381,
-                    "sha256": "17a41de138b881e75bca6dc344c0fb1546aae56f565b7ada3c7fc286fc8e130c"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.14/firefly-iii_6.7.14_WDMyCloudEX2100.bin",
+                    "size": 26290551,
+                    "sha256": "d187409b6f02326434f8c792a95a70cf641d8fc8b87d2a2ed0fb401e352847bf"
                 },
                 {
                     "model": "WDMyCloudEX4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.9-1/firefly-iii_6.7.9-1_WDMyCloudEX4100.bin",
-                    "size": 16434369,
-                    "sha256": "5b4079923bec28dd1fbfda3a393b4795230e340aae87b855ba751a896f20e6f4"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.14/firefly-iii_6.7.14_WDMyCloudEX4100.bin",
+                    "size": 26291843,
+                    "sha256": "473cded7c1810874ba586faa455decb2d4e3482ffaae101b038f24fcee9a5831"
                 },
                 {
                     "model": "WDMyCloudMirror",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.9-1/firefly-iii_6.7.9-1_WDMyCloudMirror.bin",
-                    "size": 16434366,
-                    "sha256": "2e32b735907254aa3961af28feb64b3da27ab7995497db8e421a354262903551"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/firefly-iii-v6.7.14/firefly-iii_6.7.14_WDMyCloudMirror.bin",
+                    "size": 26290561,
+                    "sha256": "5a914a3fad5863a6cbed222b9c9a40e2a42b951d91ad5717347eb289cb5c4293"
                 }
             ]
         },
@@ -1012,7 +1012,7 @@
             "summary": "Your own Git server - repositories, issues and pull requests, on the NAS",
             "icon": "apps/forgejo/web/forgejo.svg",
             "homepage": "https://forgejo.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/forgejo",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/forgejo",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/forgejo-v15.0.12",
             "firmware": {
                 "min": "5.27.157"
@@ -1099,7 +1099,7 @@
             "summary": "The Go programming language and tools, to build and run Go programs on the NAS",
             "icon": "apps/golang/web/logo.svg",
             "homepage": "https://go.dev/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/golang",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/golang",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/golang-v1.27.4",
             "firmware": {
                 "min": "5.27.157"
@@ -1179,7 +1179,7 @@
             "summary": "Dashboards and alerts for the NAS's metrics (from the Prometheus app) and other data sources",
             "icon": "apps/grafana/web/grafana.svg",
             "homepage": "https://grafana.com/oss/grafana/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/grafana",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/grafana",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/grafana-v13.3.2",
             "firmware": {
                 "min": "5.27.157"
@@ -1266,7 +1266,7 @@
             "summary": "A web UI for the k3s app's Kubernetes cluster - workloads, logs, shells and more",
             "icon": "apps/headlamp/web/headlamp.svg",
             "homepage": "https://headlamp.dev/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/headlamp",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/headlamp",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/headlamp-v0.46.0-1",
             "firmware": {
                 "min": "5.27.157"
@@ -1317,7 +1317,7 @@
             "summary": "A home inventory - what you own, where it is, receipts, warranties and labels - kept on the NAS",
             "icon": "apps/homebox/web/homebox.svg",
             "homepage": "https://homebox.software/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/homebox",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/homebox",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/homebox-v0.27.1-2",
             "firmware": {
                 "min": "5.27.157"
@@ -1405,7 +1405,7 @@
             "summary": "Your own internet radio station - broadcast live from a PC, or a folder of music from the NAS around the clock",
             "icon": "apps/icecast/web/icecast.svg",
             "homepage": "https://icecast.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/icecast",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/icecast",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/icecast-v2.5.0-5",
             "firmware": {
                 "min": "5.27.157"
@@ -1493,7 +1493,7 @@
             "summary": "The free media server - stream your films, TV, music and photos, with hardware transcoding",
             "icon": "apps/jellyfin/web/jellyfin.svg",
             "homepage": "https://jellyfin.org",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/jellyfin",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/jellyfin",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/jellyfin-v12.4",
             "firmware": {
                 "min": "5.27.157"
@@ -1544,7 +1544,7 @@
             "summary": "Lightweight Kubernetes - a single-node cluster on the NAS, with kubectl",
             "icon": "apps/k3s/web/k3s.svg",
             "homepage": "https://k3s.io/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/k3s",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/k3s",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/k3s-v1.37.2-2",
             "firmware": {
                 "min": "5.27.157"
@@ -1587,7 +1587,7 @@
             "summary": "Encrypted, deduplicated, versioned backups of the NAS to the cloud (B2, S3, Google Drive...), another server or a USB drive",
             "icon": "apps/kopia/web/kopia.svg",
             "homepage": "https://kopia.io/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/kopia",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/kopia",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/kopia-v0.23.1-3",
             "firmware": {
                 "min": "5.27.157"
@@ -1674,7 +1674,7 @@
             "summary": "Browse and edit the Valkey app's keys in a web browser (through the Nginx app)",
             "icon": "apps/kvweb/web/kvweb.svg",
             "homepage": "https://github.com/natrimmer/kvweb",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/kvweb",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/kvweb",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/kvweb-v0.2.5-5",
             "firmware": {
                 "min": "5.27.157"
@@ -1767,7 +1767,7 @@
             "summary": "A fast, simple bookmark manager - tags, notes, search, a browser extension, and archived copies on the Wayback Machine",
             "icon": "apps/linkding/web/linkding.svg",
             "homepage": "https://linkding.link/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/linkding",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/linkding",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/linkding-v1.47.0-1",
             "firmware": {
                 "min": "5.27.157"
@@ -1814,12 +1814,12 @@
         {
             "id": "loki",
             "name": "Loki",
-            "version": "3.7.10",
+            "version": "3.7.11",
             "summary": "Loki and Vector: collect the NAS's and apps' logs, searchable in Grafana",
             "icon": "apps/loki/web/loki.svg",
             "homepage": "https://grafana.com/oss/loki/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/loki",
-            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/loki-v3.7.10",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/loki",
+            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/loki-v3.7.11",
             "firmware": {
                 "min": "5.27.157"
             },
@@ -1832,75 +1832,75 @@
             "packages": [
                 {
                     "model": "MyCloudEX2Ultra",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.10/loki_3.7.10_MyCloudEX2Ultra.bin",
-                    "size": 98785270,
-                    "sha256": "ef2ebdddb128e8eff6e48e44666fbdd95b1be8a6ed140644ccd31573b1af4769"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.11/loki_3.7.11_MyCloudEX2Ultra.bin",
+                    "size": 98784617,
+                    "sha256": "978ba9401827bfa071a4f3b9adc1456e8bf4b8e8ce689373feb87fc8c844b61b"
                 },
                 {
                     "model": "MyCloudPR2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.10/loki_3.7.10_MyCloudPR2100.bin",
-                    "size": 105632201,
-                    "sha256": "d36ad78fcbc43cc8cf718143d63827627749db58dacd40ebef2f4f45cd85eac2"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.11/loki_3.7.11_MyCloudPR2100.bin",
+                    "size": 105639350,
+                    "sha256": "95dc1fc0245fbd645221d6c46c63115d2877c4bd04855d6f1c4111c3294ac8fd"
                 },
                 {
                     "model": "MyCloudPR4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.10/loki_3.7.10_MyCloudPR4100.bin",
-                    "size": 105632396,
-                    "sha256": "0cb8bccac14a3b09fd885f07dd4736065a8b7a0be82042b11e2986688ff028f3"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.11/loki_3.7.11_MyCloudPR4100.bin",
+                    "size": 105639631,
+                    "sha256": "8176176a9518a5f86808c6a4b763a8403d28af5a24e5065031cbf13879f0315c"
                 },
                 {
                     "model": "WDCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.10/loki_3.7.10_WDCloud.bin",
-                    "size": 98785645,
-                    "sha256": "8c9ad20077e1143c223a46f54befcb7f0eaf4aa0fc2884044ce218e4f5c9f414"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.11/loki_3.7.11_WDCloud.bin",
+                    "size": 98784767,
+                    "sha256": "eb8af00c289beb434aba39d61910b7c5bcd9e50baff2d85101438ea87598d41c"
                 },
                 {
                     "model": "WDMyCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.10/loki_3.7.10_WDMyCloud.bin",
-                    "size": 98785649,
-                    "sha256": "6c758499246a8733678b752f08c6dba12721db63c8f1a264581d08b406874aa1"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.11/loki_3.7.11_WDMyCloud.bin",
+                    "size": 98785176,
+                    "sha256": "66c62d42fb4a2cff60d915af216af7589a699733f908b3857412f057e54588aa"
                 },
                 {
                     "model": "WDMyCloudDL2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.10/loki_3.7.10_WDMyCloudDL2100.bin",
-                    "size": 105632552,
-                    "sha256": "cf516b22b20955f9ce23f5cc1f630c064a98955f1075706da198cb4fb1f11418"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.11/loki_3.7.11_WDMyCloudDL2100.bin",
+                    "size": 105639433,
+                    "sha256": "92735aaf984b15609a978ff3d293d3a6d47e3cf9cbbaf060d6bf3514c3a5bc70"
                 },
                 {
                     "model": "WDMyCloudDL4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.10/loki_3.7.10_WDMyCloudDL4100.bin",
-                    "size": 105632381,
-                    "sha256": "f59dc51700587c90172a458fce377b365a26c1f017fca86c83721c53e3871020"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.11/loki_3.7.11_WDMyCloudDL4100.bin",
+                    "size": 105639263,
+                    "sha256": "da3e8a33e32925cc7247c54a378cf27ccaaa3602cf4781290d5c8cdc292216cd"
                 },
                 {
                     "model": "WDMyCloudEX2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.10/loki_3.7.10_WDMyCloudEX2100.bin",
-                    "size": 98785363,
-                    "sha256": "8ca3781d2e45d8c190927392efe68b9325bf0374f86d2fd547a3a7f8bf59d2a5"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.11/loki_3.7.11_WDMyCloudEX2100.bin",
+                    "size": 98785209,
+                    "sha256": "09f191b3ed5ff8105ac8427a190dc05aa769d0b325d3c0a4d55afb9e254e96f0"
                 },
                 {
                     "model": "WDMyCloudEX4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.10/loki_3.7.10_WDMyCloudEX4100.bin",
-                    "size": 98785365,
-                    "sha256": "3d81de8f03431c47f9a6682124de9259c1624c105fc33310c834e73bbb0a02a7"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.11/loki_3.7.11_WDMyCloudEX4100.bin",
+                    "size": 98785177,
+                    "sha256": "d7a160de5d2d0d84b73d83ec3a810a3a064e713f750f99883af172e4e6b2ba1b"
                 },
                 {
                     "model": "WDMyCloudMirror",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.10/loki_3.7.10_WDMyCloudMirror.bin",
-                    "size": 98785273,
-                    "sha256": "eed161a4590d308d9271d09e4bd24c961b2af3da6eacb467454feb42822e0752"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/loki-v3.7.11/loki_3.7.11_WDMyCloudMirror.bin",
+                    "size": 98784820,
+                    "sha256": "0a96a830c4f5b19eac1a4887ac5066a340c43e620d2bef69ace36cbadc017d88"
                 }
             ]
         },
         {
             "id": "mailpit",
             "name": "Mailpit",
-            "version": "1.34.0",
+            "version": "1.34.1",
             "summary": "Catches the emails your apps send and shows them in a web interface, for testing",
             "icon": "apps/mailpit/web/logo.svg",
             "homepage": "https://mailpit.axllent.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/mailpit",
-            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/mailpit-v1.34.0",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/mailpit",
+            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/mailpit-v1.34.1",
             "firmware": {
                 "min": "5.27.157"
             },
@@ -1918,63 +1918,63 @@
             "packages": [
                 {
                     "model": "MyCloudEX2Ultra",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.0/mailpit_1.34.0_MyCloudEX2Ultra.bin",
-                    "size": 10787636,
-                    "sha256": "a89908de4e8a27e4beaf1a4ff3a0d45b4f1824d1acf1a1f8dce15c4a9eab675c"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.1/mailpit_1.34.1_MyCloudEX2Ultra.bin",
+                    "size": 10805661,
+                    "sha256": "1d4bf56df8f19339582e19065ec9e7ba2de625bbfc0a035ad1ae8b60c018be61"
                 },
                 {
                     "model": "MyCloudPR2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.0/mailpit_1.34.0_MyCloudPR2100.bin",
-                    "size": 11248455,
-                    "sha256": "3026966d24a869b56a0b0065601d1ff440ff292e7894cfd8bc821a272de86dd7"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.1/mailpit_1.34.1_MyCloudPR2100.bin",
+                    "size": 11266910,
+                    "sha256": "dc6833c33638c1c4516da81edb2ab3da9b90d4a9f6855b79cacce41240b33561"
                 },
                 {
                     "model": "MyCloudPR4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.0/mailpit_1.34.0_MyCloudPR4100.bin",
-                    "size": 11248530,
-                    "sha256": "7a94bed4df913bd7c372ffa015175e90b9f72a59a9aefe5930c535add9e40985"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.1/mailpit_1.34.1_MyCloudPR4100.bin",
+                    "size": 11266807,
+                    "sha256": "1422baadc3a7698644cf3f3fbe5417dbd946d960541a005a38802cb12b0a552a"
                 },
                 {
                     "model": "WDCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.0/mailpit_1.34.0_WDCloud.bin",
-                    "size": 10787623,
-                    "sha256": "859a9db4c4a023db614e848ec5c797a5804ddab1cb8d74d3847dd09e8f646f4a"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.1/mailpit_1.34.1_WDCloud.bin",
+                    "size": 10805656,
+                    "sha256": "9ce6709976b2021fc4768348474c06e63ac2985f3ffefecc2c5579604cb59f31"
                 },
                 {
                     "model": "WDMyCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.0/mailpit_1.34.0_WDMyCloud.bin",
-                    "size": 10787634,
-                    "sha256": "3e0838796edc71472e7324af4f71877159deb88cabccfe3c4c160a442b7199e5"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.1/mailpit_1.34.1_WDMyCloud.bin",
+                    "size": 10805660,
+                    "sha256": "3a586a0c008b18251707dc448c50f1107178ad0b1bb3f7e28a74f89bc9799694"
                 },
                 {
                     "model": "WDMyCloudDL2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.0/mailpit_1.34.0_WDMyCloudDL2100.bin",
-                    "size": 11248451,
-                    "sha256": "d84b1f15b886981b59c5f2b779dcb58a37a45e5f0066f55dec4ba3f4ad4832ae"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.1/mailpit_1.34.1_WDMyCloudDL2100.bin",
+                    "size": 11266904,
+                    "sha256": "19eb99e152a02369e71441a6eabba6315a6f7546fbbf6fa9da2bbd3bffe3d9aa"
                 },
                 {
                     "model": "WDMyCloudDL4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.0/mailpit_1.34.0_WDMyCloudDL4100.bin",
-                    "size": 11248516,
-                    "sha256": "3548b50861937c09c5feb2f6e8dcc52e9659258b609e2ce4d3edc51bacc1970b"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.1/mailpit_1.34.1_WDMyCloudDL4100.bin",
+                    "size": 11266694,
+                    "sha256": "798925a17fda1b2c0743ed3b49e41cc83c615f0e59fbe5556c139b3d2a9c6ee2"
                 },
                 {
                     "model": "WDMyCloudEX2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.0/mailpit_1.34.0_WDMyCloudEX2100.bin",
-                    "size": 10787647,
-                    "sha256": "8d5f90bafa65c7bb1eae9b798df8589f1a78b01a892d785b619077819f4d62b4"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.1/mailpit_1.34.1_WDMyCloudEX2100.bin",
+                    "size": 10805553,
+                    "sha256": "bfeea8300f43b10b0dcc3ece65fcc8406830b1ec574bdb00d1a930bc6a804d55"
                 },
                 {
                     "model": "WDMyCloudEX4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.0/mailpit_1.34.0_WDMyCloudEX4100.bin",
-                    "size": 10787639,
-                    "sha256": "a3faf1c96e4e3a7f2176961bd3d008b7667173a82e7347e9a94dac6733b3514e"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.1/mailpit_1.34.1_WDMyCloudEX4100.bin",
+                    "size": 10805503,
+                    "sha256": "a9ead954a4710635f5e180b1dd26da088bd7d74ac771bc826ff145b35ee05997"
                 },
                 {
                     "model": "WDMyCloudMirror",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.0/mailpit_1.34.0_WDMyCloudMirror.bin",
-                    "size": 10787628,
-                    "sha256": "e37d9e3d283edb08f3155c2d0c686cb25bacaf5378f71a6989aac32fb973f91e"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/mailpit-v1.34.1/mailpit_1.34.1_WDMyCloudMirror.bin",
+                    "size": 10805511,
+                    "sha256": "499afe3494dae2252d95e94ad9bdc02b9592e080d6fed2b27c3c6c70bd6b1b5a"
                 }
             ]
         },
@@ -1985,7 +1985,7 @@
             "summary": "MariaDB 11.8 LTS: replaces the NAS's own MariaDB 10.5 (on a copy of its data), or runs by itself on a NAS without one - e.g. for phpMyAdmin, BookStack and phpBB",
             "icon": "apps/mariadb/web/logo.svg",
             "homepage": "https://mariadb.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/mariadb",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/mariadb",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/mariadb-v11.8.10",
             "firmware": {
                 "min": "5.27.157"
@@ -2066,12 +2066,12 @@
         {
             "id": "memos",
             "name": "Memos",
-            "version": "26.11.2",
+            "version": "26.11.3",
             "summary": "Quick notes - Markdown, tags and search - kept on the NAS, from any browser",
             "icon": "apps/memos/web/memos.svg",
             "homepage": "https://usememos.com/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/memos",
-            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/memos-v26.11.2",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/memos",
+            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/memos-v26.11.3",
             "firmware": {
                 "min": "5.27.157"
             },
@@ -2090,63 +2090,63 @@
             "packages": [
                 {
                     "model": "MyCloudEX2Ultra",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.2/memos_26.11.2_MyCloudEX2Ultra.bin",
-                    "size": 21056480,
-                    "sha256": "f3e6fa92c9355b9ce9e6027e23a62c5f09f63ab27b29674c198308f5c77b50c5"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.3/memos_26.11.3_MyCloudEX2Ultra.bin",
+                    "size": 25252607,
+                    "sha256": "ae0643b051eb6a23425074e53fae84712c91106751d0dbc73460171545c67ade"
                 },
                 {
                     "model": "MyCloudPR2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.2/memos_26.11.2_MyCloudPR2100.bin",
-                    "size": 22253779,
-                    "sha256": "5f32d8fedc2439683c94df6c224b9b3e559596f7677fcba662c7aa3b838e4485"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.3/memos_26.11.3_MyCloudPR2100.bin",
+                    "size": 26935392,
+                    "sha256": "210bbe2be9c581417f759783d89c4cec93cf706119875c73babece5a463f3e5a"
                 },
                 {
                     "model": "MyCloudPR4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.2/memos_26.11.2_MyCloudPR4100.bin",
-                    "size": 22253693,
-                    "sha256": "bbf0d331dc2af5c2977684d43be0eee909d88174ca7a064bba08148ed33dbe74"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.3/memos_26.11.3_MyCloudPR4100.bin",
+                    "size": 26935518,
+                    "sha256": "625b2bb1a931512cf5de855c8c8f3e69a9c177595cec360dcc280572e300edce"
                 },
                 {
                     "model": "WDCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.2/memos_26.11.2_WDCloud.bin",
-                    "size": 21056454,
-                    "sha256": "bacd1786a403632fefc45a23fa6e0a24dbb7091418ab5b820c78cf8ceb0e5c53"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.3/memos_26.11.3_WDCloud.bin",
+                    "size": 25252342,
+                    "sha256": "716f6a3ab4f728455c4b689a0da79e220746546e59a148d3b04d4f9414311244"
                 },
                 {
                     "model": "WDMyCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.2/memos_26.11.2_WDMyCloud.bin",
-                    "size": 21056477,
-                    "sha256": "2025893aae03b9e0dfe37fff20fed0c32fac97ca264a3ba56316e669e4ca35bc"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.3/memos_26.11.3_WDMyCloud.bin",
+                    "size": 25252569,
+                    "sha256": "2ffed98a97905b9d171ea5491355fb08ae2b100c1d146e22058885eb23a8c466"
                 },
                 {
                     "model": "WDMyCloudDL2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.2/memos_26.11.2_WDMyCloudDL2100.bin",
-                    "size": 22253677,
-                    "sha256": "c66d5bc2454402a9aad416ab7fadc31ebaf71f665aff99fa3513fb0f68817bf1"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.3/memos_26.11.3_WDMyCloudDL2100.bin",
+                    "size": 26935600,
+                    "sha256": "129dc67818ada020a93305f754d9dadf5f24bbcb5560421c1fef0f68b9c9429d"
                 },
                 {
                     "model": "WDMyCloudDL4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.2/memos_26.11.2_WDMyCloudDL4100.bin",
-                    "size": 22253695,
-                    "sha256": "9e3607e181a536693eb79ae7fe33dc08fa86cc200b1ec51118ca571ecfa97c65"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.3/memos_26.11.3_WDMyCloudDL4100.bin",
+                    "size": 26935301,
+                    "sha256": "9a9ea3406ba068605a1e5a6cfb0cb234e08c11af0cb09a44d83120dac70a4d1d"
                 },
                 {
                     "model": "WDMyCloudEX2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.2/memos_26.11.2_WDMyCloudEX2100.bin",
-                    "size": 21056462,
-                    "sha256": "b1094add8378a8803f7b1b9740c8d8d15567591ab24327594c9fe59b03bd95ad"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.3/memos_26.11.3_WDMyCloudEX2100.bin",
+                    "size": 25252632,
+                    "sha256": "4c663c275b7e7accf7315a5e8d27d7d41521d2c8c0a305af9bb82612eb978354"
                 },
                 {
                     "model": "WDMyCloudEX4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.2/memos_26.11.2_WDMyCloudEX4100.bin",
-                    "size": 21056480,
-                    "sha256": "b8e142e3dbf41eeef59be9ca6b4d2c59d814fc92e3299da9778fafb9a580457e"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.3/memos_26.11.3_WDMyCloudEX4100.bin",
+                    "size": 25252618,
+                    "sha256": "6bf39d63d0f5ec646af548988fa6bf53f6f1fef8cf36dd43580b458177818e09"
                 },
                 {
                     "model": "WDMyCloudMirror",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.2/memos_26.11.2_WDMyCloudMirror.bin",
-                    "size": 21056480,
-                    "sha256": "f07eebd00dbb3e40790248ba87cbda28b85bbefaa6d13d25af03124a796bd52f"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/memos-v26.11.3/memos_26.11.3_WDMyCloudMirror.bin",
+                    "size": 25252630,
+                    "sha256": "5eab4a4d20b7d1890268aec7ffda43dc659cb19d780f3f630b19e94c7f89c922"
                 }
             ]
         },
@@ -2157,7 +2157,7 @@
             "summary": "Download videos and audio from YouTube and many other sites, for each person in the household - watch them on the Watch page (or in Plex, Jellyfin or Emby), then they're cleaned up",
             "icon": "apps/metube/web/metube.svg",
             "homepage": "https://github.com/alexta69/metube",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/metube",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/metube",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/metube-v2026.11.24",
             "firmware": {
                 "min": "5.27.157"
@@ -2204,12 +2204,12 @@
         {
             "id": "miniflux",
             "name": "Miniflux",
-            "version": "2.3.5-3",
+            "version": "2.3.6",
             "summary": "A minimalist feed reader (RSS, Atom, JSON Feed), kept in the PostgreSQL app",
             "icon": "apps/miniflux/web/miniflux.svg",
             "homepage": "https://miniflux.app/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/miniflux",
-            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/miniflux-v2.3.5-3",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/miniflux",
+            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/miniflux-v2.3.6",
             "firmware": {
                 "min": "5.27.157"
             },
@@ -2234,63 +2234,63 @@
             "packages": [
                 {
                     "model": "MyCloudEX2Ultra",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.5-3/miniflux_2.3.5-3_MyCloudEX2Ultra.bin",
-                    "size": 9046149,
-                    "sha256": "fed72776de22dcc8fe5b7995a7a655ac464f53eb591eb278d3d9042441d9ba2d"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.6/miniflux_2.3.6_MyCloudEX2Ultra.bin",
+                    "size": 9070590,
+                    "sha256": "522b2ee9dbaf3cf6e25a4c4de2ea836f14c00df633acdad3d20f5d73f28bd6b5"
                 },
                 {
                     "model": "MyCloudPR2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.5-3/miniflux_2.3.5-3_MyCloudPR2100.bin",
-                    "size": 9480713,
-                    "sha256": "27eaf8782fde79ee68817922d3babcaa69cae001d9b8f1f2c1a8ebcb9515a450"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.6/miniflux_2.3.6_MyCloudPR2100.bin",
+                    "size": 9506028,
+                    "sha256": "3b001a153477046985fbbaa706f3d81def3a6d42ea75a4c29a4a21e3e1f6186b"
                 },
                 {
                     "model": "MyCloudPR4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.5-3/miniflux_2.3.5-3_MyCloudPR4100.bin",
-                    "size": 9480839,
-                    "sha256": "a203b8ed2095ac8dd808035d8e6bd87da290563a308d0f16bbd85cfd3cd8c374"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.6/miniflux_2.3.6_MyCloudPR4100.bin",
+                    "size": 9506028,
+                    "sha256": "828dcf9371a2da8003800d5e3381aabd1bf93d615a54d0754bfb080dc7614dfa"
                 },
                 {
                     "model": "WDCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.5-3/miniflux_2.3.5-3_WDCloud.bin",
-                    "size": 9046138,
-                    "sha256": "d376fe5e18c0ce38aded0fdd4e2fa9091ad815533e3327352a3786b0c05466da"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.6/miniflux_2.3.6_WDCloud.bin",
+                    "size": 9070519,
+                    "sha256": "9de011586670e79717d3a6abc20e5cff7e1adf7600fb1cb8ce96e9dc1a75755a"
                 },
                 {
                     "model": "WDMyCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.5-3/miniflux_2.3.5-3_WDMyCloud.bin",
-                    "size": 9046136,
-                    "sha256": "a5e0172e67942912a100aee0c3f433a5ce2ca7c26137552be370f276ecccaee1"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.6/miniflux_2.3.6_WDMyCloud.bin",
+                    "size": 9070491,
+                    "sha256": "8cee26b1006fc6514888f8e67c9c7f1da52885452e8a4e07b003cb4b9d75a912"
                 },
                 {
                     "model": "WDMyCloudDL2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.5-3/miniflux_2.3.5-3_WDMyCloudDL2100.bin",
-                    "size": 9480842,
-                    "sha256": "87beac0e1b9a3c175cc4d585100f0cb41c003255d6fcbcb4b1618e25bb3fabcd"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.6/miniflux_2.3.6_WDMyCloudDL2100.bin",
+                    "size": 9506030,
+                    "sha256": "4f1d40a2429626ba890c1833a8c4ecd6972bb3e2fb1f8d67244930d8c5d9947b"
                 },
                 {
                     "model": "WDMyCloudDL4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.5-3/miniflux_2.3.5-3_WDMyCloudDL4100.bin",
-                    "size": 9480918,
-                    "sha256": "68e3ed76148756dfc26919400fa9b3cbac87b8ceeff5ebeb68cafb473098a828"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.6/miniflux_2.3.6_WDMyCloudDL4100.bin",
+                    "size": 9506058,
+                    "sha256": "9133ac717f5e44e4ec2b98facf14eb3142d81abfd5fca4314d60b292f09fe266"
                 },
                 {
                     "model": "WDMyCloudEX2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.5-3/miniflux_2.3.5-3_WDMyCloudEX2100.bin",
-                    "size": 9046146,
-                    "sha256": "2410f83026f835357afd0130ad3ec9f98e6d88dff44978a6d6a45ee5fb62cecd"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.6/miniflux_2.3.6_WDMyCloudEX2100.bin",
+                    "size": 9070474,
+                    "sha256": "2d5475dfd1622fb1ad4d761d0ef64ac29319dc7a33480f2b400e378b2ce0597b"
                 },
                 {
                     "model": "WDMyCloudEX4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.5-3/miniflux_2.3.5-3_WDMyCloudEX4100.bin",
-                    "size": 9046144,
-                    "sha256": "15854b7a2835e4bc354f1d6f8629bdfb94e449975656b418567c58f8c6f1bc4d"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.6/miniflux_2.3.6_WDMyCloudEX4100.bin",
+                    "size": 9070498,
+                    "sha256": "9efd0d9be690a4ceab34ef9cd6756186171aeaba27254a3b1e100ba7b86ab733"
                 },
                 {
                     "model": "WDMyCloudMirror",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.5-3/miniflux_2.3.5-3_WDMyCloudMirror.bin",
-                    "size": 9046143,
-                    "sha256": "0c5803ea9a84e8fd450444fb738a79c2a05e8f0692de9f0a6ae9235ad18df08d"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/miniflux-v2.3.6/miniflux_2.3.6_WDMyCloudMirror.bin",
+                    "size": 9070492,
+                    "sha256": "5f7fe802676ffd665ff03d5f6731ed6d8b7cc199cc01aaf64e7bbd990148bf8b"
                 }
             ]
         },
@@ -2301,7 +2301,7 @@
             "summary": "A document database (JSON-like documents), built for the NAS's processors - with its shell and backup tools",
             "icon": "apps/mongodb/web/mongodb.svg",
             "homepage": "https://www.mongodb.com/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/mongodb",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/mongodb",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/mongodb-v8.0.38-1",
             "firmware": {
                 "min": "5.27.157"
@@ -2345,12 +2345,12 @@
         {
             "id": "music-assistant",
             "name": "Music Assistant",
-            "version": "2.10.13",
+            "version": "2.10.14",
             "summary": "Your music library and streaming services, played on Sonos and other speakers",
             "icon": "apps/music-assistant/web/music-assistant.svg",
             "homepage": "https://www.music-assistant.io/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/music-assistant",
-            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/music-assistant-v2.10.13",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/music-assistant",
+            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/music-assistant-v2.10.14",
             "firmware": {
                 "min": "5.27.157"
             },
@@ -2373,27 +2373,27 @@
             "packages": [
                 {
                     "model": "MyCloudPR2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/music-assistant-v2.10.13/music-assistant_2.10.13_MyCloudPR2100.bin",
-                    "size": 359141990,
-                    "sha256": "f0c21eaf65454526edff7a530c42c42d429638c276f739b0325a0f2c6d844221"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/music-assistant-v2.10.14/music-assistant_2.10.14_MyCloudPR2100.bin",
+                    "size": 359478438,
+                    "sha256": "762ba845abc06601c70e85e3ee330810a41915b8643d4f43708202a80c5790d4"
                 },
                 {
                     "model": "MyCloudPR4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/music-assistant-v2.10.13/music-assistant_2.10.13_MyCloudPR4100.bin",
-                    "size": 359141990,
-                    "sha256": "5ce65387411966cfac5e529cf8ba8ef0df148fb2d05209e91ca827d330e52739"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/music-assistant-v2.10.14/music-assistant_2.10.14_MyCloudPR4100.bin",
+                    "size": 359478838,
+                    "sha256": "d9df3e79412a093c92a2b3644e7dae95a92e6e3e8a615ac0e4dc6af612de35bf"
                 },
                 {
                     "model": "WDMyCloudDL2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/music-assistant-v2.10.13/music-assistant_2.10.13_WDMyCloudDL2100.bin",
-                    "size": 359141995,
-                    "sha256": "5c3f215b45f8db3c1fd3de2f22c21af2e7cfbd3bb13509ad047ef6cf295ac3a4"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/music-assistant-v2.10.14/music-assistant_2.10.14_WDMyCloudDL2100.bin",
+                    "size": 359480491,
+                    "sha256": "7a901694ea57eccd492253f975ae3ee1ff25fd9c45f05acc3d0d1299e9e810dc"
                 },
                 {
                     "model": "WDMyCloudDL4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/music-assistant-v2.10.13/music-assistant_2.10.13_WDMyCloudDL4100.bin",
-                    "size": 359142647,
-                    "sha256": "c28dd0d02ae98a1c028e18beda677153c2c4cbcdb2c7093d075bda358352d00d"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/music-assistant-v2.10.14/music-assistant_2.10.14_WDMyCloudDL4100.bin",
+                    "size": 359478982,
+                    "sha256": "b06b32c5582de85e7fd85dc351656e2301f1d78fa3b528a6c2cf800bde4916e7"
                 }
             ]
         },
@@ -2404,7 +2404,7 @@
             "summary": "MariaDB's metrics for Prometheus and Grafana - the NAS's MariaDB (WD's own, or the MariaDB app's): queries, connections and InnoDB, with a dashboard",
             "icon": "apps/mysqld_exporter/web/mysqld_exporter.svg",
             "homepage": "https://github.com/prometheus/mysqld_exporter",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/mysqld_exporter",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/mysqld_exporter",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/mysqld_exporter-v0.21.0-2",
             "firmware": {
                 "min": "5.27.157"
@@ -2486,7 +2486,7 @@
             "summary": "GNU nano: a small, easy to use command line text editor",
             "icon": "apps/nano/web/nano.png",
             "homepage": "https://www.nano-editor.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/nano",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/nano",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/nano-v9.3-1",
             "firmware": {
                 "min": "5.27.157"
@@ -2569,7 +2569,7 @@
             "summary": "Stream your music collection to your browser and phone (Subsonic apps)",
             "icon": "apps/navidrome/web/navidrome.svg",
             "homepage": "https://www.navidrome.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/navidrome",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/navidrome",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/navidrome-v0.64.2-3",
             "firmware": {
                 "min": "5.27.157"
@@ -2657,7 +2657,7 @@
             "summary": "Your files, calendars and contacts on the NAS, synced with your computers and phones",
             "icon": "apps/nextcloud/web/nextcloud.svg",
             "homepage": "https://nextcloud.com/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/nextcloud",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/nextcloud",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/nextcloud-v35.0.3-1",
             "firmware": {
                 "min": "5.27.157"
@@ -2717,7 +2717,7 @@
             "summary": "HTTPS for the NAS's apps (e.g. https://jellyfin.example.com), with free certificates from Let's Encrypt",
             "icon": "apps/nginx/web/logo.svg",
             "homepage": "https://nginx.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/nginx",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/nginx",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/nginx-v1.30.8",
             "firmware": {
                 "min": "5.27.157"
@@ -2796,12 +2796,12 @@
         {
             "id": "node_exporter",
             "name": "Node Exporter",
-            "version": "1.13.1",
+            "version": "1.13.1-1",
             "summary": "The NAS's hardware, system and WD storage metrics for Prometheus and Grafana",
             "icon": "apps/node_exporter/web/node_exporter.svg",
             "homepage": "https://github.com/prometheus/node_exporter",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/node_exporter",
-            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/node_exporter-v1.13.1",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/node_exporter",
+            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/node_exporter-v1.13.1-1",
             "firmware": {
                 "min": "5.27.157"
             },
@@ -2814,75 +2814,75 @@
             "packages": [
                 {
                     "model": "MyCloudEX2Ultra",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1/node_exporter_1.13.1_MyCloudEX2Ultra.bin",
-                    "size": 12460869,
-                    "sha256": "fe6186069bc9cefb8f2812843d59c23fb24810b6bd09b55627bee0f650865ff2"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1-1/node_exporter_1.13.1-1_MyCloudEX2Ultra.bin",
+                    "size": 12463602,
+                    "sha256": "14951a001c4c64432ee59f73966e6dbe7b4606a1e8914382a6bec621b972ab88"
                 },
                 {
                     "model": "MyCloudPR2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1/node_exporter_1.13.1_MyCloudPR2100.bin",
-                    "size": 14078998,
-                    "sha256": "3e5fe04005f8acbff9e0dc1b6b88d5b8a2d59539881ad0a9dc34f862ccd30dc2"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1-1/node_exporter_1.13.1-1_MyCloudPR2100.bin",
+                    "size": 14081043,
+                    "sha256": "5aac68a21ebe321582d0bcace1ec9bfedd7842c011e5a056017679956a28b351"
                 },
                 {
                     "model": "MyCloudPR4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1/node_exporter_1.13.1_MyCloudPR4100.bin",
-                    "size": 14079000,
-                    "sha256": "811788fdffe2fa56ca92b6b0594a6a436cd5295446d0329b89e4b6cd0625f667"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1-1/node_exporter_1.13.1-1_MyCloudPR4100.bin",
+                    "size": 14081060,
+                    "sha256": "8527c9e61003ba3537a27ba6cc6800ebd6d1994112ca19521a6475d14228ee6a"
                 },
                 {
                     "model": "WDCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1/node_exporter_1.13.1_WDCloud.bin",
-                    "size": 12461002,
-                    "sha256": "da237ec1d600cd6340ea386e2d212baecde45fd31ec51228098a998f2cf4f6b9"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1-1/node_exporter_1.13.1-1_WDCloud.bin",
+                    "size": 12463563,
+                    "sha256": "0fec5dd989690734de56d57528e8e82c540c5b59fd6c614a914307461e0710d4"
                 },
                 {
                     "model": "WDMyCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1/node_exporter_1.13.1_WDMyCloud.bin",
-                    "size": 12460907,
-                    "sha256": "a8664c7cad62ee2d0cbb2af35cf7799d8cca8e0d6f4f5417142a32f59509da8e"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1-1/node_exporter_1.13.1-1_WDMyCloud.bin",
+                    "size": 12463650,
+                    "sha256": "8b5eb40b16078d54f48e71d55383a1196697f1b144cd62a5e75340762ef86949"
                 },
                 {
                     "model": "WDMyCloudDL2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1/node_exporter_1.13.1_WDMyCloudDL2100.bin",
-                    "size": 14079003,
-                    "sha256": "586e49ac9863027aabfac7c6868a68b0524df86214fe4dd54bc931257c2bd1e9"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1-1/node_exporter_1.13.1-1_WDMyCloudDL2100.bin",
+                    "size": 14080481,
+                    "sha256": "20e608deee1f53614cb61c2547abadb13c360a4b03450bf8a2a68f6305787d29"
                 },
                 {
                     "model": "WDMyCloudDL4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1/node_exporter_1.13.1_WDMyCloudDL4100.bin",
-                    "size": 14079004,
-                    "sha256": "7ceb866173b5c1cef109b4dc600087046ac34b357d461f03ecda1dc65fcf9379"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1-1/node_exporter_1.13.1-1_WDMyCloudDL4100.bin",
+                    "size": 14080972,
+                    "sha256": "b43b3ca44a60d266eb6c1f20be6623c603da8072393fc95a1af7ba4b0bce17d0"
                 },
                 {
                     "model": "WDMyCloudEX2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1/node_exporter_1.13.1_WDMyCloudEX2100.bin",
-                    "size": 12460944,
-                    "sha256": "dc8f62ea3d68fb3b72203f9d83618f1da3c5088ca479c2f673272112edd4a6c5"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1-1/node_exporter_1.13.1-1_WDMyCloudEX2100.bin",
+                    "size": 12463603,
+                    "sha256": "504513034b0e128c2135db4d8fc188616fbb915090ba827d7a3a8c52b5859e1a"
                 },
                 {
                     "model": "WDMyCloudEX4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1/node_exporter_1.13.1_WDMyCloudEX4100.bin",
-                    "size": 12460901,
-                    "sha256": "76fb62e2b10f4f27da2b7fffbb976278fc8fd3ba550ca6c1fe8edfc5e0f5ff1f"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1-1/node_exporter_1.13.1-1_WDMyCloudEX4100.bin",
+                    "size": 12463599,
+                    "sha256": "05e0ab0c7f502d772c419f0f31e3c2b6a3ec812d415662fc19d60803f6730c7b"
                 },
                 {
                     "model": "WDMyCloudMirror",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1/node_exporter_1.13.1_WDMyCloudMirror.bin",
-                    "size": 12460893,
-                    "sha256": "92ac8ad004f0381d9af66a152ac03478fc805a0f7deedb3275a88f7d45d2acb3"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/node_exporter-v1.13.1-1/node_exporter_1.13.1-1_WDMyCloudMirror.bin",
+                    "size": 12463587,
+                    "sha256": "a71e87d33c8a21e24b39f922f99093cc2eda853e8c299f0ceee8f6bb3070b79a"
                 }
             ]
         },
         {
             "id": "nodejs",
             "name": "Node.js",
-            "version": "26.13.1-1",
+            "version": "26.14.0",
             "summary": "The JavaScript runtime, with npm, to run JavaScript applications on the NAS",
             "icon": "apps/nodejs/web/logo.svg",
             "homepage": "https://nodejs.org",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/nodejs",
-            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/nodejs-v26.13.1-1",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/nodejs",
+            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/nodejs-v26.14.0",
             "firmware": {
                 "min": "5.27.157"
             },
@@ -2894,75 +2894,75 @@
             "packages": [
                 {
                     "model": "MyCloudEX2Ultra",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.13.1-1/nodejs_26.13.1-1_MyCloudEX2Ultra.bin",
-                    "size": 53173615,
-                    "sha256": "51ffbc4f584c1b8f1eaad2000c4f94c905cdb597b8efec1de779a9c33c279008"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.14.0/nodejs_26.14.0_MyCloudEX2Ultra.bin",
+                    "size": 54876176,
+                    "sha256": "95a3c23af376cfc2c7f2ce89ffe461c901388ae16577c6574f197f660b8dfad6"
                 },
                 {
                     "model": "MyCloudPR2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.13.1-1/nodejs_26.13.1-1_MyCloudPR2100.bin",
-                    "size": 89863673,
-                    "sha256": "c5976c98a44375df1ab40d16531bfb8ac7ee717922d2e62842afdf0ec6e5b379"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.14.0/nodejs_26.14.0_MyCloudPR2100.bin",
+                    "size": 90784353,
+                    "sha256": "68c8750e4dd2f41d3864be1602b180e1f73648d8c22f9d361ce6f8637fe23e3f"
                 },
                 {
                     "model": "MyCloudPR4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.13.1-1/nodejs_26.13.1-1_MyCloudPR4100.bin",
-                    "size": 89863848,
-                    "sha256": "ddccf3c0cdc78a957b23ec3caebb71e056edc10e6cd3497038c4b4b10b530a6e"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.14.0/nodejs_26.14.0_MyCloudPR4100.bin",
+                    "size": 90783957,
+                    "sha256": "0c565990e957789625076fb742dc448c5ef58e5adca2268bd59bfb19e127c7be"
                 },
                 {
                     "model": "WDCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.13.1-1/nodejs_26.13.1-1_WDCloud.bin",
-                    "size": 53173584,
-                    "sha256": "855d6cb68c4ba0b6677a4f6455095af1de212bffc5eeeef61a01602e915f41f6"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.14.0/nodejs_26.14.0_WDCloud.bin",
+                    "size": 54876251,
+                    "sha256": "50a8b580d74321e87341473fa849f99e5b5f756ff37d71578bf045337be6e34d"
                 },
                 {
                     "model": "WDMyCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.13.1-1/nodejs_26.13.1-1_WDMyCloud.bin",
-                    "size": 53173591,
-                    "sha256": "23f5b9531189d60b8e06c3a663e68ae733f848f968581927279085543cef4c5b"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.14.0/nodejs_26.14.0_WDMyCloud.bin",
+                    "size": 54876297,
+                    "sha256": "a28cb223c3f73ad325e22123b509d644e08102fb65f118d7afc0aa4a6c767cd1"
                 },
                 {
                     "model": "WDMyCloudDL2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.13.1-1/nodejs_26.13.1-1_WDMyCloudDL2100.bin",
-                    "size": 89863692,
-                    "sha256": "52fc5b9c7dc6cc39f9cd9361078cd5a4c534c8b42296544dc9ad4056cd9270b3"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.14.0/nodejs_26.14.0_WDMyCloudDL2100.bin",
+                    "size": 90784131,
+                    "sha256": "16585bee75efda753603ebfc15d72fda5a55ab6b5a647075b2d659c09866a271"
                 },
                 {
                     "model": "WDMyCloudDL4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.13.1-1/nodejs_26.13.1-1_WDMyCloudDL4100.bin",
-                    "size": 89863844,
-                    "sha256": "8a31f082a51931d433e0ac3d0f6eeb125fd1e30934af814dadadcc3741fc8df1"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.14.0/nodejs_26.14.0_WDMyCloudDL4100.bin",
+                    "size": 90784354,
+                    "sha256": "e9ecc582a9a2e220a8b58efc6bea70c6b1b4c0c0cbc4024435562a967feff9f1"
                 },
                 {
                     "model": "WDMyCloudEX2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.13.1-1/nodejs_26.13.1-1_WDMyCloudEX2100.bin",
-                    "size": 53173611,
-                    "sha256": "e870197a9e1d5ddf641bfc4963fdde1cb71ec7d61187d295990961b58e2cccb7"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.14.0/nodejs_26.14.0_WDMyCloudEX2100.bin",
+                    "size": 54876235,
+                    "sha256": "a1289eeb349e0a1477383030192de4f21664940d7ca76094ae9e403dca2876db"
                 },
                 {
                     "model": "WDMyCloudEX4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.13.1-1/nodejs_26.13.1-1_WDMyCloudEX4100.bin",
-                    "size": 53173586,
-                    "sha256": "7cde18766aaf97a1a086a392d284cff153e3aae867f8daf3452119d7146fb09a"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.14.0/nodejs_26.14.0_WDMyCloudEX4100.bin",
+                    "size": 54875643,
+                    "sha256": "def65e3e09feccf1197173c03da99d95a67d09c8cf07fc2223c435943c06de29"
                 },
                 {
                     "model": "WDMyCloudMirror",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.13.1-1/nodejs_26.13.1-1_WDMyCloudMirror.bin",
-                    "size": 53173636,
-                    "sha256": "eca7044cd0a175477a64e26986b41fa304f80677eb9ca1c5c65a9173fd5d70fe"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/nodejs-v26.14.0/nodejs_26.14.0_WDMyCloudMirror.bin",
+                    "size": 54876177,
+                    "sha256": "0fffdedeed9ad77146b2c0163861751a4aba413108241c6e47397fbaecd6f772"
                 }
             ]
         },
         {
             "id": "ntfy",
             "name": "ntfy",
-            "version": "2.38.2",
+            "version": "2.38.3",
             "summary": "Push notifications to your phone and browser, from the NAS's apps and scripts",
             "icon": "apps/ntfy/web/ntfy.svg",
             "homepage": "https://ntfy.sh/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/ntfy",
-            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/ntfy-v2.38.2",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/ntfy",
+            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/ntfy-v2.38.3",
             "firmware": {
                 "min": "5.27.157"
             },
@@ -2981,63 +2981,63 @@
             "packages": [
                 {
                     "model": "MyCloudEX2Ultra",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.2/ntfy_2.38.2_MyCloudEX2Ultra.bin",
-                    "size": 34469574,
-                    "sha256": "399a82988f3b1253f095d3947cabe80cc54184ca8cddf84e7165ca01ea281302"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.3/ntfy_2.38.3_MyCloudEX2Ultra.bin",
+                    "size": 34476237,
+                    "sha256": "8ccea95b266bbb44efef4e78536f31494beb1bec9826ba9dee7ecb97e734b509"
                 },
                 {
                     "model": "MyCloudPR2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.2/ntfy_2.38.2_MyCloudPR2100.bin",
-                    "size": 32604455,
-                    "sha256": "ee056ad694cca3727e782e863a263d3009a5f25e906dbf5b3a4afda22629e4fe"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.3/ntfy_2.38.3_MyCloudPR2100.bin",
+                    "size": 32611368,
+                    "sha256": "654972e8d4049a6e773fe67016590a66bee44e4c5c53e90807e74195c0610657"
                 },
                 {
                     "model": "MyCloudPR4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.2/ntfy_2.38.2_MyCloudPR4100.bin",
-                    "size": 32605202,
-                    "sha256": "8b83a37b1e6fd4812f355e49ae32374642438dcc7889e03a60de53ac76169a37"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.3/ntfy_2.38.3_MyCloudPR4100.bin",
+                    "size": 32611561,
+                    "sha256": "634d3522789b26f44dab40503628739c0c749730731ae0aa628e767f24bdf10e"
                 },
                 {
                     "model": "WDCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.2/ntfy_2.38.2_WDCloud.bin",
-                    "size": 34469477,
-                    "sha256": "176f11fc2e7b32641193628605f4483903d75e84fd087ac3e59bd971d564c0f7"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.3/ntfy_2.38.3_WDCloud.bin",
+                    "size": 34476174,
+                    "sha256": "575bffd8f98536ba99a1a4561b76ffe394d7aa3a96e7c7254397e8012c187b27"
                 },
                 {
                     "model": "WDMyCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.2/ntfy_2.38.2_WDMyCloud.bin",
-                    "size": 34469522,
-                    "sha256": "4eb4cab22511c8bb2b34afd28d4bbdde5ce1b10fe3f3e4feb5fef6498bf16c71"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.3/ntfy_2.38.3_WDMyCloud.bin",
+                    "size": 34476175,
+                    "sha256": "8787fdafaad280e7f8a67a5f8c078ce20add8714bd65b494dfa1fe6914b1c31a"
                 },
                 {
                     "model": "WDMyCloudDL2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.2/ntfy_2.38.2_WDMyCloudDL2100.bin",
-                    "size": 32605239,
-                    "sha256": "811aa16b3f5ec1b5ae05e1d60af6b898f259ebfe70f517cd816c8ecba7d89431"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.3/ntfy_2.38.3_WDMyCloudDL2100.bin",
+                    "size": 32611370,
+                    "sha256": "af3487fa78d295894a1cda8faa36a866c4fc448e66e0812466ee532711bf431f"
                 },
                 {
                     "model": "WDMyCloudDL4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.2/ntfy_2.38.2_WDMyCloudDL4100.bin",
-                    "size": 32605198,
-                    "sha256": "9f331850fe74d9d83cb65ba2b70ae294fb721f1c7b50d94a81ab282c5b55cc93"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.3/ntfy_2.38.3_WDMyCloudDL4100.bin",
+                    "size": 32611368,
+                    "sha256": "777881df9af156f7d908930fab430e1ef0cf3b5d0609a613e4b84eb50455d151"
                 },
                 {
                     "model": "WDMyCloudEX2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.2/ntfy_2.38.2_WDMyCloudEX2100.bin",
-                    "size": 34469533,
-                    "sha256": "d46b138d38e425a95c4c7e2d0afa437c450fd26628e9e2de45081b6d7dca47e6"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.3/ntfy_2.38.3_WDMyCloudEX2100.bin",
+                    "size": 34476213,
+                    "sha256": "7a663e950ffb4136818d4559e1e7b66618e8153ad14793a9a668fd902d75d77b"
                 },
                 {
                     "model": "WDMyCloudEX4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.2/ntfy_2.38.2_WDMyCloudEX4100.bin",
-                    "size": 34469844,
-                    "sha256": "ab62d3f1303ddd5b29ee7a98d62ad19892f71df5a56fbf8b27e54c794e75bedc"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.3/ntfy_2.38.3_WDMyCloudEX4100.bin",
+                    "size": 34476143,
+                    "sha256": "678da2c047210c3d80b04e6a39480f328d55c9aa9ce7186a0458d64567d9cf15"
                 },
                 {
                     "model": "WDMyCloudMirror",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.2/ntfy_2.38.2_WDMyCloudMirror.bin",
-                    "size": 34469479,
-                    "sha256": "8e994cc4b681b4beff31cbdbebe5e995d818fad128a2a3657d3ebada90d077bd"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/ntfy-v2.38.3/ntfy_2.38.3_WDMyCloudMirror.bin",
+                    "size": 34476239,
+                    "sha256": "dc3f6e3b6d39263ba63b27230f450f16f6e7b337fbaf4313392fb64224b3612a"
                 }
             ]
         },
@@ -3048,7 +3048,7 @@
             "summary": "OpenSSH 10.6: replaces the NAS's own SSH server (OpenSSH 8.4 from 2020) - same settings, host key and login - and adds SSH keys from its page",
             "icon": "apps/openssh/web/openssh.svg",
             "homepage": "https://www.openssh.com/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/openssh",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/openssh",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/openssh-v10.6.2-2",
             "firmware": {
                 "min": "5.27.157"
@@ -3134,7 +3134,7 @@
             "summary": "Scan, OCR, index and archive your documents, searchable from any browser",
             "icon": "apps/paperless-ngx/web/paperless-ngx.svg",
             "homepage": "https://docs.paperless-ngx.com/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/paperless-ngx",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/paperless-ngx",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/paperless-ngx-v3.5.1",
             "firmware": {
                 "min": "5.27.157"
@@ -3192,7 +3192,7 @@
             "summary": "Browse and query the PostgreSQL app's databases in a web browser (through the Nginx app)",
             "icon": "apps/pgweb/web/pgweb.svg",
             "homepage": "https://github.com/sosedoff/pgweb",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/pgweb",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/pgweb",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/pgweb-v0.17.0-5",
             "firmware": {
                 "min": "5.27.157"
@@ -3279,7 +3279,7 @@
             "summary": "PHP 8.5: replaces the NAS's own PHP 7.4, for its web interface and its PHP scripts",
             "icon": "apps/php/web/logo.svg",
             "homepage": "https://www.php.net/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/php",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/php",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/php-v8.5.13",
             "firmware": {
                 "min": "5.27.157"
@@ -3365,7 +3365,7 @@
             "summary": "A discussion forum - boards, topics and posts, with users, groups and permissions - kept in MariaDB",
             "icon": "apps/phpbb/web/phpbb.svg",
             "homepage": "https://www.phpbb.com/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/phpbb",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/phpbb",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/phpbb-v3.3.19-3",
             "firmware": {
                 "min": "5.27.157"
@@ -3458,7 +3458,7 @@
             "summary": "Manage the NAS's MySQL (MariaDB) databases from a web interface",
             "icon": "apps/phpMyAdmin/web/logo.png",
             "homepage": "https://www.phpmyadmin.net/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/phpMyAdmin",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/phpMyAdmin",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/phpMyAdmin-v5.2.3-2",
             "firmware": {
                 "min": "5.27.157"
@@ -3629,7 +3629,7 @@
             "summary": "PostgreSQL's metrics for Prometheus and Grafana - the PostgreSQL app's activity, transactions and cache, with a dashboard",
             "icon": "apps/postgres_exporter/web/postgres_exporter.svg",
             "homepage": "https://github.com/prometheus-community/postgres_exporter",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/postgres_exporter",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/postgres_exporter",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/postgres_exporter-v0.21.1",
             "firmware": {
                 "min": "5.27.157"
@@ -3716,7 +3716,7 @@
             "summary": "PostgreSQL 19: the advanced open source database, for apps on the NAS or the network",
             "icon": "apps/postgresql/web/logo.svg",
             "homepage": "https://www.postgresql.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/postgresql",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/postgresql",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/postgresql-v19.0-1",
             "firmware": {
                 "min": "5.27.157"
@@ -3797,7 +3797,7 @@
             "summary": "Collects and stores the NAS's metrics (from the Node Exporter app and others), for Grafana and alerts",
             "icon": "apps/prometheus/web/prometheus.svg",
             "homepage": "https://prometheus.io/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/prometheus",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/prometheus",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/prometheus-v3.16.0-1",
             "firmware": {
                 "min": "5.27.157"
@@ -3878,7 +3878,7 @@
             "summary": "Python 3.14: replaces the NAS's own Python 3.9 as python3, with pip and venv (and uv on the Intel models)",
             "icon": "apps/python/web/python.svg",
             "homepage": "https://www.python.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/python",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/python",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/python-v3.14.10-4",
             "firmware": {
                 "min": "5.27.157"
@@ -3964,7 +3964,7 @@
             "summary": "A BitTorrent client with a web interface, downloading into the NAS's shares",
             "icon": "apps/qbittorrent/web/qbittorrent.svg",
             "homepage": "https://www.qbittorrent.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/qbittorrent",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/qbittorrent",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/qbittorrent-v5.3.1",
             "firmware": {
                 "min": "5.27.157"
@@ -4052,7 +4052,7 @@
             "summary": "Your own calendars and contacts (CalDAV and CardDAV), synced with phones and computers - with a shared Family calendar and address book",
             "icon": "apps/radicale/web/radicale.svg",
             "homepage": "https://radicale.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/radicale",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/radicale",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/radicale-v3.9.2-2",
             "firmware": {
                 "min": "5.27.157"
@@ -4140,7 +4140,7 @@
             "summary": "Copies and syncs the NAS's shares with cloud storage (Google Drive, OneDrive, S3, B2 and more)",
             "icon": "apps/rclone/web/rclone.svg",
             "homepage": "https://rclone.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/rclone",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/rclone",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/rclone-v1.76.0-2",
             "firmware": {
                 "min": "5.27.157"
@@ -4228,7 +4228,7 @@
             "summary": "Valkey's metrics for Prometheus and Grafana - the Valkey app's memory, clients, commands and keys, with a dashboard",
             "icon": "apps/redis_exporter/web/redis_exporter.svg",
             "homepage": "https://github.com/oliver006/redis_exporter",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/redis_exporter",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/redis_exporter",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/redis_exporter-v1.99.0",
             "firmware": {
                 "min": "5.27.157"
@@ -4315,7 +4315,7 @@
             "summary": "Your retro game collection (NES, SNES, Game Boy, Mega Drive, arcade...), played in the browser - kept on the NAS",
             "icon": "apps/retroassembly/web/retroassembly.svg",
             "homepage": "https://retroassembly.com/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/retroassembly",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/retroassembly",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/retroassembly-v7.261011.1345-2",
             "firmware": {
                 "min": "5.27.157"
@@ -4367,7 +4367,7 @@
             "summary": "The Ruby language, RubyGems and Bundler, to run and build Ruby programs on the NAS",
             "icon": "apps/ruby/web/ruby.svg",
             "homepage": "https://www.ruby-lang.org/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/ruby",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/ruby",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/ruby-v4.0.10",
             "firmware": {
                 "min": "5.27.157"
@@ -4412,7 +4412,7 @@
             "summary": "The health of the NAS's disks (their SMART data), with its history and alerts before they fail",
             "icon": "apps/scrutiny/web/scrutiny.svg",
             "homepage": "https://github.com/AnalogJ/scrutiny",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/scrutiny",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/scrutiny",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/scrutiny-v0.10.0-2",
             "firmware": {
                 "min": "5.27.157"
@@ -4468,7 +4468,7 @@
             "summary": "Installs native apps and Docker recipes from this project's repository and others you add",
             "icon": "apps/store/web/store.svg",
             "homepage": "https://github.com/paul-norman/WD-NAS-App-Builder",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/store",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/store",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/store-v0.2.34",
             "firmware": {
                 "min": "5.27.157"
@@ -4548,7 +4548,7 @@
             "summary": "Continuous, private, peer-to-peer file synchronisation between your devices",
             "icon": "apps/syncthing/web/syncthing.svg",
             "homepage": "https://syncthing.net/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/syncthing",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/syncthing",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/syncthing-v2.1.7-2",
             "firmware": {
                 "min": "5.27.157"
@@ -4636,7 +4636,7 @@
             "summary": "Secure, private access to the NAS from anywhere, over WireGuard",
             "icon": "apps/tailscale/web/tailscale.svg",
             "homepage": "https://tailscale.com/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/tailscale",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/tailscale",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/tailscale-v1.104.7",
             "firmware": {
                 "min": "5.27.157"
@@ -4718,7 +4718,7 @@
             "summary": "Runs your own scripts on the NAS: at boot, on a schedule, at shutdown or when you ask, with their logs and ntfy alerts",
             "icon": "apps/tasks/web/logo.svg",
             "homepage": "https://github.com/paul-norman/WD-NAS-App-Builder",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/tasks",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/tasks",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/tasks-v1.0.1",
             "firmware": {
                 "min": "5.27.157"
@@ -4798,7 +4798,7 @@
             "summary": "Who's watching what on Plex - history, statistics, graphs and notifications for Plex Media Server",
             "icon": "apps/tautulli/web/tautulli.svg",
             "homepage": "https://tautulli.com/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/tautulli",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/tautulli",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/tautulli-v2.19.1-2",
             "firmware": {
                 "min": "5.27.157"
@@ -4886,7 +4886,7 @@
             "summary": "A BitTorrent client with a web interface, downloading into the NAS's shares",
             "icon": "apps/transmission/web/transmission.svg",
             "homepage": "https://transmissionbt.com/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/transmission",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/transmission",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/transmission-v4.1.4-6",
             "firmware": {
                 "min": "5.27.157"
@@ -4970,12 +4970,12 @@
         {
             "id": "uptime-kuma",
             "name": "Uptime Kuma",
-            "version": "2.5.12-1",
+            "version": "2.5.13",
             "summary": "Monitors your websites, services and devices, and alerts you when they go down",
             "icon": "apps/uptime-kuma/web/uptime-kuma.svg",
             "homepage": "https://github.com/louislam/uptime-kuma",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/uptime-kuma",
-            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/uptime-kuma-v2.5.12-1",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/uptime-kuma",
+            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/uptime-kuma-v2.5.13",
             "firmware": {
                 "min": "5.27.157"
             },
@@ -4994,39 +4994,39 @@
             "packages": [
                 {
                     "model": "MyCloudPR2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/uptime-kuma-v2.5.12-1/uptime-kuma_2.5.12-1_MyCloudPR2100.bin",
-                    "size": 98634809,
-                    "sha256": "f3851593be1b86ce1f2387fa9eb7c5deba9dce5972881693986b2289563eb36a"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/uptime-kuma-v2.5.13/uptime-kuma_2.5.13_MyCloudPR2100.bin",
+                    "size": 98854472,
+                    "sha256": "95d2c835297cd708ad4448e2931cf79075a8014303a0752128feb6edb1d0b54e"
                 },
                 {
                     "model": "MyCloudPR4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/uptime-kuma-v2.5.12-1/uptime-kuma_2.5.12-1_MyCloudPR4100.bin",
-                    "size": 98634341,
-                    "sha256": "35325f8fea39adbdd71e1ec63b6ef353e00ffb784fef09db0c33dd79cfc84137"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/uptime-kuma-v2.5.13/uptime-kuma_2.5.13_MyCloudPR4100.bin",
+                    "size": 98854266,
+                    "sha256": "0c24ead5f7ad9dbcdc6d0fdf3e79cfc5169262468845dd9d97d54bf2aff0eb28"
                 },
                 {
                     "model": "WDMyCloudDL2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/uptime-kuma-v2.5.12-1/uptime-kuma_2.5.12-1_WDMyCloudDL2100.bin",
-                    "size": 98634530,
-                    "sha256": "adb7186e256257068785817835dcdf7995201586fb3f6f89e579d5e127e57094"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/uptime-kuma-v2.5.13/uptime-kuma_2.5.13_WDMyCloudDL2100.bin",
+                    "size": 98854263,
+                    "sha256": "07b92779fbfbcb4dd98ee8ff487fdc824ddd641c3703566208e3538a3d6a30ac"
                 },
                 {
                     "model": "WDMyCloudDL4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/uptime-kuma-v2.5.12-1/uptime-kuma_2.5.12-1_WDMyCloudDL4100.bin",
-                    "size": 98634759,
-                    "sha256": "741ae7ea1f2a0fcfb2816f257c6b32dad7af4563bf86cde38682bacc01b674fa"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/uptime-kuma-v2.5.13/uptime-kuma_2.5.13_WDMyCloudDL4100.bin",
+                    "size": 98854288,
+                    "sha256": "4ac6ac4d37ff0eb54821ac2acfc4495f548e0ff5aa41ab0cfedfe06b6e5e745a"
                 }
             ]
         },
         {
             "id": "valkey",
             "name": "ValKey",
-            "version": "9.2.0",
+            "version": "9.2.1",
             "summary": "A fast in-memory key/value database, and a drop-in replacement for Redis",
             "icon": "apps/valkey/web/logo.svg",
             "homepage": "https://valkey.io/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/valkey",
-            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/valkey-v9.2.0",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/valkey",
+            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/valkey-v9.2.1",
             "firmware": {
                 "min": "5.27.157"
             },
@@ -5039,63 +5039,63 @@
             "packages": [
                 {
                     "model": "MyCloudEX2Ultra",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.0/valkey_9.2.0_MyCloudEX2Ultra.bin",
-                    "size": 2177182,
-                    "sha256": "ac08e281b9618009eda50110c1595d6a5425e3c31dd84acbf5b31292cefee130"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.1/valkey_9.2.1_MyCloudEX2Ultra.bin",
+                    "size": 2178248,
+                    "sha256": "81831058eb9e471718a5cc23bc096ac7ce014cd928a4b5292fa79b94c08ff025"
                 },
                 {
                     "model": "MyCloudPR2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.0/valkey_9.2.0_MyCloudPR2100.bin",
-                    "size": 2460603,
-                    "sha256": "5e38d879b266188f8302d5b7095ce23333681671fdda14bd603083154f349dec"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.1/valkey_9.2.1_MyCloudPR2100.bin",
+                    "size": 2461507,
+                    "sha256": "f647609c9e50b6998773906969748c9e430fe65621a870b1eeca5d71fda95214"
                 },
                 {
                     "model": "MyCloudPR4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.0/valkey_9.2.0_MyCloudPR4100.bin",
-                    "size": 2460600,
-                    "sha256": "e09f9256d54e529134729fd70f399f7176471ecba35a89a8172f5bb149aa9eee"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.1/valkey_9.2.1_MyCloudPR4100.bin",
+                    "size": 2461511,
+                    "sha256": "2c1f7c6ddea73478e83e06ed582bbb303fef744b8b76788c8b5eee5c0eda2f98"
                 },
                 {
                     "model": "WDCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.0/valkey_9.2.0_WDCloud.bin",
-                    "size": 2177098,
-                    "sha256": "81a41479bf8be544ae5c309e970f10b5852d5b23b51fa8fc17deec97d23bc84d"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.1/valkey_9.2.1_WDCloud.bin",
+                    "size": 2178373,
+                    "sha256": "ce41a272ddcfdee581a457444c78111d71362741a6befa70c4c85e7e34b54bfc"
                 },
                 {
                     "model": "WDMyCloud",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.0/valkey_9.2.0_WDMyCloud.bin",
-                    "size": 2177104,
-                    "sha256": "cd2544a87e58b7e925f0dca54ddf0cb6867ccccdc967261b14ec2a2c0f3fb37d"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.1/valkey_9.2.1_WDMyCloud.bin",
+                    "size": 2178377,
+                    "sha256": "51cebbd33d321bdeedafa7252b81a14a12ba0ed2073855e28c5ca4384b3fe774"
                 },
                 {
                     "model": "WDMyCloudDL2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.0/valkey_9.2.0_WDMyCloudDL2100.bin",
-                    "size": 2460609,
-                    "sha256": "59aa28532bcf2b52011ee15754d94bc305f7f2e1733b56307ac2745a38572cf5"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.1/valkey_9.2.1_WDMyCloudDL2100.bin",
+                    "size": 2461511,
+                    "sha256": "a7add81f46793f3983de902182127b86b6aa92afb58cca3a2aaf936d1d9b984d"
                 },
                 {
                     "model": "WDMyCloudDL4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.0/valkey_9.2.0_WDMyCloudDL4100.bin",
-                    "size": 2460601,
-                    "sha256": "b4872ed5f7ba39600153f7b26a5db90c55e88afdd53cd89f870ebcbcebf227c2"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.1/valkey_9.2.1_WDMyCloudDL4100.bin",
+                    "size": 2461508,
+                    "sha256": "a6689764dc9b09503addf059717c8fe73aaa8e3933079027420c59454a382d15"
                 },
                 {
                     "model": "WDMyCloudEX2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.0/valkey_9.2.0_WDMyCloudEX2100.bin",
-                    "size": 2177184,
-                    "sha256": "ca0c537aac70f5cf5ad43d7e2422b482cd5bbd15cee74b06fd9ba76c662c73be"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.1/valkey_9.2.1_WDMyCloudEX2100.bin",
+                    "size": 2178315,
+                    "sha256": "2b802d9bcc1652f960374fe3f043b3dc948c0fbad51adeff8908367f236d7e8e"
                 },
                 {
                     "model": "WDMyCloudEX4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.0/valkey_9.2.0_WDMyCloudEX4100.bin",
-                    "size": 2177183,
-                    "sha256": "6db6c6ea165a9f6b595e60349d728a264c2f62f53fa0128f0945ec294e32bca0"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.1/valkey_9.2.1_WDMyCloudEX4100.bin",
+                    "size": 2178317,
+                    "sha256": "ce2f93a92a51942b58868c7d7fa2af1984e42c24d23dc4552faa2d1e0dbbea49"
                 },
                 {
                     "model": "WDMyCloudMirror",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.0/valkey_9.2.0_WDMyCloudMirror.bin",
-                    "size": 2177108,
-                    "sha256": "9f9eb35837185b96f2fe8578d7e8246eafdd92f2fffa70dea3b0a8fb78015ba0"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/valkey-v9.2.1/valkey_9.2.1_WDMyCloudMirror.bin",
+                    "size": 2178245,
+                    "sha256": "8b38abc34fb391655e83be3b7b920b5818df0be75151464f7d3ab7c7fd57956b"
                 }
             ]
         },
@@ -5106,7 +5106,7 @@
             "summary": "A lightweight Bitwarden-compatible password manager server, for all your devices",
             "icon": "apps/vaultwarden/web/vaultwarden.svg",
             "homepage": "https://github.com/dani-garcia/vaultwarden",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/vaultwarden",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/vaultwarden",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/vaultwarden-v1.37.5-3",
             "firmware": {
                 "min": "5.27.157"
@@ -5198,7 +5198,7 @@
             "summary": "To-do lists, kanban boards and projects - shared or private, with CalDAV for phone and desktop to-do apps",
             "icon": "apps/vikunja/web/vikunja.svg",
             "homepage": "https://vikunja.io/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/vikunja",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/vikunja",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/vikunja-v2.8.0-2",
             "firmware": {
                 "min": "5.27.157"
@@ -5281,12 +5281,12 @@
         {
             "id": "wikijs",
             "name": "Wiki.js",
-            "version": "3.6.1",
+            "version": "3.7.0",
             "summary": "A modern wiki - pages written together, live, in Markdown or a visual editor - kept in the PostgreSQL app",
             "icon": "apps/wikijs/web/wikijs.svg",
             "homepage": "https://js.wiki/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/wikijs",
-            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/wikijs-v3.6.1",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/wikijs",
+            "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/wikijs-v3.7.0",
             "firmware": {
                 "min": "5.27.157"
             },
@@ -5311,27 +5311,27 @@
             "packages": [
                 {
                     "model": "MyCloudPR2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/wikijs-v3.6.1/wikijs_3.6.1_MyCloudPR2100.bin",
-                    "size": 117160235,
-                    "sha256": "c6c95ba38663563fc02cf46cf9973593923091093e361e6877989db5c7d7694a"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/wikijs-v3.7.0/wikijs_3.7.0_MyCloudPR2100.bin",
+                    "size": 117102974,
+                    "sha256": "5d57131b08f8f672eff1f1fd8767d2c1c22b696280a109787ee9295d933fab18"
                 },
                 {
                     "model": "MyCloudPR4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/wikijs-v3.6.1/wikijs_3.6.1_MyCloudPR4100.bin",
-                    "size": 117159640,
-                    "sha256": "91b0dd34c86580ca3a0f44e10eb0076fb3753bfb5443f43532002a80ec08dc57"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/wikijs-v3.7.0/wikijs_3.7.0_MyCloudPR4100.bin",
+                    "size": 117103296,
+                    "sha256": "cbae14e8b40ca820131cc0ff46121e5e3afa480bf3871bde7d236ef7334b6375"
                 },
                 {
                     "model": "WDMyCloudDL2100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/wikijs-v3.6.1/wikijs_3.6.1_WDMyCloudDL2100.bin",
-                    "size": 117159075,
-                    "sha256": "15f91145f22c874c592b3d4335043f1dcac7485543576748150d858db280786d"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/wikijs-v3.7.0/wikijs_3.7.0_WDMyCloudDL2100.bin",
+                    "size": 117103322,
+                    "sha256": "4e4d53cd1a46be89b45981f5d2fb7b98bf92fe0bac718a1787d66873b56a5bee"
                 },
                 {
                     "model": "WDMyCloudDL4100",
-                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/wikijs-v3.6.1/wikijs_3.6.1_WDMyCloudDL4100.bin",
-                    "size": 117159798,
-                    "sha256": "bfd42597953947a3088f816f20fb47449d5ef52b76e545a74ab92b9cf569514a"
+                    "url": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/download/wikijs-v3.7.0/wikijs_3.7.0_WDMyCloudDL4100.bin",
+                    "size": 117104242,
+                    "sha256": "d2f893242cb6a777b40dc39df4e002abe26af368b4d6010069fc282735047de1"
                 }
             ]
         },
@@ -5342,7 +5342,7 @@
             "summary": "A fast, modern VPN into your home network - phones and laptops connect to the NAS from anywhere (QR codes for the WireGuard app)",
             "icon": "apps/wireguard/web/wireguard.svg",
             "homepage": "https://www.wireguard.com/",
-            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/08c6f56a20565a371579b46852c0374896c1cafe/apps/wireguard",
+            "sources": "https://github.com/paul-norman/WD-NAS-App-Builder/tree/a7cea505af5b65eca64f01ad129b4e11b577e4a1/apps/wireguard",
             "release_notes": "https://github.com/paul-norman/WD-NAS-App-Builder/releases/tag/wireguard-v0.0.20250522-3",
             "firmware": {
                 "min": "5.27.157"

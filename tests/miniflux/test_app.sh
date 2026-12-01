@@ -78,8 +78,8 @@ grep -q 'proxy_pass *http://127.0.0.1:8099' $P/_nginx/sites/60-app-miniflux.conf
 
 echo '== its page'
 ST=$(get status)
-[ "$(echo "$ST" | j '$d["running"] && $d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"2.3.5"' ] && [ "$(echo "$ST" | j '$d["db"]["state"]')" = '"ok"' ] \
-    && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://miniflux.$DOMAIN/\"" ] && pass 'status: running, 2.3.5, its database, its site' || fail "status: $(echo "$ST" | head -c 400)"
+[ "$(echo "$ST" | j '$d["running"] && $d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"2.3.6"' ] && [ "$(echo "$ST" | j '$d["db"]["state"]')" = '"ok"' ] \
+    && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://miniflux.$DOMAIN/\"" ] && pass 'status: running, 2.3.6, its database, its site' || fail "status: $(echo "$ST" | head -c 400)"
 [ "$(post password | j '$d["password"]')" = "\"$(cat $D/password)\"" ] && pass 'the page shows the password' || fail 'password not shown'
 OLD=$(cat $D/password); R=$(post set_password --data-urlencode "password=$XPW")
 [ "$(echo "$R" | j '$d["ok"]')" = true ] && [ "$(PW="$XPW" api /me | j '$d["username"]')" = '"admin"' ] \
