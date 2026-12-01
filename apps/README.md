@@ -204,6 +204,7 @@ So each app has its own ID, listed here. They count down from 99 *(below 51 are 
 | 53 | [`radicale`](radicale/README.md) | `radicale` |
 | 52 | [`metube`](metube/README.md) | `metube` *(in the share group)* |
 | 51 | [`changedetection`](changedetection/README.md) | `changedetection` |
+| 499 | [`tubehaus`](tubehaus/README.md) | `tubehaus` |
 
 ## APKG Helpers
 

@@ -1,0 +1,23 @@
+Package:			tubehaus
+Version:			2.2.0
+Packager:			PDN
+Email:
+Homepage:			https://github.com/biolend83/tubehaus
+Description:		TubeHaus: a private YouTube client for the household - search, subscriptions, playlists and history without a Google account or tracking, in the browser and TubeHaus's own apps.
+Icon:				tubehaus.svg
+AddonShowName:		TubeHaus
+AddonIndexPage:		index.php
+AddonUsedPort:
+AddonDefaultPort:
+AddonDefaultGroup:
+AddonDefaultUser:
+InstDepend:
+InstConflict:
+StartDepend:
+StartConflict:
+CenterType:			1
+UserControl:		1
+MinFWVer:			5.27.157
+MaxFWVer:
+IndividualFlag:		1
+Hidden:				off

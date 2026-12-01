@@ -1,0 +1,7 @@
+{
+    "name":    "tube",
+    "label":   "TubeHaus",
+    "target":  "http://127.0.0.1:3011",
+    "stream":  true,
+    "uploads": true
+}
