@@ -35,6 +35,10 @@ YTDLP_VERSION=2026.11.23
 YTDLP_SHA256=e9188e0c559905f7ee05acc1ba0b6fb3f310e7565bf6dea5f62b5300e0775e35
 EJS_VERSION=0.8.0
 EJS_SHA256=79300e5fca7f937a1eeede11f0456862c1b41107ce1d726871e0207424f4bdb4
+# The certificate authorities its Python trusts (the app points SSL_CERT_FILE at them: Python looks in /etc/ssl, where
+# the NAS has none)
+CERTIFI_VERSION=2026.11.20
+CERTIFI_SHA256=7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f
 # ffmpeg (as the MeTube app's)
 FFMPEG_VERSION=9.0.2
 FFMPEG_SHA256=8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e
@@ -119,6 +123,7 @@ function build_python() {
 deno==${DENO_VERSION} --hash=sha256:${DENO_SHA256}
 yt-dlp==${YTDLP_VERSION} --hash=sha256:${YTDLP_SHA256}
 yt-dlp-ejs==${EJS_VERSION} --hash=sha256:${EJS_SHA256}
+certifi==${CERTIFI_VERSION} --hash=sha256:${CERTIFI_SHA256}
 EOF
     uv pip install --python ${STAGE}/python/bin/python3 --break-system-packages --only-binary :all: --no-deps \
         --python-platform x86_64-manylinux_${NAS_GLIBC/./_} --require-hashes -r ${BUILD_PATH}/requirements.txt
@@ -234,6 +239,9 @@ function check() {
     deno --version
     yt-dlp --version
     ${python} -c 'import yt_dlp_ejs; print("yt-dlp-ejs ok")'
+    # (the CAs the app points SSL_CERT_FILE at - with the container's own hidden, as on the NAS, which has none)
+    SSL_CERT_FILE=${STAGE}/python/lib/python3.14/site-packages/certifi/cacert.pem SSL_CERT_DIR=/nonexistent \
+        ${python} -c 'import ssl; n = ssl.create_default_context().cert_store_stats()["x509_ca"]; assert n > 100, n'
     # (no arguments: it says how to use it, and fails - showing that it runs)
     result="$(${STAGE}/tubehaus_runas 2>&1 || true)"
     echo "${result}" | grep -q 'Usage: tubehaus_runas'

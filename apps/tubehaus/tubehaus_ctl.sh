@@ -126,7 +126,8 @@ nas_ip() {
 
 # Exports TubeHaus's settings (its HT_* variables; the run-as helper passes its environment on): where it listens, its
 # data, its programs, YouTube asked directly, and its address - the Nginx app's site, else the local network's (TubeHaus
-# writes it into the links it gives its apps and players).
+# writes it into the links it gives its apps and players). Its Python trusts certifi's certificate authorities (bundled):
+# it looks in /etc/ssl by default, where the NAS has none.
 #
 # Returns 0
 export_settings() {
@@ -146,6 +147,7 @@ export_settings() {
     export HT_PUBLIC_URL="${url}" HT_YT_PROXY='' HT_WARP_ROTATE=0 HT_SABR_PORT="${SABR_PORT}"
     export HT_YTDLP="${BIN}/bin/yt-dlp" HT_DENO="${BIN}/bin/deno" HT_JS="${BIN}/bin/deno"
     export DENO_DIR="${STATE_PATH}/deno" DENO_NO_UPDATE_CHECK=1 PYTHONDONTWRITEBYTECODE=1
+    export SSL_CERT_FILE="${BIN}/python/lib/python3.14/site-packages/certifi/cacert.pem"
 }
 
 # Waits (up to 60 seconds) for it to answer, while it's still running - not something else on the port.

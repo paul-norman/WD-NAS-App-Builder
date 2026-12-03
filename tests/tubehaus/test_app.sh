@@ -42,6 +42,14 @@ wait_port 3033 60 && grep -q 'listening on 127.0.0.1:3033' $D/tubehaus.log && [ 
     && pass 'its SABR helper (Deno) running, on the NAS itself' || fail "SABR: $(grep -i sabr $D/tubehaus.log | tail -n 5)"
 grep -q 'YouTube engine$' $D/tubehaus.log && ! grep -q 'through 127.0.0.1:40000' $D/tubehaus.log \
     && pass 'YouTube asked directly (no WARP)' || fail "proxy: $(grep start $D/tubehaus.log)"
+# (the NAS has no certificate authorities in /etc/ssl: its Python is pointed at certifi's, bundled - checked in its control
+# script, as its running process's environment can't be read here: it switched user, and the container can't ptrace)
+CA=$(sed -n 's/^ *export SSL_CERT_FILE="${BIN}\(.*\)"$/\1/p' $P/tubehaus/tubehaus_ctl.sh)
+CA=${CA:+$P/tubehaus/binaries$CA}
+[ -n "$CA" ] && [ "$(grep -c 'BEGIN CERTIFICATE' "$CA")" -gt 100 ] \
+    && SSL_CERT_DIR=/nonexistent SSL_CERT_FILE="$CA" $P/tubehaus/binaries/python/bin/python3 -c \
+        'import ssl; assert ssl.create_default_context().cert_store_stats()["x509_ca"] > 100' \
+    && pass "its Python trusts the bundled certificate authorities ($CA)" || fail "certificate authorities: '$CA'"
 
 echo '== its front'
 H=$(curl -s -D - -o /tmp/index.html -H 'Accept: text/html' $M/)
