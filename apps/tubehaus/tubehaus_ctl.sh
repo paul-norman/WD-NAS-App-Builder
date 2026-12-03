@@ -127,7 +127,9 @@ nas_ip() {
 # Exports TubeHaus's settings (its HT_* variables; the run-as helper passes its environment on): where it listens, its
 # data, its programs, YouTube asked directly, and its address - the Nginx app's site, else the local network's (TubeHaus
 # writes it into the links it gives its apps and players). Its Python trusts certifi's certificate authorities (bundled):
-# it looks in /etc/ssl by default, where the NAS has none.
+# it looks in /etc/ssl by default, where the NAS has none. No pre-loading (HT_VID_PREFETCH=0: the 4 videos recommended
+# after each one opened, and each search's first 4): from one home address, the lookups they add get it rate-limited
+# by YouTube ("This content isn't available, try again later") after a few dozen videos.
 #
 # Returns 0
 export_settings() {
@@ -145,6 +147,7 @@ export_settings() {
     export HOME="${STATE_PATH}" PATH="${BIN}/bin:/usr/bin:/bin:/usr/sbin:/sbin" LANG=C.UTF-8
     export HT_BIND="${host}" HT_PORT="${PORT}" HT_STATE="${STATE_PATH}" HT_DOWNLOAD_DIR="${STATE_PATH}/dl"
     export HT_PUBLIC_URL="${url}" HT_YT_PROXY='' HT_WARP_ROTATE=0 HT_SABR_PORT="${SABR_PORT}"
+    export HT_VID_PREFETCH=0
     export HT_YTDLP="${BIN}/bin/yt-dlp" HT_DENO="${BIN}/bin/deno" HT_JS="${BIN}/bin/deno"
     export DENO_DIR="${STATE_PATH}/deno" DENO_NO_UPDATE_CHECK=1 PYTHONDONTWRITEBYTECODE=1
     export SSL_CERT_FILE="${BIN}/python/lib/python3.14/site-packages/certifi/cacert.pem"

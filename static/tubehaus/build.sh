@@ -84,6 +84,101 @@ function prepare() {
     mv tubehaus-${VERSION} tubehaus
 }
 
+# Makes the app's changes to TubeHaus's server, checking that each was made: its kept-open connections to YouTube
+# (InnerTube's, and the live segments') are reused only while YouTube still keeps them (it closes one idle for about a
+# minute), and a request that met a connection YouTube had closed is tried again on a new one - not on another kept one,
+# which after a quiet spell is closed too ("No connection to YouTube (RemoteDisconnected(...))"). And YouTube's
+# rate limit ("This content isn't available, try again later") pauses its pre-loading, as its bot check does.
+#
+# $1 folder Its source
+function patch_source() {
+    # (with its own Python: the build machine has none)
+    ${STAGE}/python/bin/python3 - "$1" <<'PY'
+import sys
+
+source = sys.argv[1]
+
+
+def patch(path, old, new):
+    """
+    Replaces a part of a source file, which must be there exactly once.
+
+    :param str path: The file, in the source
+    :param str old:  What it has
+    :param str new:  What it gets instead
+    """
+    path = f"{source}/{path}"
+
+    with open(path, encoding="utf-8") as file:
+        text = file.read()
+
+    if text.count(old) != 1:
+        sys.exit(f"{path}: the part to change isn't there (once)")
+
+    with open(path, "w", encoding="utf-8") as file:
+        file.write(text.replace(old, new))
+
+
+SERVER = "server/tubehaus_server.py"
+
+# InnerTube's connections: kept with the time they were last used, dropped
+# when idle too long, and a retry always on a new one
+patch(
+    SERVER,
+    """def _it_conn(timeout):
+    try:
+        c = _it_idle.get_nowait()
+        c.timeout = timeout
+        if c.sock:
+            c.sock.settimeout(timeout)
+        return c, True
+    except queue.Empty:
+        pass
+""",
+    """def _it_conn(timeout, fresh=False):
+    now = time.time()
+    while not fresh:
+        try:
+            at, c = _it_idle.get_nowait()
+        except queue.Empty:
+            break
+        if now - at < 45 and c.sock:
+            c.timeout = timeout
+            c.sock.settimeout(timeout)
+            return c, True
+        c.close()
+""",
+)
+patch(
+    SERVER,
+    "        c, reused = _it_conn(timeout)\n",
+    "        c, reused = _it_conn(timeout, fresh=attempt > 0)\n",
+)
+patch(
+    SERVER,
+    "            _it_idle.put(c)\n",
+    "            _it_idle.put((time.time(), c))\n",
+)
+# The live segments' connections: a retry always on a new one
+patch(
+    SERVER,
+    "                c = lst.pop() if lst else None\n            fresh = c is None\n",
+    "                c = lst.pop() if lst and not attempt else None\n"
+    "            fresh = c is None\n",
+)
+# YouTube's "This content isn't available, try again later" (the address rate-limited for up to an hour, as yt-dlp
+# reads it) counts as being refused as a bot: pre-loading stops for a while instead of keeping the address limited
+patch(
+    SERVER,
+    """            or "protect our community" in text
+""",
+    """            or "protect our community" in text \\
+            or "content isn't available, try again later" in text.replace("\\u2019", "'")
+""",
+)
+PY
+}
+
 # Builds ffmpeg and ffprobe into ${SRC}/ffmpeg-out.
 function build_ffmpeg() {
     mkdir -p ${SRC}
@@ -135,6 +230,7 @@ EOF
         ${STAGE}/python/lib/thread* ${STAGE}/python/share/terminfo ${STAGE}/python/bin/idle3* ${STAGE}/python/bin/pip*
     rm -f ${lib}/lib-dynload/_tkinter*
 
+    patch_source ${BUILD_PATH}/tubehaus
     cd ${BUILD_PATH}/tubehaus
     mkdir -p ${STAGE}/tubehaus
     cp -a server web LICENSE ${STAGE}/tubehaus/

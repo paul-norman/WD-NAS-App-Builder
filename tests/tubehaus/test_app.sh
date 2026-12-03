@@ -50,6 +50,11 @@ CA=${CA:+$P/tubehaus/binaries$CA}
     && SSL_CERT_DIR=/nonexistent SSL_CERT_FILE="$CA" $P/tubehaus/binaries/python/bin/python3 -c \
         'import ssl; assert ssl.create_default_context().cert_store_stats()["x509_ca"] > 100' \
     && pass "its Python trusts the bundled certificate authorities ($CA)" || fail "certificate authorities: '$CA'"
+# (no pre-loading: from one home address its extra lookups get it rate-limited by YouTube; and the server patched to
+# pause when YouTube says so, as for its bot check)
+grep -q '^ *export HT_VID_PREFETCH=0$' $P/tubehaus/tubehaus_ctl.sh \
+    && grep -q "content isn't available, try again later" $P/tubehaus/binaries/tubehaus/server/tubehaus_server.py \
+    && pass 'no pre-loading, and a pause when YouTube rate-limits it' || fail 'pre-loading / rate-limit pause'
 
 echo '== its front'
 H=$(curl -s -D - -o /tmp/index.html -H 'Accept: text/html' $M/)
