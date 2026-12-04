@@ -144,7 +144,15 @@ case "$action" in
         esac
         [ -d "$mountpoint" ] && [ ! -L "$mountpoint" ] ||
             fail "Mountpoint is unavailable."
-        /bin/umount "$mountpoint"
+        # Report a busy filesystem separately without exposing raw command output.
+        if output=$(LC_ALL=C /bin/umount "$mountpoint" 2>&1); then
+            :
+        else
+            case "$output" in
+                *"Device or resource busy"*|*"device is busy"*|*"target is busy"*) exit 24 ;;
+                *) exit 25 ;;
+            esac
+        fi
         # Unmount has succeeded. Remove an empty mountpoint if possible,
         # but do not report a disk-operation failure just because the
         # directory cannot be removed.
