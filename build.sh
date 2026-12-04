@@ -14,7 +14,7 @@ HELPERS="$STAGE/apps/build_helpers.sh"
 APKG_HELPERS="$STAGE/apps/apkg_helpers.sh"
 
 DOCKER_IMAGE="wd_builder:latest"
-MODEL="${MODEL_OVERRIDE:-WDMyCloudEX4100}"
+MODELS=(WDCloud WDMyCloud WDMyCloudMirror WDMyCloudEX4100 WDMyCloudEX2100 MyCloudEX2Ultra MyCloudPR4100 MyCloudPR2100 WDMyCloudDL4100 WDMyCloudDL2100)
 
 VERSION="$(awk -F: '/^Version:/ {
     gsub(/^[ \t]+|[ \t]+$/, "", $2); print $2
@@ -41,7 +41,7 @@ die() {
 
 echo "Encrypted Disk Manager standalone build"
 echo "Version: $VERSION"
-echo "Model:   $MODEL"
+echo "Models:  ${MODELS[*]}"
 echo "Source:  $APP_SOURCE"
 echo "Stage:   $STAGE"
 
@@ -52,6 +52,7 @@ echo "Stage:   $STAGE"
 [[ -f "$HELPERS" ]] || die "Builder build_helpers.sh is missing."
 [[ -f "$APKG_HELPERS" ]] || die "Builder apkg_helpers.sh is missing."
 [[ -f "$STAGE/build.sh" ]] || die "Builder root build.sh is missing."
+[[ -f "$STAGE/mksapkg-OS5" && ! -L "$STAGE/mksapkg-OS5" ]] || die "Staging packaging utility is missing or a symlink."
 [[ -d "$STAGE/apps" ]] || die "Builder apps directory is missing."
 
 # Confirm Docker and the required image before changing staging contents.
@@ -70,11 +71,6 @@ ORIGINAL_BUILDER="$EDM_ROOT/../WD-NAS-App-Builder"
 [[ "$(basename "$STAGE_REAL")" == EncDiskManager_Staging* ]] ||
     die "Unexpected staging directory."
 
-# Limit the model to names supported by this builder.
-case " WDCloud WDMyCloud WDMyCloudMirror WDMyCloudEX4100 WDMyCloudEX2100 MyCloudEX2Ultra MyCloudPR4100 MyCloudPR2100 WDMyCloudDL4100 WDMyCloudDL2100 " in
-    *" $MODEL "*) ;;
-    *) die "Unsupported model name: $MODEL" ;;
-esac
 
 # Never silently replace an already-published standalone release.
 [[ ! -e "$FINAL_RELEASE" ]] ||
@@ -93,9 +89,12 @@ fi
 if [[ -e "$STAGE_RELEASE" ]]; then
     [[ ! -e "$RELEASE_BACKUP" ]] || die "Release backup destination already exists."
     mkdir -p "$(dirname "$RELEASE_BACKUP")"
-    cp -a "$STAGE_RELEASE" "$RELEASE_BACKUP"
+    mv "$STAGE_RELEASE" "$RELEASE_BACKUP"
     echo "Preserved previous staging release: $RELEASE_BACKUP"
 fi
+
+# Restore the packaging utility permission in the isolated builder only.
+chmod a+x "$STAGE/mksapkg-OS5"
 
 # Stage only the NAS-installable runtime payload.
 cp -a "$APP_SOURCE" "$BUILDER_APP"
@@ -122,24 +121,27 @@ echo "Starting Docker build..."
 
 sudo docker run --rm \
     -v "$STAGE:/data" \
-    -e MODEL_OVERRIDE="$MODEL" \
     -w /data/apps/EncDiskManager \
     "$DOCKER_IMAGE" \
     /bin/bash -lc './build.sh'
 
-# Check expected outputs before publishing.
-ARCHIVE="$STAGE_RELEASE/EncDiskManager_${VERSION}_armhf.tar.gz"
-BINARY="$STAGE_RELEASE/EncDiskManager_${VERSION}_${MODEL}.bin"
-
-[[ -s "$ARCHIVE" ]] || die "ARM archive was not produced."
-[[ -s "$BINARY" ]] || die "Model package was not produced."
-
-gzip -t "$ARCHIVE" || die "ARM archive failed gzip integrity check."
-
-if tar -tzf "$ARCHIVE" |
-    grep -E '(^|/)(\.git|development|packages)(/|$)' >/dev/null; then
-    die "Archive contains unwanted Git, development or package content."
-fi
+# Require a fresh complete package set before publishing.
+PACKAGES=()
+for arch in armhf amd64; do
+    archive="$STAGE_RELEASE/EncDiskManager_${VERSION}_${arch}.tar.gz"
+    [[ -s "$archive" ]] || die "Missing archive: $archive"
+    gzip -t "$archive" || die "Archive failed gzip integrity check: $archive"
+    listing=$(tar -tzf "$archive") || die "Cannot list archive: $archive"
+    if grep -E '(^|/)(\.git|development|packages)(/|$)' <<< "$listing" >/dev/null; then
+        die "Archive contains unwanted Git, development or package content."
+    fi
+    PACKAGES+=("$archive")
+done
+for model in "${MODELS[@]}"; do
+    binary="$STAGE_RELEASE/EncDiskManager_${VERSION}_${model}.bin"
+    [[ -s "$binary" ]] || die "Missing model package: $binary"
+    PACKAGES+=("$binary")
+done
 
 # Verify the build helper restored the app's build script.
 [[ -f "$BUILDER_APP/build.sh" ]] ||
@@ -152,7 +154,12 @@ PUBLISH_TMP="$EDM_ROOT/releases/.${VERSION}.tmp-$STAMP"
 [[ ! -e "$PUBLISH_TMP" ]] || die "Temporary publish directory already exists."
 
 mkdir -p "$PUBLISH_TMP"
-cp -a "$ARCHIVE" "$BINARY" "$PUBLISH_TMP/"
+cp -a "${PACKAGES[@]}" "$PUBLISH_TMP/"
+(
+    cd "$PUBLISH_TMP"
+    sha256sum *.bin *.tar.gz > SHA256SUMS.txt
+    sha256sum -c SHA256SUMS.txt
+)
 
 mkdir -p "$EDM_ROOT/releases"
 mv "$PUBLISH_TMP" "$FINAL_RELEASE"
@@ -160,7 +167,7 @@ mv "$PUBLISH_TMP" "$FINAL_RELEASE"
 echo
 echo "Build and publish completed."
 echo "Release directory: $FINAL_RELEASE"
-sha256sum "$FINAL_RELEASE"/*
+cat "$FINAL_RELEASE/SHA256SUMS.txt"
 
 echo
 echo "Previous staging data and release backups were retained."

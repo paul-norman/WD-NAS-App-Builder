@@ -230,6 +230,14 @@ try {
                 throw new DomainException($errors[$exit]);
             }
         }
+        if ($action === 'unmount') {
+            if ($exit === 24) {
+                throw new DomainException('Cannot unmount: filesystem is busy. Close any applications or terminal sessions accessing this disk and try again.');
+            }
+            if ($exit !== 0) {
+                throw new DomainException('Cannot unmount: disk operation failed. Check the disk state and try again.');
+            }
+        }
         if ($exit !== 0) throw new RuntimeException('Disk operation failed.');
     });
     echo json_encode(array('ok' => true));
