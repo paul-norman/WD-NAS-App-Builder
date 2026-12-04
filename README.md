@@ -53,14 +53,20 @@ Stop Backup shows a disabled **Stopping...** button while cancellation is in pro
 
 The Available Backups table includes a Prune indicator showing which snapshots would be removed using the saved retention rules. Saving Configuration or Pruning keeps the corresponding tab selected.
 
-## Supported build targets (v1.1.1)
+## Live backup list and deletion (v1.1.2)
+
+The Available Backups table refreshes automatically during background operations, showing new snapshots, status changes, removed snapshots and the updated backup count. Manual snapshot deletion displays **Deleting** while the job is active.
+
+When deleting the snapshot referenced by `backup/current`, Backup Manager atomically redirects the symlink to the newest remaining Complete snapshot before removing backup data. Incomplete and cancelled snapshots are not selected as incremental bases. If no Complete snapshot remains, the symlink is removed. Deleting an older snapshot leaves the current link unchanged.
+
+## Supported build targets (v1.1.2)
 
 | Architecture | Models |
 | --- | --- |
 | armhf | WDCloud, WDMyCloud, WDMyCloudMirror, WDMyCloudEX4100, WDMyCloudEX2100, MyCloudEX2Ultra |
 | amd64 | MyCloudPR4100, MyCloudPR2100, WDMyCloudDL4100, WDMyCloudDL2100 |
 
-Minimum firmware: 5.27.157. Installation, password change, incremental backup and v1.1.1 background-operation acceptance tests have been performed on the EX4100; other targets have been built but not hardware-tested.
+Minimum firmware: 5.27.157. Installation, password change, incremental backup and background-operation and v1.1.2 acceptance tests have been performed on the EX4100; other targets have been built but not hardware-tested.
 
 ## Building
 
