@@ -12,6 +12,10 @@ require_once __DIR__ . '/../lib/filters.php';
 require_once __DIR__ . '/../lib/jobs.php';
 // Only the active worker's running pointer can extend Running beyond rsync.
 function bm_display_snapshot_status(string $mount, string $name, ?array $job): string {
+    if (bm_job_busy($job) && $job['operation'] === 'delete'
+        && $job['mount'] === $mount && $job['snapshot'] === $name) {
+        return 'Deleting';
+    }
     $status = bm_snapshot_status($mount, $name);
     if ($status === 'Error - Incomplete' && bm_job_busy($job)
         && $job['operation'] === 'backup' && $job['mount'] === $mount
