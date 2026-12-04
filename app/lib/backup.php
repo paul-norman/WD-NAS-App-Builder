@@ -113,6 +113,30 @@ function bm_delete_snapshot(string $mount, string $snapshot): void {
     }
     $current = $root . '/current';
     $isCurrent = is_link($current) && realpath($current) === realpath($target);
+    // Move the incremental base before removing data, so an interrupted
+    // deletion cannot leave current pointing to a partially deleted snapshot.
+    if ($isCurrent) {
+        $names = scandir($root, SCANDIR_SORT_DESCENDING);
+        if ($names === false) throw new RuntimeException('Cannot list remaining snapshots.');
+        $next = null;
+        foreach ($names as $name) {
+            if ($name === $snapshot || !preg_match('/^backup_[0-9]{8}_[0-9]{6}$/D', $name)
+                || is_link($root . '/' . $name) || !is_dir($root . '/' . $name)
+                || bm_snapshot_status($mount, $name) !== 'Complete') continue;
+            $next = $name;
+            break;
+        }
+        if ($next === null) {
+            if (!@unlink($current)) throw new RuntimeException('Could not remove current symlink.');
+        } else {
+            $temporary = $root . '/.current-' . bin2hex(random_bytes(8));
+            if (!@symlink($next, $temporary)) throw new RuntimeException('Could not create replacement current symlink.');
+            if (!@rename($temporary, $current)) {
+                @unlink($temporary);
+                throw new RuntimeException('Could not replace current symlink.');
+            }
+        }
+    }
     bm_mark_deleting($target);
     $iterator = new RecursiveIteratorIterator(
         new RecursiveDirectoryIterator($target, FilesystemIterator::SKIP_DOTS),
@@ -124,9 +148,6 @@ function bm_delete_snapshot(string $mount, string $snapshot): void {
         if (!$ok) throw new RuntimeException('Could not remove ' . $path);
     }
     if (!@rmdir($target)) throw new RuntimeException('Could not remove snapshot directory.');
-    if ($isCurrent && !@unlink($current)) {
-        throw new RuntimeException('Snapshot deleted, but could not remove current symlink.');
-    }
 }
 
 // Delete only an older snapshot, never the running snapshot or the current base.
