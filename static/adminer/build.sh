@@ -13,8 +13,8 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=6.3.1
-ADMINER_SHA256=a9aed04e4e68c4e46283804a69ee70cad4fbf23203b46470b760868b2fd9bd76
+VERSION=6.3.2
+ADMINER_SHA256=ce483970a327d069b1e07e979b1e5fe201f5ba831a6f133b16edb8e404fc8ee3
 REDIS_DRIVER_SHA256=2ef139ba8dffc915bf0116c15da3f6c9cdcec8094f519a2d09adb17077aee623
 # The architectures built (each into packages/static/adminer/<version>/<arch>)
 ARCHES='amd64 armhf'
