@@ -14,8 +14,8 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=2.10.14
-MA_WHEEL_SHA256=b4ab6702625cf2cc426d5a346fc44fc7b8b9c2e7d316b1be9bb4c3d8756fe8a2
+VERSION=2.10.15
+MA_WHEEL_SHA256=48c267c9aad1d53b11d0a79775a885d8d318400e49c590c6d0c5d0cbe14250f7
 # Music Assistant's list of every package its features use, from the same release
 MA_REQUIREMENTS_SHA256=684ce1619e99f0d49325399a5627e8674ab42077d1c2074956f3e98bfd2ebc2d
 PYTHON_VERSION=3.14.10
