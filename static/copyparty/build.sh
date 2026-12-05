@@ -27,9 +27,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=1.20.28
+VERSION=1.20.29
 # PyPI's checksum of CopyParty's wheel
-CPP_WHEEL_SHA256=f74a83ed11d2edb17efb8e9b50cde8f7b81d1eb77964fcea23f5d860885b923f
+CPP_WHEEL_SHA256=688bbb0e0452409a3e4f165f7e8aba126ea3cb57bf82866366ee9d0f6c5f4d71
 CPP_PACKAGES='argon2-cffi pillow pillow-heif mutagen paramiko'
 PYTHON_VERSION=3.14.10
 PYTHON_RELEASE=20261026
