@@ -18,9 +18,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=0.70.4
+VERSION=0.71.1
 # changedetection.io's own wheel, as PyPI publishes it
-CHANGEDETECTION_WHEEL_SHA256=3ef090254dee8f014a1e698abc5d58682dcc3371f65a1c1f01a94795cb27e5b3
+CHANGEDETECTION_WHEEL_SHA256=f8c4f4e3c1c00e8ce8f96f854b2b1a271a5455f519c4b2bf2ed92b219c416746
 # Patchright (Python), matched to the Chrome version the Chrome Browser recipe runs (see recipes/chrome-browser)
 PATCHRIGHT_VERSION=1.64.4
 PYTHON_VERSION=3.14.10
