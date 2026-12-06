@@ -58,7 +58,7 @@ grep -q '^ *export HT_VID_PREFETCH=0$' $P/tubehaus/tubehaus_ctl.sh \
 
 echo '== its front'
 H=$(curl -s -D - -o /tmp/index.html -H 'Accept: text/html' $M/)
-grep -q 'app.css?v=2.6.0' /tmp/index.html && echo "$H" | grep -qi '^X-Content-Type-Options: nosniff' \
+grep -q 'app.css?v=2.7.0' /tmp/index.html && echo "$H" | grep -qi '^X-Content-Type-Options: nosniff' \
     && echo "$H" | grep -qi '^Referrer-Policy: same-origin' && ! echo "$H" | grep -qi '^Server:' \
     && pass 'the web app at / (stamped with its version), with the privacy headers and no Server header' || fail "index: $H"
 [ "$(code -H 'Accept: text/html' "$M/watch?v=aaaaaaaaaaa")" = 200 ] && [ "$(code -H 'Accept: text/html' $M/@somechannel)" = 200 ] \
@@ -76,10 +76,10 @@ echo '== its page'
 page_up tubehaus
 ST=$(get status)
 CODE=$(cat $S/setup-code.txt)
-[ "$(echo "$ST" | j '$d["running"] && $d["answering"] && $d["setup"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"2.6.0"' ] \
+[ "$(echo "$ST" | j '$d["running"] && $d["answering"] && $d["setup"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"2.7.0"' ] \
     && [ "$(echo "$ST" | j '$d["setup_code"]')" = "\"$CODE\"" ] && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://tube.$DOMAIN/\"" ] \
     && [ "$(echo "$ST" | j '$d["listen"]')" = '"local"' ] \
-    && pass "status: running, 2.6.0, not set up yet with its setup code ($CODE), its site, only through Nginx" || fail "status: $(echo "$ST" | head -c 400)"
+    && pass "status: running, 2.7.0, not set up yet with its setup code ($CODE), its site, only through Nginx" || fail "status: $(echo "$ST" | head -c 400)"
 grep -q "its address: https://tube.$DOMAIN)" /tmp/debug_apkg && pass 'its address: its site' || fail "address: $(grep 'its address' /tmp/debug_apkg)"
 
 echo '== set up, and who may come in'
@@ -99,7 +99,7 @@ K=$(login $M | sed -n 's/^Set-Cookie: \([^;]*\);.*/\1/Ip')
     && pass 'signed in: let in' || fail "signed in: $K"
 
 echo '== its site'
-grep -q 'proxy_pass *http://127.0.0.1:3011' $P/_nginx/sites/60-app-tube.conf 2>/dev/null && site / -H 'Accept: text/html' -H "Cookie: $K" | grep -q 'app.css?v=2.6.0' \
+grep -q 'proxy_pass *http://127.0.0.1:3011' $P/_nginx/sites/60-app-tube.conf 2>/dev/null && site / -H 'Accept: text/html' -H "Cookie: $K" | grep -q 'app.css?v=2.7.0' \
     && pass "its site https://tube.$DOMAIN/ (the web app, signed in)" || fail "site: $(ls $P/_nginx/sites; site / -H "Cookie: $K" | head -c 300)"
 login "https://tube.$DOMAIN" --resolve "tube.$DOMAIN:443:127.0.0.1" | grep -i '^Set-Cookie' | grep -q 'Secure' \
     && pass 'its sign-in cookie Secure over HTTPS (through Nginx)' || fail 'cookie flags'
