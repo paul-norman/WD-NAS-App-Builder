@@ -30,7 +30,7 @@ Written in PHP and using out-of-box utilities on the NAS, it discovers attached 
 - **Disk operations:** Unlock, Mount, Unmount and Lock are offered according to the current disk state.
 - **Disk registration:** save a display name and mount directory for an encrypted volume, identified by its LUKS UUID. Registered disks remain listed when disconnected.
 - **Optional stored unlock key:** save a newly generated key on the NAS for convenient future unlocking, without saving your original passphrase.
-- **Removal guidance:** displays **Safe to unplug** or **Do not unplug** beneath each physical USB disk's encryption button, based on its detected activity and dependencies.
+- **Removal guidance:** displays **Safe to unplug** or **Do not unplug** beneath each physical USB disk's encryption button. For locked LUKS disks, EDM also checks process file descriptors against the physical disk and its partitions; while a process is using the disk, the check repeats every two seconds.
 - **Administration:** HTTPS-protected administrator login and configuration backup, restore and deletion.
 
 The interface refreshes disk information automatically. Disk operations also recheck live state before proceeding.
@@ -133,7 +133,7 @@ Download and securely retain a configuration backup before upgrading or removing
 
 ## Important notes
 
-- **Safe to unplug** is based on the application's current disk discovery and activity checks. It is not permission to disconnect a disk that another process is still using.
+- **Safe to unplug** requires complete disk discovery, no mounted filesystem or kernel block-device dependency, and (for locked LUKS disks) no process holding an open file descriptor to the physical disk or its partitions. If a process is detected, EDM displays **Do not unplug** and repeats the check every two seconds until the process releases the disk. An incomplete process scan also remains unsafe.
 - Unmounting an encrypted filesystem does not close its LUKS mapping. Always **Lock** separately.
 - A stored unlock key improves convenience but makes the encrypted disk accessible to someone who gains sufficient control of the NAS.
 - **Configure** lets you edit a registered disk's name and mount directory only when disconnected or when every partition on its physical USB disk is unmounted. Configure is disabled if any partition is mounted. The configured directory must be unique and satisfy the configuration validation rules. Saving does not move a live mount, change disk contents or remove a stored key.
