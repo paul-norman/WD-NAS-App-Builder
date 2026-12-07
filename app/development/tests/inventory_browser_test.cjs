@@ -24,14 +24,22 @@ const unregistered = {
   actions: {unlock: false, mount: false, unmount: false, lock: false, encrypt: false}
 };
 const html = `<!doctype html><html><body>
+<button id="open-information"></button><dialog id="information-dialog"></dialog>
 <div id="disk-inventory-panel"><table id="disk-inventory">
 <thead><tr>${['Name','Device','Status','Type','UUID','Mount'].map((n,i)=>`<th><button class="sort-heading" data-column="${i}">${n}</button></th>`).join('')}<th>Actions</th></tr></thead>
 <tbody></tbody></table></div>
 <button class="inventory-tab" id="connected-tab" data-filter="connected" aria-selected="true"></button>
 <button class="inventory-tab" id="disconnected-tab" data-filter="disconnected" aria-selected="false"></button>
 <p id="inventory-empty-filter"></p>
-<dialog id="disk-config-dialog"><span id="config-uuid"></span><input id="config-form-uuid">
-<span id="config-status"></span><input id="config-name"><input id="config-folder">
+<dialog id="disk-config-dialog">
+<h2 id="disk-config-title"></h2>
+<form id="disk-config-form"><input name="config_action"><input id="config-form-uuid">
+<input id="config-delete-confirmation"><button type="submit">Save</button></form>
+<button id="config-delete-registration"></button><button id="config-remove-key"></button>
+<button id="config-remove-key-request"></button><span id="config-uuid"></span>
+<span id="config-status"></span><span id="config-key-status"></span>
+<div id="config-preview-note"></div><div id="registration-note"></div><div id="config-key-options"></div>
+<input id="config-name"><input id="config-folder">
 <button id="close-disk-config"></button></dialog></body></html>`;
 
 async function run() {
