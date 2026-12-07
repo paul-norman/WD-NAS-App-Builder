@@ -10,7 +10,11 @@ $checks = array(
     'data-parent-disk=' => 'Partitions identify their physical parent',
     'edm_discover_whole_usb_disks()' => 'Whole-disk inventory uses server discovery',
     'whole-disk-preview-button' => 'Whole-disk action remains in the inventory',
-    'function reconcileWholeDisks(snapshot)' => 'Live refresh updates physical disks'
+    'function reconcileWholeDisks(snapshot)' => 'Live refresh updates physical disks',
+    'process_check_required' => 'Inventory reports whether a locked disk needs process checks',
+    'process_check_complete' => 'Incomplete process checks cannot be treated as safe',
+    'updateInventoryPollFrequency(snapshot.whole_disks)' => 'Process usage controls the live polling interval',
+    'nextInterval = needsFastPoll ? 2000 : 3000' => 'Busy locked disks are rechecked every two seconds'
 );
 if (strpos($source, 'aria-labelledby="whole-usb-disks-title"') !== false) {
     fwrite(STDERR, "FAIL: Obsolete separate whole-disk section remains\n");
