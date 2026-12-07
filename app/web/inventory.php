@@ -6,6 +6,7 @@ require_once __DIR__ . '/../lib/inventory_payload.php';
 require_once __DIR__ . '/../lib/usb_discovery.php';
 require_once __DIR__ . '/../lib/whole_usb_disk_discovery.php';
 require_once __DIR__ . '/../lib/whole_usb_disk_stable_candidate.php';
+require_once __DIR__ . '/../lib/whole_usb_disk_process_usage.php';
 require_once __DIR__ . '/../lib/whole_usb_inventory_group.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -40,6 +41,7 @@ try {
                 $partitionParents[$partitionRow['device']['name']] = $disk['name'];
             }
             $ready = edm_whole_usb_disk_stable_candidate($whole, $second, $disk['name']) !== false;
+            $processSafety = edm_whole_usb_disk_process_safety($disk, $snapshot['devices'], $snapshot['mapperDevices']);
             $wholeRows[] = array(
                 'name' => $disk['name'],
                 'path' => '/dev/' . $disk['name'],
@@ -48,7 +50,10 @@ try {
                 'mounted' => $disk['mounted'],
                 'busy' => $disk['mounted'] || $disk['has_holders'] || $disk['has_slaves'],
                 'read_only' => $disk['read_only'],
-                'safe_to_unplug' => edm_whole_usb_disk_safe_to_unplug($whole, $second, $disk['name']),
+                'safe_to_unplug' => edm_whole_usb_disk_safe_to_unplug($whole, $second, $disk['name'], $processSafety),
+                'process_check_required' => $processSafety['required'],
+                'process_in_use' => $processSafety['in_use'],
+                'process_check_complete' => $processSafety['complete'],
                 'can_encrypt' => $ready
             );
         }

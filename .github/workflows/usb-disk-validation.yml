@@ -47,6 +47,7 @@ jobs:
           npm install --no-save --no-package-lock jsdom@26
           node app/development/tests/stored_key_actions_browser_test.cjs
           node app/development/tests/disk_configuration_browser_test.cjs
+          node app/development/tests/locked_disk_process_poll_test.cjs
       - name: Run legacy read-only PHP fixtures
         run: |
           set -eu
@@ -54,3 +55,9 @@ jobs:
             php -l "$test"
             php "$test"
           done
+          php -l app/development/tests/whole_usb_disk_process_usage_test.php
+          php app/development/tests/whole_usb_disk_process_usage_test.php
+          php -l app/development/tests/whole_usb_disk_safe_to_unplug_test.php
+          php app/development/tests/whole_usb_disk_safe_to_unplug_test.php
+          php -l app/development/tests/whole_usb_disk_ui_test.php
+          php app/development/tests/whole_usb_disk_ui_test.php

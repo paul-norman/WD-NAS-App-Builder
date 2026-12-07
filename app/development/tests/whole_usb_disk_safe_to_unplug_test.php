@@ -20,11 +20,18 @@ $cases = array(
     array('read-only idle', $snapshot(array('read_only' => true)), $snapshot(array('read_only' => true)), true),
     array('incomplete discovery', $idle, array('complete' => false, 'disks' => array()), false),
     array('disconnected', $idle, array('complete' => true, 'disks' => array()), false),
-    array('changed identity', $idle, $snapshot(array('dev_id' => '8:64')), false)
+    array('changed identity', $idle, $snapshot(array('dev_id' => '8:64')), false),
+    array('locked disk with process using it', $idle, $idle, false, array('complete' => true, 'in_use' => true)),
+    array('locked disk process scan incomplete', $idle, $idle, false, array('complete' => false, 'in_use' => false)),
+    array('locked disk process scan clear', $idle, $idle, true, array('complete' => true, 'in_use' => false))
 );
 foreach ($cases as $case) {
-    list($description, $first, $second, $expected) = $case;
-    if (edm_whole_usb_disk_safe_to_unplug($first, $second, 'sdd') !== $expected) {
+    $description = $case[0];
+    $first = $case[1];
+    $second = $case[2];
+    $expected = $case[3];
+    $processSafety = isset($case[4]) ? $case[4] : null;
+    if (edm_whole_usb_disk_safe_to_unplug($first, $second, 'sdd', $processSafety) !== $expected) {
         fwrite(STDERR, "FAIL: " . $description . PHP_EOL);
         exit(1);
     }

@@ -44,8 +44,13 @@ function edm_whole_usb_disk_stable_check_arguments($first, $second, $name)
  * Removal advice uses the whole disk, including all partition holders.
  * Read-only media may be unplugged too; erase eligibility is separate.
  */
-function edm_whole_usb_disk_safe_to_unplug($first, $second, $name)
+function edm_whole_usb_disk_safe_to_unplug($first, $second, $name, $processSafety = null)
 {
+    if ($processSafety !== null
+        && (!is_array($processSafety)
+            || !isset($processSafety['complete'], $processSafety['in_use'])
+            || $processSafety['complete'] !== true
+            || $processSafety['in_use'] !== false)) return false;
     $matches = array();
     foreach (array($first, $second) as $snapshot) {
         if (empty($snapshot['complete']) || !isset($snapshot['disks'])) return false;
