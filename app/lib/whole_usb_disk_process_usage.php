@@ -94,7 +94,7 @@ function edm_whole_usb_disk_has_locked_luks_partition($disk, $devices, $mappers)
                 break;
             }
         }
-        if ($partition === null || !isset($partition['luks'])) continue;
+        if ($partition === null || !isset($partition['luks']) || !is_bool($partition['luks'])) return null;
         if ($partition['luks'] !== true) continue;
 
         $hasMapper = false;
