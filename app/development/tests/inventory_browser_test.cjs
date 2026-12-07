@@ -40,19 +40,23 @@ async function run() {
   const { document } = window;
   const requests = [];
   window.fetch = () => new Promise((resolve, reject) => requests.push({ resolve, reject }));
-  window.setInterval = fn => { window.pollTest = fn; };
+  let intervalId = 0;
+  window.setInterval = (fn, ms) => { window.pollTest = fn; window.pollInterval = ms; return ++intervalId; };
+  window.clearInterval = () => {};
   const dialog = document.querySelector('dialog');
   dialog.showModal = () => { dialog.open = true; };
   dialog.close = () => { dialog.open = false; };
   window.eval(script);
   const table = document.querySelector('#disk-inventory');
   const rows = () => [...table.tBodies[0].rows];
-  const tick = async (items, fail = false) => {
+  const tick = async (items, fail = false, wholeDisks = null) => {
     window.pollTest();
     assert.ok(requests.length, 'poll must start');
     const req = requests.shift();
     if (fail) req.reject(new Error('network')); else req.resolve({
-      ok: true, json: async () => ({ rows: items })
+      ok: true, json: async () => wholeDisks === null ? ({ rows: items }) : ({
+        rows: items, whole_disks: wholeDisks, whole_disks_complete: true
+      })
     });
     for (let i = 0; i < 10; i++) await new Promise(resolve => setImmediate(resolve));
   };
@@ -111,6 +115,30 @@ async function run() {
   dialog.close();
   await tick([]);
   assert.equal(rows().length, 0, 'successful empty snapshot removes rows');
-  console.log('PASS: empty start, connection transitions, row identity, tabs, sorting, dialog and failures');
+  const busyLockedDisk = {
+    name: 'sdd', path: '/dev/sdd', size_bytes: 16000000000, partitions: ['sdd1'],
+    mounted: false, busy: false, read_only: false, can_encrypt: false,
+    safe_to_unplug: false, process_check_required: true, process_in_use: true,
+    process_check_complete: true
+  };
+  await tick([], false, [busyLockedDisk]);
+  const diskRow = table.querySelector('tr[data-whole-disk="sdd"]');
+  assert.ok(diskRow, 'physical disk row is displayed');
+  assert.equal(diskRow.querySelector('.unplug-status').textContent, 'Do not unplug');
+  assert.equal(window.pollInterval, 2000, 'process use switches polling to two seconds');
+  const idleLockedDisk = {
+    ...busyLockedDisk, safe_to_unplug: true, process_in_use: false
+  };
+  await tick([], false, [idleLockedDisk]);
+  assert.equal(diskRow.querySelector('.unplug-status').textContent, 'Safe to unplug');
+  assert.equal(window.pollInterval, 3000, 'polling returns to normal after process exits');
+  const unknownLockedDisk = {
+    ...idleLockedDisk, safe_to_unplug: false, process_check_complete: false
+  };
+  await tick([], false, [unknownLockedDisk]);
+  assert.equal(diskRow.querySelector('.unplug-status').textContent, 'Do not unplug');
+  assert.equal(window.pollInterval, 2000, 'incomplete process check keeps the fast warning poll');
+  console.log('PASS: inventory transitions, locked-disk process warnings and two-second rechecks');
+
 }
 run().catch(e => { console.error(e); process.exitCode = 1; });
