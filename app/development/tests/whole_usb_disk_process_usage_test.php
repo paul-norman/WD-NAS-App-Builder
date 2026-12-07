@@ -14,7 +14,7 @@ $otherBlock = array('mode' => 0060000 | 0600, 'rdev' => 2049);
 $regular = array('mode' => 0100000 | 0600, 'rdev' => 0);
 process_check(edm_whole_usb_disk_process_fd_matches($block, array($block)),
     'Open descriptor for the whole disk is detected');
-process_check(edm_whole_usb_disk_process_fd_matches($block, array($otherBlock)),
+process_check(!edm_whole_usb_disk_process_fd_matches($block, array($otherBlock)),
     'Open descriptor comparison uses exact device identity');
 process_check(!edm_whole_usb_disk_process_fd_matches($regular, array($block)),
     'Regular files are not mistaken for block-device descriptors');
