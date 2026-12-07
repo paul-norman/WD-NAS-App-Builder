@@ -19,7 +19,7 @@ const fakeWindow = {
 };
 const pollInventory = function () {};
 const update = new Function('window', 'pollInventory',
-  'var inventoryPollInterval = 3000; var inventoryPollTimer = 1; ' +
+  'var inventoryPollInterval = 3000; var inventoryPollTimer = 0; ' +
   match[0] +
   '; return function (disks) { updateInventoryPollFrequency(disks); ' +
   'return inventoryPollInterval; };'
@@ -28,12 +28,12 @@ const update = new Function('window', 'pollInventory',
 const lockedBusy = [{process_check_required: true, process_in_use: true, process_check_complete: true}];
 assert.equal(update(lockedBusy), 2000, 'process using a locked disk switches to two-second checks');
 assert.deepEqual(calls, [2000]);
-assert.deepEqual(cleared, [1]);
+assert.deepEqual(cleared, [0]);
 
 const lockedIdle = [{process_check_required: true, process_in_use: false, process_check_complete: true}];
 assert.equal(update(lockedIdle), 3000, 'idle locked disk returns to normal refresh');
 assert.deepEqual(calls, [2000, 3000]);
-assert.deepEqual(cleared, [1, 2]);
+assert.deepEqual(cleared, [0, 1]);
 
 const lockedUnknown = [{process_check_required: true, process_in_use: false, process_check_complete: false}];
 assert.equal(update(lockedUnknown), 2000, 'incomplete process scan keeps two-second checks');
