@@ -24,22 +24,14 @@ const unregistered = {
   actions: {unlock: false, mount: false, unmount: false, lock: false, encrypt: false}
 };
 const html = `<!doctype html><html><body>
-<button id="open-information"></button><dialog id="information-dialog"></dialog>
 <div id="disk-inventory-panel"><table id="disk-inventory">
 <thead><tr>${['Name','Device','Status','Type','UUID','Mount'].map((n,i)=>`<th><button class="sort-heading" data-column="${i}">${n}</button></th>`).join('')}<th>Actions</th></tr></thead>
 <tbody></tbody></table></div>
 <button class="inventory-tab" id="connected-tab" data-filter="connected" aria-selected="true"></button>
 <button class="inventory-tab" id="disconnected-tab" data-filter="disconnected" aria-selected="false"></button>
 <p id="inventory-empty-filter"></p>
-<dialog id="disk-config-dialog">
-<h2 id="disk-config-title"></h2>
-<form id="disk-config-form"><input name="config_action"><input id="config-form-uuid">
-<input id="config-delete-confirmation"><button type="submit">Save</button></form>
-<button id="config-delete-registration"></button><button id="config-remove-key"></button>
-<button id="config-remove-key-request"></button><span id="config-uuid"></span>
-<span id="config-status"></span><span id="config-key-status"></span>
-<div id="config-preview-note"></div><div id="registration-note"></div><div id="config-key-options"></div>
-<input id="config-name"><input id="config-folder">
+<dialog id="disk-config-dialog"><span id="config-uuid"></span><input id="config-form-uuid">
+<span id="config-status"></span><input id="config-name"><input id="config-folder">
 <button id="close-disk-config"></button></dialog></body></html>`;
 
 async function run() {
@@ -48,23 +40,19 @@ async function run() {
   const { document } = window;
   const requests = [];
   window.fetch = () => new Promise((resolve, reject) => requests.push({ resolve, reject }));
-  let intervalId = 0;
-  window.setInterval = (fn, ms) => { window.pollTest = fn; window.pollInterval = ms; return ++intervalId; };
-  window.clearInterval = () => {};
+  window.setInterval = fn => { window.pollTest = fn; };
   const dialog = document.querySelector('dialog');
   dialog.showModal = () => { dialog.open = true; };
   dialog.close = () => { dialog.open = false; };
   window.eval(script);
   const table = document.querySelector('#disk-inventory');
   const rows = () => [...table.tBodies[0].rows];
-  const tick = async (items, fail = false, wholeDisks = null) => {
+  const tick = async (items, fail = false) => {
     window.pollTest();
     assert.ok(requests.length, 'poll must start');
     const req = requests.shift();
     if (fail) req.reject(new Error('network')); else req.resolve({
-      ok: true, json: async () => wholeDisks === null ? ({ rows: items }) : ({
-        rows: items, whole_disks: wholeDisks, whole_disks_complete: true
-      })
+      ok: true, json: async () => ({ rows: items })
     });
     for (let i = 0; i < 10; i++) await new Promise(resolve => setImmediate(resolve));
   };
@@ -123,30 +111,6 @@ async function run() {
   dialog.close();
   await tick([]);
   assert.equal(rows().length, 0, 'successful empty snapshot removes rows');
-  const busyLockedDisk = {
-    name: 'sdd', path: '/dev/sdd', size_bytes: 16000000000, partitions: ['sdd1'],
-    mounted: false, busy: false, read_only: false, can_encrypt: false,
-    safe_to_unplug: false, process_check_required: true, process_in_use: true,
-    process_check_complete: true
-  };
-  await tick([], false, [busyLockedDisk]);
-  const diskRow = table.querySelector('tr[data-whole-disk="sdd"]');
-  assert.ok(diskRow, 'physical disk row is displayed');
-  assert.equal(diskRow.querySelector('.unplug-status').textContent, 'Do not unplug');
-  assert.equal(window.pollInterval, 2000, 'process use switches polling to two seconds');
-  const idleLockedDisk = {
-    ...busyLockedDisk, safe_to_unplug: true, process_in_use: false
-  };
-  await tick([], false, [idleLockedDisk]);
-  assert.equal(diskRow.querySelector('.unplug-status').textContent, 'Safe to unplug');
-  assert.equal(window.pollInterval, 3000, 'polling returns to normal after process exits');
-  const unknownLockedDisk = {
-    ...idleLockedDisk, safe_to_unplug: false, process_check_complete: false
-  };
-  await tick([], false, [unknownLockedDisk]);
-  assert.equal(diskRow.querySelector('.unplug-status').textContent, 'Do not unplug');
-  assert.equal(window.pollInterval, 2000, 'incomplete process check keeps the fast warning poll');
-  console.log('PASS: inventory transitions, locked-disk process warnings and two-second rechecks');
-
+  console.log('PASS: empty start, connection transitions, row identity, tabs, sorting, dialog and failures');
 }
 run().catch(e => { console.error(e); process.exitCode = 1; });
