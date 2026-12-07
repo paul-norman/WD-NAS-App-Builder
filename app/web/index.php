@@ -147,6 +147,7 @@ require_once __DIR__ . '/../lib/usb_discovery.php';
 $discovery = edm_discover_usb_inventory();
 require_once __DIR__ . '/../lib/whole_usb_disk_discovery.php';
 require_once __DIR__ . '/../lib/whole_usb_disk_stable_candidate.php';
+require_once __DIR__ . '/../lib/whole_usb_disk_process_usage.php';
 $wholeDiskInventory = edm_discover_whole_usb_disks();
 $wholeDiskSecondSnapshot = edm_discover_whole_usb_disks();
 $devices = $discovery['devices'];
@@ -472,10 +473,11 @@ try {
             <?php foreach ($wholeDiskInventory['disks'] as $wholeDisk):
                 $candidate = edm_whole_usb_disk_stable_candidate($wholeDiskInventory, $wholeDiskSecondSnapshot, $wholeDisk['name']);
                 $ready = $candidate !== false;
-                $safeToUnplug = edm_whole_usb_disk_safe_to_unplug($wholeDiskInventory, $wholeDiskSecondSnapshot, $wholeDisk['name']);
+                $processSafety = edm_whole_usb_disk_process_safety($wholeDisk, $devices, $mapperDevices);
+                $safeToUnplug = edm_whole_usb_disk_safe_to_unplug($wholeDiskInventory, $wholeDiskSecondSnapshot, $wholeDisk['name'], $processSafety);
                 $busy = $wholeDisk['mounted'] || $wholeDisk['has_holders'] || $wholeDisk['has_slaves'];
             ?>
-                <tr data-whole-disk="<?php echo h($wholeDisk['name']); ?>" data-key="whole:<?php echo h($wholeDisk['name']); ?>" data-connection="connected">
+                <tr data-whole-disk="<?php echo h($wholeDisk['name']); ?>" data-key="whole:<?php echo h($wholeDisk['name']); ?>" data-connection="connected" data-process-check-required="<?php echo $processSafety['required'] ? '1' : '0'; ?>" data-process-in-use="<?php echo $processSafety['in_use'] ? '1' : '0'; ?>" data-process-check-complete="<?php echo $processSafety['complete'] ? '1' : '0'; ?>">
                     <td class="disk-actions"><button type="button" class="whole-disk-preview-button"
                         data-disk="<?php echo h('/dev/' . $wholeDisk['name']); ?>"
                         <?php echo $ready ? '' : 'disabled'; ?>>Encrypt + ext4</button>
@@ -1019,6 +1021,9 @@ function edmMarkUnplugUnsafe() {
                 || typeof disk.path !== 'string' || disk.path !== '/dev/' + disk.name
                 || !Array.isArray(disk.partitions) || typeof disk.can_encrypt !== 'boolean'
                 || typeof disk.safe_to_unplug !== 'boolean'
+                || typeof disk.process_check_required !== 'boolean'
+                || typeof disk.process_in_use !== 'boolean'
+                || typeof disk.process_check_complete !== 'boolean'
                 || typeof disk.size_bytes !== 'number' || present[disk.name]) {
                 throw new Error('Invalid or duplicate physical USB disk');
             }
@@ -1051,6 +1056,9 @@ function edmMarkUnplugUnsafe() {
                 + (disk.partitions.length ? disk.partitions.join(', ') : 'no partitions');
             row.cells[5].textContent = '—';
             row.cells[6].textContent = '—';
+            row.dataset.processCheckRequired = disk.process_check_required ? '1' : '0';
+            row.dataset.processInUse = disk.process_in_use ? '1' : '0';
+            row.dataset.processCheckComplete = disk.process_check_complete ? '1' : '0';
             var action = row.querySelector('.whole-disk-preview-button');
             action.dataset.disk = disk.path;
             action.disabled = !disk.can_encrypt || operationBusy;
@@ -1061,6 +1069,7 @@ function edmMarkUnplugUnsafe() {
         Array.prototype.forEach.call(body.querySelectorAll('tr[data-whole-disk]'), function (row) {
             if (!present[row.dataset.wholeDisk]) row.remove();
         });
+        updateInventoryPollFrequency(snapshot.whole_disks);
     }
     var operationBusy = false;
     function requestUnlockPassphrase(device, action, canSave) {
@@ -1254,6 +1263,19 @@ function edmMarkUnplugUnsafe() {
         });
     }
     var polling = false;
+    var inventoryPollInterval = 3000;
+    var inventoryPollTimer = null;
+    function updateInventoryPollFrequency(disks) {
+        var needsFastPoll = disks.some(function (disk) {
+            return disk.process_check_required && (disk.process_in_use || !disk.process_check_complete);
+        });
+        var nextInterval = needsFastPoll ? 2000 : 3000;
+        if (nextInterval !== inventoryPollInterval) {
+            inventoryPollInterval = nextInterval;
+            if (inventoryPollTimer !== null) window.clearInterval(inventoryPollTimer);
+            inventoryPollTimer = window.setInterval(pollInventory, inventoryPollInterval);
+        }
+    }
     function pollInventory() {
         if (polling || operationBusy || document.hidden || (dialog && dialog.open)) return;
         polling = true;
@@ -1341,7 +1363,12 @@ function edmMarkUnplugUnsafe() {
     document.addEventListener('visibilitychange', function () {
         if (!document.hidden) pollInventory();
     });
-    window.setInterval(pollInventory, 3000);
+    var initiallyBusyProcessCheck = Array.prototype.some.call(table.querySelectorAll('tr[data-whole-disk]'), function (row) {
+        return row.dataset.processCheckRequired === '1'
+            && (row.dataset.processInUse === '1' || row.dataset.processCheckComplete !== '1');
+    });
+    inventoryPollInterval = initiallyBusyProcessCheck ? 2000 : 3000;
+    inventoryPollTimer = window.setInterval(pollInventory, inventoryPollInterval);
     var active = 1, ascending = true;
     // Group server-rendered physical disks with their partitions immediately.
     sortRows();
