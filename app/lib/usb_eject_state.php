@@ -51,7 +51,7 @@ function edm_usb_eject_write_marker($dataPath, $record)
     $temporary = tempnam($directory, '.eject-');
     if ($temporary === false) throw new RuntimeException('Cannot create eject marker.');
     try {
-        $payload = $json . "\\n";
+        $payload = $json . "\n";
         $written = file_put_contents($temporary, $payload, LOCK_EX);
         if ($written !== strlen($payload) || !chown($temporary, 0)
             || !chgrp($temporary, 0) || !chmod($temporary, 0600)
