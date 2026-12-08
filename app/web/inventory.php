@@ -43,6 +43,31 @@ try {
             }
             $ready = edm_whole_usb_disk_stable_candidate($whole, $second, $disk['name']) !== false;
             $processSafety = edm_whole_usb_disk_process_safety($disk, $snapshot['devices'], $snapshot['mapperDevices']);
+            $lockedLuksCount = 0;
+            $allLuksLocked = true;
+            foreach ($disk['partitions'] as $partitionName) {
+                $partition = null;
+                foreach ($snapshot['devices'] as $candidatePartition) {
+                    if (isset($candidatePartition['name']) && $candidatePartition['name'] === $partitionName) {
+                        $partition = $candidatePartition;
+                        break;
+                    }
+                }
+                if ($partition === null || !isset($partition['luks']) || !is_bool($partition['luks'])) {
+                    $allLuksLocked = false;
+                    continue;
+                }
+                if (!$partition['luks']) continue;
+                $lockedLuksCount++;
+                foreach ($snapshot['mapperDevices'] as $mapper) {
+                    if (isset($mapper['parents']) && in_array($partitionName, $mapper['parents'], true)) {
+                        $allLuksLocked = false;
+                    }
+                }
+            }
+            $safeToUnplug = edm_whole_usb_disk_safe_to_unplug($whole, $second, $disk['name'], $processSafety);
+            $canEject = $safeToUnplug && $processSafety['complete'] && !$processSafety['in_use']
+                && $lockedLuksCount > 0 && $allLuksLocked;
             $wholeRows[] = array(
                 'name' => $disk['name'],
                 'path' => '/dev/' . $disk['name'],
@@ -51,7 +76,9 @@ try {
                 'mounted' => $disk['mounted'],
                 'busy' => $disk['mounted'] || $disk['has_holders'] || $disk['has_slaves'],
                 'read_only' => $disk['read_only'],
-                'safe_to_unplug' => edm_whole_usb_disk_safe_to_unplug($whole, $second, $disk['name'], $processSafety),
+                'safe_to_unplug' => $safeToUnplug,
+                'can_eject' => $canEject,
+                'ejected' => false,
                 'process_check_required' => $processSafety['required'],
                 'process_in_use' => $processSafety['in_use'],
                 'process_check_complete' => $processSafety['complete'],
