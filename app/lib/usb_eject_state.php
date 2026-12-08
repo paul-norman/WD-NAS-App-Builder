@@ -88,7 +88,18 @@ function edm_usb_eject_read_markers($dataPath, $sysUsbDevices = '/sys/bus/usb/de
             || $stat['uid'] !== 0 || (($stat['mode'] & 0777) !== 0600)
             || is_link($path)) throw new RuntimeException('Eject marker permissions are invalid.');
         $decoded = json_decode((string)file_get_contents($path), true);
-        if (!is_array($decoded) || !isset($decoded['port']) || $decoded['port'] !== $port) {
+        if (!is_array($decoded) || !isset($decoded['port'], $decoded['vid'], $decoded['pid'],
+            $decoded['serial'], $decoded['busnum'], $decoded['devnum'], $decoded['disk_name'],
+            $decoded['disk_size_sectors'], $decoded['partitions'], $decoded['ejected_at'])
+            || $decoded['port'] !== $port
+            || !preg_match('/^[a-fA-F0-9]{4}$/D', $decoded['vid'])
+            || !preg_match('/^[a-fA-F0-9]{4}$/D', $decoded['pid'])
+            || !is_string($decoded['serial']) || !preg_match('/^[a-fA-F0-9]*$/D', $decoded['serial'])
+            || !is_string($decoded['busnum']) || !preg_match('/^[0-9]+$/D', $decoded['busnum'])
+            || !is_string($decoded['devnum']) || !preg_match('/^[0-9]+$/D', $decoded['devnum'])
+            || !is_string($decoded['disk_name']) || !preg_match('/^sd[a-z]+$/D', $decoded['disk_name'])
+            || !is_string($decoded['disk_size_sectors']) || !preg_match('/^[1-9][0-9]*$/D', $decoded['disk_size_sectors'])
+            || !is_string($decoded['partitions']) || !is_int($decoded['ejected_at'])) {
             throw new RuntimeException('Eject marker data is invalid.');
         }
         $binding = rtrim($usbDriver, '/') . '/' . $port;
