@@ -1298,7 +1298,7 @@ function edmMarkUnplugUnsafe() {
         button.textContent = progress + '…';
         showOperationError(row, '');
         edmMarkUnplugUnsafe();
-        Array.prototype.forEach.call(table.querySelectorAll('button[data-operation], .configure-disk, .whole-disk-preview-button'), function (item) {
+        Array.prototype.forEach.call(table.querySelectorAll('button[data-operation], .configure-disk, .whole-disk-preview-button, .whole-disk-eject-button'), function (item) {
             item.disabled = true;
         });
         fetch('usb-operation.php', {
@@ -1471,7 +1471,7 @@ function edmMarkUnplugUnsafe() {
                     button.disabled = true;
                     button.title = 'Disk state unavailable; wait for inventory to refresh';
                 });
-                Array.prototype.forEach.call(table.querySelectorAll('button[data-operation], .whole-disk-preview-button'), function (button) {
+                Array.prototype.forEach.call(table.querySelectorAll('button[data-operation], .whole-disk-preview-button, .whole-disk-eject-button'), function (button) {
                     button.disabled = true;
                     button.title = 'Disk state unavailable; wait for inventory to refresh';
                 });
