@@ -8,6 +8,7 @@ require_once __DIR__ . '/../lib/whole_usb_disk_discovery.php';
 require_once __DIR__ . '/../lib/whole_usb_disk_stable_candidate.php';
 require_once __DIR__ . '/../lib/whole_usb_disk_process_usage.php';
 require_once __DIR__ . '/../lib/whole_usb_inventory_group.php';
+require_once __DIR__ . '/../lib/usb_eject_state.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('X-Content-Type-Options: nosniff');
@@ -58,6 +59,28 @@ try {
             );
         }
     }
+    // A verified unbind removes the physical disk from block discovery. Keep
+    // its row visible from the root-only marker until that USB port reconnects.
+    $ejectedRows = array();
+    foreach (edm_usb_eject_read_markers(edm_auth_data_path()) as $marker) {
+        $ejectedRows[] = array(
+            'name' => $marker['disk_name'],
+            'path' => '/dev/' . $marker['disk_name'],
+            'size_bytes' => (float)$marker['disk_size_sectors'] * 512,
+            'partitions' => array(),
+            'mounted' => false,
+            'busy' => false,
+            'read_only' => false,
+            'safe_to_unplug' => true,
+            'ejected' => true,
+            'usb_port' => $marker['port'],
+            'process_check_required' => false,
+            'process_in_use' => false,
+            'process_check_complete' => true,
+            'can_encrypt' => false
+        );
+    }
+
     // Preserve the original row contract while identifying its parent disk.
     require_once __DIR__ . '/../lib/unlock_key.php';
     require_once __DIR__ . '/../lib/configuration_authorization.php';
@@ -85,7 +108,7 @@ try {
     }
     echo json_encode(array('rows' => $result,
         'mappers' => $mappers,
-        'whole_disks' => $wholeRows,
+        'whole_disks' => array_merge($wholeRows, $ejectedRows),
         'whole_disks_complete' => $grouped !== false), JSON_THROW_ON_ERROR);
 } catch (Throwable $exception) {
     error_log('EncDiskManager inventory poll failed: ' . $exception->getMessage());
