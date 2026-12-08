@@ -22,7 +22,6 @@ resolved=$(readlink -f "$sys") || fail "Cannot resolve disk."
 [ "$resolved" = "$expected_sysfs" ] || fail "Disk topology changed."
 [ "$(cat "$sys/dev")" = "$expected_dev" ] || fail "Disk device identity changed."
 [ "$(cat "$sys/size")" = "$expected_sectors" ] || fail "Disk size changed."
-[ "$(cat "$sys/ro")" = 0 ] || fail "Disk is read-only."
 case "$resolved" in */usb[0-9]*/*) ;; *) fail "Disk is not USB-backed." ;; esac
 parts=
 for child in "$sys"/*; do
