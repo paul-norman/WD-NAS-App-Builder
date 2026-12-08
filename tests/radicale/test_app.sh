@@ -34,9 +34,9 @@ grep -q VCALENDAR $R/family/calendar/.Radicale.props && grep -q VADDRESSBOOK $R/
 echo '== its page: users'
 page_up radicale
 ST=$(get status)
-[ "$(echo "$ST" | j '$d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"3.9.2"' ] && [ "$(echo "$ST" | j '$d["users"]')" = '[]' ] \
+[ "$(echo "$ST" | j '$d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"3.9.3"' ] && [ "$(echo "$ST" | j '$d["users"]')" = '[]' ] \
     && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://calendar.$DOMAIN/\"" ] \
-    && pass "the page: Radicale 3.9.2 answering, no users, its address https://calendar.$DOMAIN/" || fail "status: $(echo "$ST" | head -c 400)"
+    && pass "the page: Radicale 3.9.3 answering, no users, its address https://calendar.$DOMAIN/" || fail "status: $(echo "$ST" | head -c 400)"
 [ "$(post add_user -d name=family | j '$d["ok"]')" = false ] && [ "$(post add_user -d name=Bad/Name | j '$d["ok"]')" = false ] \
     && [ "$(post add_user -d name=alice -d password=short | j '$d["ok"]')" = false ] \
     && pass 'refused: the name family, a bad name, a short password' || fail 'bad user accepted'
@@ -91,9 +91,11 @@ sh $P/radicale/radicale_ctl.sh daily > /dev/null 2>&1
 [ "$(dav "$B" GET /bob/family-calendar/fam1.ics)" = 200 ] && pass 'put back by the daily job' || fail "not put back: $(ls -la $R/bob)"
 
 echo '== passwords'
+# (Radicale remembers each successful login - a name with its password - for 15 seconds: the old one works that long)
 NP=$(post new_password -d name=bob -d password=Bob.New-Password1 | j '$d["password"]')
-[ "$NP" = '"Bob.New-Password1"' ] && [ "$(dav bob:Bob.New-Password1 PROPFIND /bob/ -H 'Depth: 0')" = 207 ] && [ "$(dav "$B" PROPFIND /bob/ -H 'Depth: 0')" = 401 ] \
-    && pass 'a new password for bob (no restart): the old one refused' || fail "new password: $NP"
+NEW=$(dav bob:Bob.New-Password1 PROPFIND /bob/ -H 'Depth: 0'); sleep 16
+[ "$NP" = '"Bob.New-Password1"' ] && [ "$NEW" = 207 ] && [ "$(dav "$B" PROPFIND /bob/ -H 'Depth: 0')" = 401 ] \
+    && pass 'a new password for bob (no restart): the old one refused (after 15 seconds)' || fail "new password: $NP $NEW"
 B=bob:Bob.New-Password1
 
 echo '== removing a user'
