@@ -478,9 +478,34 @@ try {
                 $processSafety = edm_whole_usb_disk_process_safety($wholeDisk, $devices, $mapperDevices);
                 $safeToUnplug = edm_whole_usb_disk_safe_to_unplug($wholeDiskInventory, $wholeDiskSecondSnapshot, $wholeDisk['name'], $processSafety);
                 $busy = $wholeDisk['mounted'] || $wholeDisk['has_holders'] || $wholeDisk['has_slaves'];
+                $lockedLuksCount = 0;
+                $allLuksLocked = true;
+                foreach ($wholeDisk['partitions'] as $partitionName) {
+                    $partition = null;
+                    foreach ($devices as $candidatePartition) {
+                        if (isset($candidatePartition['name']) && $candidatePartition['name'] === $partitionName) {
+                            $partition = $candidatePartition;
+                            break;
+                        }
+                    }
+                    if ($partition === null || !isset($partition['luks']) || !is_bool($partition['luks'])) {
+                        $allLuksLocked = false;
+                        continue;
+                    }
+                    if (!$partition['luks']) continue;
+                    $lockedLuksCount++;
+                    foreach ($mapperDevices as $mapper) {
+                        if (isset($mapper['parents']) && in_array($partitionName, $mapper['parents'], true)) {
+                            $allLuksLocked = false;
+                        }
+                    }
+                }
+                $canEject = $safeToUnplug && $processSafety['complete'] && !$processSafety['in_use']
+                    && $lockedLuksCount > 0 && $allLuksLocked;
             ?>
                 <tr data-whole-disk="<?php echo h($wholeDisk['name']); ?>" data-key="whole:<?php echo h($wholeDisk['name']); ?>" data-connection="connected" data-process-check-required="<?php echo $processSafety['required'] ? '1' : '0'; ?>" data-process-in-use="<?php echo $processSafety['in_use'] ? '1' : '0'; ?>" data-process-check-complete="<?php echo $processSafety['complete'] ? '1' : '0'; ?>">
-                    <td class="disk-actions"><button type="button" class="whole-disk-preview-button"
+                    <td class="disk-actions"><button type="button" class="whole-disk-eject-button" data-disk="<?php echo h($wholeDisk['name']); ?>" <?php echo $canEject ? '' : 'disabled'; ?>>Safely Eject</button>
+                        <button type="button" class="whole-disk-preview-button"
                         data-disk="<?php echo h('/dev/' . $wholeDisk['name']); ?>"
                         <?php echo $ready ? '' : 'disabled'; ?>>Encrypt + ext4</button>
                         <span class="unplug-status<?php echo $safeToUnplug ? ' is-safe' : ''; ?>"><?php echo $safeToUnplug ? 'Safe to unplug' : 'Do not unplug'; ?></span></td>
