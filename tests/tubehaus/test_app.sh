@@ -53,7 +53,7 @@ CA=${CA:+$P/tubehaus/binaries$CA}
 # (no pre-loading: from one home address its extra lookups get it rate-limited by YouTube; and the server patched to
 # pause when YouTube says so, as for its bot check)
 grep -q '^ *export HT_VID_PREFETCH=0$' $P/tubehaus/tubehaus_ctl.sh \
-    && grep -q "content isn't available, try again later" $P/tubehaus/binaries/tubehaus/server/tubehaus_server.py \
+    && grep -q "content isn't available, try again later" $P/tubehaus/binaries/tubehaus/server/parts/warp.py \
     && pass 'no pre-loading, and a pause when YouTube rate-limits it' || fail 'pre-loading / rate-limit pause'
 
 echo '== its front'
