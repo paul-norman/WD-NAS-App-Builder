@@ -38,12 +38,17 @@ function edm_eject_run_helper($helper, $disk)
     $lines = preg_split('/\\r?\\n/', trim($output));
     if (count($lines) !== 1) throw new RuntimeException('USB detach result is invalid.');
     $fields = explode('|', $lines[0]);
-    if (count($fields) !== 4 || !edm_usb_eject_port_valid($fields[0])
+    if (count($fields) !== 6 || !edm_usb_eject_port_valid($fields[0])
         || !preg_match('/^[a-fA-F0-9]{4}$/D', $fields[1])
         || !preg_match('/^[a-fA-F0-9]{4}$/D', $fields[2])
-        || strlen($fields[3]) > 256) throw new RuntimeException('USB detach identity is invalid.');
+        || strlen($fields[3]) > 256
+        || !preg_match('/^[0-9]+$/D', $fields[4])
+        || !preg_match('/^[0-9]+$/D', $fields[5])) {
+        throw new RuntimeException('USB detach identity is invalid.');
+    }
     return array('port' => $fields[0], 'vid' => $fields[1],
-        'pid' => $fields[2], 'serial' => $fields[3]);
+        'pid' => $fields[2], 'serial' => $fields[3],
+        'busnum' => $fields[4], 'devnum' => $fields[5]);
 }
 
 try {
@@ -125,6 +130,8 @@ try {
         'vid' => $usbIdentity['vid'],
         'pid' => $usbIdentity['pid'],
         'serial' => $usbIdentity['serial'],
+        'busnum' => $usbIdentity['busnum'],
+        'devnum' => $usbIdentity['devnum'],
         'disk_name' => $disk['name'],
         'disk_size_sectors' => $disk['size_sectors'],
         'partitions' => edm_whole_disk_partition_snapshot($disk),
