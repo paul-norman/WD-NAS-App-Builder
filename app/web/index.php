@@ -508,7 +508,7 @@ try {
                         <button type="button" class="whole-disk-preview-button"
                         data-disk="<?php echo h('/dev/' . $wholeDisk['name']); ?>"
                         <?php echo $ready ? '' : 'disabled'; ?>>Encrypt + ext4</button>
-                        <span class="unplug-status<?php echo $safeToUnplug ? ' is-safe' : ''; ?>"><?php echo $safeToUnplug ? 'Safe to unplug' : 'Do not unplug'; ?></span></td>
+                        <span class="unplug-status<?php echo $canEject ? ' is-safe' : ''; ?>"><?php echo $canEject ? 'Ready to eject' : 'Do not unplug'; ?></span></td>
                     <td><?php echo h('USB disk ' . $wholeDisk['name']); ?></td>
                     <td><code><?php echo h('/dev/' . $wholeDisk['name']); ?></code></td>
                     <td><?php echo h($busy ? 'In use' : ($wholeDisk['read_only'] ? 'Read-only' : ($ready ? 'Available' : 'Disk checks incomplete'))); ?></td>
@@ -652,7 +652,7 @@ function edmSetUnplugStatus(row, safe) {
         row.cells[0].appendChild(note);
     }
     note.classList.toggle('is-safe', safe);
-    note.textContent = safe ? 'Safe to unplug' : 'Do not unplug';
+    note.textContent = safe ? 'Ready to eject' : 'Do not unplug';
 }
 function edmMarkUnplugUnsafe() {
     document.querySelectorAll('#disk-inventory tr[data-whole-disk]').forEach(function (row) {
@@ -1141,7 +1141,7 @@ function edmMarkUnplugUnsafe() {
             var action = row.querySelector('.whole-disk-preview-button');
             action.dataset.disk = disk.path;
             action.disabled = !disk.can_encrypt || operationBusy;
-            edmSetUnplugStatus(row, disk.safe_to_unplug && !operationBusy && table.dataset.formatBusy !== '1');
+            edmSetUnplugStatus(row, disk.can_eject && !operationBusy && table.dataset.formatBusy !== '1');
             action.title = action.disabled ? 'Disk not eligible for whole-disk encryption'
                 : 'Erase and encrypt the entire USB disk';
         });
