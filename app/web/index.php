@@ -1062,7 +1062,7 @@ function edmMarkUnplugUnsafe() {
                 || typeof disk.process_check_required !== 'boolean'
                 || typeof disk.process_in_use !== 'boolean'
                 || typeof disk.process_check_complete !== 'boolean'
-                || typeof disk.size_bytes !== 'number' || present[disk.name]) {
+                || typeof disk.size_bytes !== 'number') {
                 throw new Error('Invalid or duplicate physical USB disk');
             }
             var rowKey = disk.ejected ? 'ejected:' + disk.usb_port : 'whole:' + disk.name;
