@@ -62,7 +62,7 @@ while [ "$node" != / ] && [ "$node" != /sys/devices ]; do
     node=$(dirname "$node")
 done
 [ -n "$usb" ] || fail "USB device identity unavailable."
-# One USB device can expose multiple SCSI disks/LUNs. Refuse to detach the
+# A USB device can expose multiple SCSI disks/LUNs. Refuse to detach the
 # physical port unless every block device below it belongs to this disk.
 for block in /sys/class/block/*; do
     block_resolved=$(readlink -f "$block" 2>/dev/null || true)
@@ -73,20 +73,7 @@ for block in /sys/class/block/*; do
                 "$disk") ;;
                 "$disk"[0-9]*)
                     suffix=$(printf '%s' "$block_name" | sed "s/^$disk//")
-                    printf '%s\\n' "$suffix" | grep -Eq '^[0-9]+
-printf '%s\n' "$port" | grep -Eq '^[0-9]+-[0-9]+(\.[0-9]+)*$' || fail "Invalid USB port identity."
-driver=/sys/bus/usb/drivers/usb/$port
-[ -L "$driver" ] || fail "USB device is not bound to the USB driver."
-vid=$(cat "$usb/idVendor")
-pid=$(cat "$usb/idProduct")
-serial=
-[ ! -r "$usb/serial" ] || serial=$(cat "$usb/serial")
-# Emit identity only; success is returned only after unbind and verification.
-printf '%s\n' "$port|$vid|$pid|$serial"
-printf '%s' "$port" > /sys/bus/usb/drivers/usb/unbind || fail "USB unbind failed."
-[ ! -e "$driver" ] && [ ! -L "$driver" ] || fail "USB driver still reports the device bound."
-[ ! -e "$sys" ] && [ ! -L "$sys" ] || fail "Block device remains after USB unbind."
- || fail "Unexpected USB block device."
+                    printf '%s\n' "$suffix" | grep -Eq '^[0-9]+$' || fail "Unexpected USB partition."
                     ;;
                 *) fail "USB port exposes another block device; refusing to detach it." ;;
             esac
