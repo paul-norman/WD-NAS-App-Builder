@@ -66,6 +66,7 @@ done
 # physical port unless every block device below it belongs to this disk.
 for block in /sys/class/block/*; do
     block_resolved=$(readlink -f "$block" 2>/dev/null || true)
+    [ -n "$block_resolved" ] || fail "Cannot inspect block-device topology."
     case "$block_resolved" in
         "$usb"/*)
             block_name=$(basename "$block")
