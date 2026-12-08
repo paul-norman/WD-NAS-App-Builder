@@ -36,7 +36,7 @@ R=$(curl -s -H "Content-Type: application/json" -d '{"username":"intruder","pass
     && pass "the page's password logs in; nobody else can set it up: $(echo "$R" | head -c 80)" || fail "admin: $(login "$PW") $R"
 api config/providers | grep -q '"domain":"smart_fades"' && fail 'Smart Fades still there' || pass 'the Smart Fades provider removed (it needs AVX2 and PyTorch, left out)'
 PROVIDERS=$P/music-assistant/binaries/python/lib/python3.14/site-packages/music_assistant/providers
-[ ! -d $PROVIDERS/smart_fades ] && [ ! -d $PROVIDERS/sonic_analysis ] && [ -d $PROVIDERS/filesystem_local ] && ! grep -q 'Failed to install package' $D/data/musicassistant.log \
+[ ! -e $PROVIDERS/smart_fades/manifest.json ] && [ ! -e $PROVIDERS/sonic_analysis/manifest.json ] && [ -f $PROVIDERS/filesystem_local/manifest.json ] && ! grep -q 'Failed to install package' $D/data/musicassistant.log \
     && pass "providers whose packages were left out aren't offered, so it never tries to install them" || fail "providers: $(grep "Failed to install" $D/data/musicassistant.log | head -n 2)"
 echo "== HTTPS (e.g. the NAS's own Navidrome site, streaming services)"
 MAPY=$P/music-assistant/binaries/python/bin/python3

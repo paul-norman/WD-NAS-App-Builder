@@ -25,7 +25,9 @@ for ARCH in "${!MODELS[@]}"; do
 
     # Music Assistant's providers whose packages were left out (on-device AI models need AVX2 and PyTorch, which no WD
     # NAS has): without them it would try to install those packages whenever they're set up - Smart Fades by default -
-    # and fail. Found from each provider's requirements, with the app's own Python (portable: it runs here too)
+    # and fail. Found from each provider's requirements, with the app's own Python (portable: it runs here too). Only
+    # their manifests go (Music Assistant offers only the providers with one): their code stays, as its core imports
+    # from some of them (since 2.10.15 its settings migration reads Smart Fades' recommended RAM and CPU cores)
     PROVIDERS='binaries/python/lib/python3.14/site-packages/music_assistant/providers'
     UNUSABLE="$(binaries/python/bin/python3 -I -c '
 import glob, json, re, sys
@@ -41,7 +43,7 @@ for manifest in sorted(glob.glob(sys.argv[1] + "/*/manifest.json")):
 
     for provider in ${UNUSABLE}; do
         echo "Leaving out Music Assistant's ${provider} provider (its packages aren't included)"
-        rm -rf "${PROVIDERS:?}/${provider}"
+        rm -f "${PROVIDERS:?}/${provider}/manifest.json"
     done
 
     # Build the archive for all models of this architecture
