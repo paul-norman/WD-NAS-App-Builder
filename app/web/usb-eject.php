@@ -68,6 +68,11 @@ try {
     $first = edm_discover_whole_usb_disks();
     $usb = edm_discover_usb_inventory();
     $second = edm_discover_whole_usb_disks();
+    if (!is_array($usb) || !isset($usb['sysEntries'], $usb['devices'], $usb['mapperDevices'])
+        || !is_array($usb['sysEntries']) || !is_array($usb['devices'])
+        || !is_array($usb['mapperDevices'])) {
+        throw new RuntimeException('USB partition inventory is incomplete.');
+    }
     if (!edm_whole_usb_disk_stable_candidate($first, $second, $name)) {
         throw new RuntimeException('Disk identity is incomplete or has changed.');
     }
