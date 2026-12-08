@@ -95,9 +95,13 @@ function edm_usb_eject_read_markers($dataPath, $sysUsbDevices = '/sys/bus/usb/de
         if (!$reconnected && is_dir($usbPath)) {
             $currentBus = @file_get_contents($usbPath . '/busnum');
             $currentDev = @file_get_contents($usbPath . '/devnum');
-            if ($currentBus !== false && $currentDev !== false
-                && (trim($currentBus) !== $decoded['busnum']
-                    || trim($currentDev) !== $decoded['devnum'])) {
+            if ($currentBus === false || $currentDev === false
+                || !preg_match('/^[0-9]+$/D', trim($currentBus))
+                || !preg_match('/^[0-9]+$/D', trim($currentDev))) {
+                throw new RuntimeException('USB reconnect state is incomplete.');
+            }
+            if (trim($currentBus) !== $decoded['busnum']
+                || trim($currentDev) !== $decoded['devnum']) {
                 $reconnected = true;
             }
         }
