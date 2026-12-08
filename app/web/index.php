@@ -634,7 +634,8 @@ try {
             relationship to a detected USB partition can be established. Unlock,
             Mount, Unmount and Lock are available only for eligible disk states.
             A stored key allows Unlock without re-entering the recovery passphrase. Before unplugging a disk,
-            click Unmount and then Lock separately, even if a key is stored.
+            click Unmount and then Lock separately, even if a key is stored. Then click Safely Eject
+            and wait for Safe To Unplug before physically disconnecting the USB device.
             Whole-disk encryption permanently erases the selected USB disk.
         </section>
         <form method="dialog" class="dialog-actions">
