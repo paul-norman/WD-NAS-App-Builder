@@ -1,0 +1,70 @@
+#!/bin/sh
+# Safely detach one verified USB block device. Called only by the authenticated
+# web endpoint; all identity and dependency checks are repeated here.
+set -eu
+fail() { echo "ERROR: $*" >&2; exit 1; }
+[ "$(id -u)" = 0 ] || fail "Root privileges required."
+[ "$#" -eq 5 ] || fail "Invalid arguments."
+disk=$1
+expected_sysfs=$2
+expected_dev=$3
+expected_sectors=$4
+expected_partitions=$5
+case "$disk" in sd[a-z]) ;; *) fail "Invalid whole-disk name." ;; esac
+case "$expected_dev" in [0-9]*:[0-9]*) ;; *) fail "Invalid device identity." ;; esac
+case "$expected_sectors" in ''|*[!0-9]*|0*) fail "Invalid disk size." ;; esac
+case "$expected_sysfs" in /sys/devices/*) ;; *) fail "Invalid sysfs identity." ;; esac
+sys=/sys/class/block/$disk
+[ -b /dev/$disk ] && [ -e "$sys/dev" ] || fail "Disk is unavailable."
+resolved=$(readlink -f "$sys") || fail "Cannot resolve disk."
+[ "$resolved" = "$expected_sysfs" ] || fail "Disk topology changed."
+[ "$(cat "$sys/dev")" = "$expected_dev" ] || fail "Disk device identity changed."
+[ "$(cat "$sys/size")" = "$expected_sectors" ] || fail "Disk size changed."
+[ "$(cat "$sys/ro")" = 0 ] || fail "Disk is read-only."
+case "$resolved" in */usb[0-9]*/*) ;; *) fail "Disk is not USB-backed." ;; esac
+parts=
+for child in "$sys"/*; do
+    [ -f "$child/partition" ] || continue
+    name=${child##*/}
+    case "$name" in "$disk"[0-9]*) ;; *) fail "Unexpected partition name." ;; esac
+    id=$(cat "$child/dev") || fail "Cannot identify partition."
+    case "$id" in [0-9]*:[0-9]*) ;; *) fail "Invalid partition identity." ;; esac
+    parts="${parts}${parts:+,}${name}=$id"
+done
+[ "$parts" = "$expected_partitions" ] || fail "Partition layout changed."
+# Reject mounts, swap, holders and slaves on the disk and every partition.
+for entry in "$sys" "$sys"/*; do
+    [ -d "$entry" ] || continue
+    [ ! -f "$entry/partition" ] || :
+    id=$(cat "$entry/dev" 2>/dev/null) || continue
+    awk -v id="$id" '$3 == id { found=1 } END { exit !found }' /proc/self/mountinfo && fail "A disk device is mounted."
+    awk -v id="$id" '$1 == id { found=1 } END { exit !found }' /proc/swaps && fail "A disk device is active swap."
+    for holder in "$entry"/holders/*; do [ ! -e "$holder" ] || fail "A disk device has holders."; done
+    for slave in "$entry"/slaves/*; do [ ! -e "$slave" ] || fail "A disk device has slaves."; done
+done
+# Resolve the USB-device ancestor (not an interface such as 3-1.1:1.0).
+node=$resolved
+usb=
+while [ "$node" != / ] && [ "$node" != /sys/devices ]; do
+    if [ -r "$node/idVendor" ] && [ -r "$node/idProduct" ] \
+        && [ -r "$node/busnum" ] && [ -r "$node/devnum" ]; then
+        usb=$node
+        break
+    fi
+    node=$(dirname "$node")
+done
+[ -n "$usb" ] || fail "USB device identity unavailable."
+port=${usb##*/}
+case "$port" in [0-9]*-[0-9]*.[0-9]*|[0-9]*-[0-9]*) ;; *) fail "Invalid USB port identity." ;; esac
+driver=/sys/bus/usb/drivers/usb/$port
+[ -L "$driver" ] || fail "USB device is not bound to the USB driver."
+vid=$(cat "$usb/idVendor")
+pid=$(cat "$usb/idProduct")
+serial=
+[ ! -r "$usb/serial" ] || serial=$(cat "$usb/serial")
+# A serial-less device is still bound to the currently verified port and
+# topology; the persistent marker is invalidated whenever that port reconnects.
+printf '%s\n' "$port|$vid|$pid|$serial"
+printf '%s' "$port" > /sys/bus/usb/drivers/usb/unbind || fail "USB unbind failed."
+[ ! -e "$driver" ] && [ ! -L "$driver" ] || fail "USB driver still reports the device bound."
+[ ! -e "$sys" ] && [ ! -L "$sys" ] || fail "Block device remains after USB unbind."
