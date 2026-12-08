@@ -134,7 +134,7 @@ function edm_usb_eject_read_markers($dataPath, $sysUsbDevices = '/sys/bus/usb/de
                 if ($vendor !== false && $product !== false && $serial !== false
                     && strtolower(trim($vendor)) === strtolower($decoded['vid'])
                     && strtolower(trim($product)) === strtolower($decoded['pid'])
-                    && bin2hex(trim($serial)) === strtolower($decoded['serial'])) {
+                    && bin2hex(rtrim($serial, "\\r\\n")) === strtolower($decoded['serial'])) {
                     $reconnected = true;
                     break;
                 }
