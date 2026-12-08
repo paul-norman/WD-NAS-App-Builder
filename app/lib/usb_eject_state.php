@@ -93,10 +93,8 @@ function edm_usb_eject_read_markers($dataPath, $sysUsbDevices = '/sys/bus/usb/de
             continue;
         }
         $usbPath = rtrim($sysUsbDevices, '/') . '/' . $port;
-        if (!is_dir($usbPath) || realpath($usbPath) === false) {
-            // Missing topology is ambiguous: do not assert that unplugging is safe.
-            continue;
-        }
+        // The device directory may disappear after the user physically removes
+        // an already-unbound disk. Keep the verified marker visible in either case.
         $result[] = $decoded;
     }
     return $result;
