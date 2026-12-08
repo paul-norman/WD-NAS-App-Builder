@@ -1207,6 +1207,43 @@ function edmMarkUnplugUnsafe() {
         });
     }
     table.addEventListener('click', async function (event) {
+        var ejectButton = event.target.closest('button.whole-disk-eject-button');
+        if (ejectButton) {
+            if (ejectButton.disabled || operationBusy) return;
+            var ejectRow = ejectButton.closest('tr');
+            var diskName = ejectButton.dataset.disk;
+            if (!ejectRow || !/^[a-zA-Z0-9._+-]+$/.test(diskName || '')
+                || !window.confirm('Safely eject this USB disk? All encrypted layers must be locked and the disk must be unused.')) return;
+            var csrfToken = document.querySelector('input[name="csrf_token"]');
+            if (!csrfToken) return;
+            var originalEjectLabel = ejectButton.textContent;
+            var ejectBody = new URLSearchParams();
+            ejectBody.set('csrf_token', csrfToken.value);
+            ejectBody.set('disk', diskName);
+            operationBusy = true;
+            ejectButton.disabled = true;
+            ejectButton.textContent = 'Ejecting…';
+            edmSetUnplugStatus(ejectRow, false);
+            Array.prototype.forEach.call(table.querySelectorAll('button[data-operation], .configure-disk, .whole-disk-preview-button, .whole-disk-eject-button'), function (item) {
+                item.disabled = true;
+            });
+            fetch('usb-eject.php', {
+                method: 'POST', credentials: 'same-origin', cache: 'no-store',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: ejectBody.toString()
+            }).then(function (response) {
+                return response.json().then(function (result) {
+                    if (!response.ok || !result.ok) throw new Error(result.error || 'Safe eject failed');
+                });
+            }).catch(function () {
+                window.alert('Safe eject failed. The disk is not confirmed safe to unplug.');
+            }).then(function () {
+                operationBusy = false;
+                if (ejectButton.isConnected) ejectButton.textContent = originalEjectLabel;
+                pollInventory();
+            });
+            return;
+        }
         var button = event.target.closest('button[data-operation]');
         if (!button || button.disabled || operationBusy) return;
         var row = button.closest('tr');
