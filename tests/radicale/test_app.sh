@@ -34,9 +34,9 @@ grep -q VCALENDAR $R/family/calendar/.Radicale.props && grep -q VADDRESSBOOK $R/
 echo '== its page: users'
 page_up radicale
 ST=$(get status)
-[ "$(echo "$ST" | j '$d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"3.9.2"' ] && [ "$(echo "$ST" | j '$d["users"]')" = '[]' ] \
+[ "$(echo "$ST" | j '$d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"3.9.3"' ] && [ "$(echo "$ST" | j '$d["users"]')" = '[]' ] \
     && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://calendar.$DOMAIN/\"" ] \
-    && pass "the page: Radicale 3.9.2 answering, no users, its address https://calendar.$DOMAIN/" || fail "status: $(echo "$ST" | head -c 400)"
+    && pass "the page: Radicale 3.9.3 answering, no users, its address https://calendar.$DOMAIN/" || fail "status: $(echo "$ST" | head -c 400)"
 [ "$(post add_user -d name=family | j '$d["ok"]')" = false ] && [ "$(post add_user -d name=Bad/Name | j '$d["ok"]')" = false ] \
     && [ "$(post add_user -d name=alice -d password=short | j '$d["ok"]')" = false ] \
     && pass 'refused: the name family, a bad name, a short password' || fail 'bad user accepted'
