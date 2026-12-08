@@ -20,9 +20,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=2.6.0
+VERSION=2.7.0
 # TubeHaus's release has no source archive of its own: GitHub's archive of its tag, pinned here
-TUBEHAUS_SHA256=289e2d478551a236baf9a7cd62ee07eb8e503d614192e79c01149215b4681750
+TUBEHAUS_SHA256=8f474172287848fa44b2652c62c02229cef0bb83bf3b36dfe29c1bff31b5ef74
 PYTHON_VERSION=3.14.10
 PYTHON_RELEASE=20261026
 PYTHON_SHA256=4d3c16c59ed0802a3d1d34d8bce504b15ceeaff39d62dadecc6a9fa803412aed
@@ -119,12 +119,15 @@ def patch(path, old, new):
         file.write(text.replace(old, new))
 
 
-SERVER = "server/tubehaus_server.py"
+# (since 2.7.0 its server is split into files by subject, server/parts/, all run in one namespace)
+ENGINE = "server/parts/engine.py"
+LIVE_PULL = "server/parts/live_pull.py"
+WARP = "server/parts/warp.py"
 
 # InnerTube's connections: kept with the time they were last used, dropped
 # when idle too long, and a retry always on a new one
 patch(
-    SERVER,
+    ENGINE,
     """def _it_conn(timeout):
     try:
         c = _it_idle.get_nowait()
@@ -150,18 +153,18 @@ patch(
 """,
 )
 patch(
-    SERVER,
+    ENGINE,
     "        c, reused = _it_conn(timeout)\n",
     "        c, reused = _it_conn(timeout, fresh=attempt > 0)\n",
 )
 patch(
-    SERVER,
+    ENGINE,
     "            _it_idle.put(c)\n",
     "            _it_idle.put((time.time(), c))\n",
 )
 # The live segments' connections: a retry always on a new one
 patch(
-    SERVER,
+    LIVE_PULL,
     "                c = lst.pop() if lst else None\n            fresh = c is None\n",
     "                c = lst.pop() if lst and not attempt else None\n"
     "            fresh = c is None\n",
@@ -169,7 +172,7 @@ patch(
 # YouTube's "This content isn't available, try again later" (the address rate-limited for up to an hour, as yt-dlp
 # reads it) counts as being refused as a bot: pre-loading stops for a while instead of keeping the address limited
 patch(
-    SERVER,
+    WARP,
     """            or "protect our community" in text
 """,
     """            or "protect our community" in text \\
