@@ -1,0 +1,103 @@
+<?php
+/**
+ * Persistent, root-only state for USB devices successfully detached by EDM.
+ * A marker is created only after the privileged helper verifies unbinding and
+ * removal of the block-device sysfs entry.
+ */
+function edm_usb_eject_marker_directory($dataPath)
+{
+    if (!is_string($dataPath) || $dataPath === '' || !is_dir($dataPath)
+        || is_link($dataPath)) throw new RuntimeException('Private data directory unavailable.');
+    $directory = $dataPath . '/ejected-usb';
+    if (!file_exists($directory)) {
+        if (!mkdir($directory, 0700)) throw new RuntimeException('Cannot create eject state directory.');
+        chown($directory, 0);
+        chgrp($directory, 0);
+        chmod($directory, 0700);
+    }
+    $stat = @lstat($directory);
+    if ($stat === false || (($stat['mode'] & 0170000) !== 0040000)
+        || $stat['uid'] !== 0 || (($stat['mode'] & 0777) !== 0700)
+        || is_link($directory)) throw new RuntimeException('Eject state directory is insecure.');
+    return $directory;
+}
+
+function edm_usb_eject_port_valid($port)
+{
+    return is_string($port)
+        && preg_match('/^[0-9]+-[0-9]+(?:\\.[0-9]+)*$/D', $port) === 1;
+}
+
+function edm_usb_eject_write_marker($dataPath, $record)
+{
+    if (!is_array($record) || !isset($record['port'], $record['vid'], $record['pid'],
+        $record['serial'], $record['disk_name'], $record['disk_size_sectors'],
+        $record['partitions'], $record['ejected_at'])
+        || !edm_usb_eject_port_valid($record['port'])
+        || !preg_match('/^[a-fA-F0-9]{4}$/D', $record['vid'])
+        || !preg_match('/^[a-fA-F0-9]{4}$/D', $record['pid'])
+        || !is_string($record['serial']) || strlen($record['serial']) > 256
+        || !preg_match('/^sd[a-z]+$/D', $record['disk_name'])
+        || !is_string($record['disk_size_sectors'])
+        || !preg_match('/^[1-9][0-9]*$/D', $record['disk_size_sectors'])
+        || !is_string($record['partitions']) || strlen($record['partitions']) > 4096
+        || !is_int($record['ejected_at']) || $record['ejected_at'] <= 0) {
+        throw new RuntimeException('Invalid eject marker data.');
+    }
+    $directory = edm_usb_eject_marker_directory($dataPath);
+    $path = $directory . '/' . $record['port'] . '.json';
+    if (is_link($path)) throw new RuntimeException('Eject marker must not be a symbolic link.');
+    $json = json_encode($record, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+    $temporary = tempnam($directory, '.eject-');
+    if ($temporary === false) throw new RuntimeException('Cannot create eject marker.');
+    try {
+        $payload = $json . "\\n";
+        $written = file_put_contents($temporary, $payload, LOCK_EX);
+        if ($written !== strlen($payload) || !chown($temporary, 0)
+            || !chgrp($temporary, 0) || !chmod($temporary, 0600)
+            || !rename($temporary, $path)) {
+            throw new RuntimeException('Cannot securely save eject marker.');
+        }
+    } finally {
+        if (file_exists($temporary)) @unlink($temporary);
+    }
+    return true;
+}
+
+/**
+ * Return markers for ports which remain physically unbound. A reconnected
+ * device is detected by the USB driver's binding symlink and clears its marker.
+ */
+function edm_usb_eject_read_markers($dataPath, $sysUsbDevices = '/sys/bus/usb/devices',
+    $usbDriver = '/sys/bus/usb/drivers/usb')
+{
+    $directory = edm_usb_eject_marker_directory($dataPath);
+    $files = @scandir($directory);
+    if (!is_array($files)) throw new RuntimeException('Cannot read eject state.');
+    $result = array();
+    foreach ($files as $file) {
+        if (!preg_match('/^([0-9]+-[0-9]+(?:\\.[0-9]+)*)\\.json$/D', $file, $match)) continue;
+        $port = $match[1];
+        $path = $directory . '/' . $file;
+        $stat = @lstat($path);
+        if ($stat === false || (($stat['mode'] & 0170000) !== 0100000)
+            || $stat['uid'] !== 0 || (($stat['mode'] & 0777) !== 0600)
+            || is_link($path)) throw new RuntimeException('Eject marker permissions are invalid.');
+        $decoded = json_decode((string)file_get_contents($path), true);
+        if (!is_array($decoded) || !isset($decoded['port']) || $decoded['port'] !== $port) {
+            throw new RuntimeException('Eject marker data is invalid.');
+        }
+        $binding = rtrim($usbDriver, '/') . '/' . $port;
+        if (is_link($binding) || file_exists($binding)) {
+            if (!unlink($path)) throw new RuntimeException('Cannot clear reconnected USB marker.');
+            continue;
+        }
+        $usbPath = rtrim($sysUsbDevices, '/') . '/' . $port;
+        if (!is_dir($usbPath) || is_link($usbPath)) {
+            // Missing topology is ambiguous: do not assert that unplugging is safe.
+            continue;
+        }
+        $result[] = $decoded;
+    }
+    return $result;
+}
