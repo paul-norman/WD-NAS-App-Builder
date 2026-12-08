@@ -93,7 +93,7 @@ function edm_usb_eject_read_markers($dataPath, $sysUsbDevices = '/sys/bus/usb/de
             continue;
         }
         $usbPath = rtrim($sysUsbDevices, '/') . '/' . $port;
-        if (!is_dir($usbPath) || is_link($usbPath)) {
+        if (!is_dir($usbPath) || realpath($usbPath) === false) {
             // Missing topology is ambiguous: do not assert that unplugging is safe.
             continue;
         }
