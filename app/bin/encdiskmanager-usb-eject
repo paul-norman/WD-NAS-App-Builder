@@ -89,8 +89,10 @@ vid=$(cat "$usb/idVendor")
 pid=$(cat "$usb/idProduct")
 serial=
 [ ! -r "$usb/serial" ] || serial=$(cat "$usb/serial")
+busnum=$(cat "$usb/busnum")
+devnum=$(cat "$usb/devnum")
 # Emit identity only; success is returned only after unbind and verification.
-printf '%s\n' "$port|$vid|$pid|$serial"
+printf '%s\n' "$port|$vid|$pid|$serial|$busnum|$devnum"
 printf '%s' "$port" > /sys/bus/usb/drivers/usb/unbind || fail "USB unbind failed."
 [ ! -e "$driver" ] && [ ! -L "$driver" ] || fail "USB driver still reports the device bound."
 [ ! -e "$sys" ] && [ ! -L "$sys" ] || fail "Block device remains after USB unbind."
