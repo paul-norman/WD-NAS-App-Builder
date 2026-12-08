@@ -80,12 +80,12 @@ try {
         || !is_array($usb['mapperDevices'])) {
         throw new RuntimeException('USB partition inventory is incomplete.');
     }
-    if (!edm_whole_usb_disk_stable_candidate($first, $second, $name)) {
+    if (!edm_whole_usb_disk_safe_to_unplug($first, $second, $name)) {
         throw new RuntimeException('Disk identity is incomplete or has changed.');
     }
     $disk = null;
     foreach ($second['disks'] as $candidate) if ($candidate['name'] === $name) $disk = $candidate;
-    if ($disk === null || !edm_whole_usb_disk_safe_to_unplug($first, $second, $name)) {
+    if ($disk === null) {
         throw new RuntimeException('Disk is mounted, busy, or has incomplete safety checks.');
     }
 
