@@ -88,13 +88,35 @@ function edm_usb_eject_read_markers($dataPath, $sysUsbDevices = '/sys/bus/usb/de
             throw new RuntimeException('Eject marker data is invalid.');
         }
         $binding = rtrim($usbDriver, '/') . '/' . $port;
-        if (is_link($binding) || file_exists($binding)) {
+        $reconnected = is_link($binding) || file_exists($binding);
+        // If the same serialised USB device was moved to another port, invalidate
+        // the old marker as well. Serial-less devices are tracked by their port.
+        if (!$reconnected && $decoded['serial'] !== '') {
+            $entries = @scandir($sysUsbDevices);
+            if (!is_array($entries)) throw new RuntimeException('Cannot inspect USB reconnections.');
+            foreach ($entries as $entry) {
+                if ($entry === '.' || $entry === '..' || !edm_usb_eject_port_valid($entry)) continue;
+                $candidatePath = rtrim($sysUsbDevices, '/') . '/' . $entry;
+                $candidateDriver = rtrim($usbDriver, '/') . '/' . $entry;
+                if (!is_link($candidateDriver) && !file_exists($candidateDriver)) continue;
+                $vendor = @file_get_contents($candidatePath . '/idVendor');
+                $product = @file_get_contents($candidatePath . '/idProduct');
+                $serial = @file_get_contents($candidatePath . '/serial');
+                if ($vendor !== false && $product !== false && $serial !== false
+                    && strtolower(trim($vendor)) === strtolower($decoded['vid'])
+                    && strtolower(trim($product)) === strtolower($decoded['pid'])
+                    && trim($serial) === $decoded['serial']) {
+                    $reconnected = true;
+                    break;
+                }
+            }
+        }
+        if ($reconnected) {
             if (!unlink($path)) throw new RuntimeException('Cannot clear reconnected USB marker.');
             continue;
         }
-        $usbPath = rtrim($sysUsbDevices, '/') . '/' . $port;
-        // The device directory may disappear after the user physically removes
-        // an already-unbound disk. Keep the verified marker visible in either case.
+        // The device directory may disappear after physical removal. Keep the
+        // verified marker visible until this device reconnects.
         $result[] = $decoded;
     }
     return $result;
