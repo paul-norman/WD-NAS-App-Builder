@@ -12,6 +12,7 @@ $checks = array(
     'whole-disk-preview-button' => 'Whole-disk action remains in the inventory',
     'whole-disk-eject-button' => 'Physical disk has a separate safe eject action',
     'usb-eject.php' => 'Safe eject uses its authenticated endpoint',
+    'Ready to eject' => 'Connected disks are not labelled safe before physical detachment',
     'Safe To Unplug' => 'Detached disk is shown as safe only after verified eject',
     'disk.can_eject' => 'Eject control follows locked and safe disk state',
     'function reconcileWholeDisks(snapshot)' => 'Live refresh updates physical disks',
