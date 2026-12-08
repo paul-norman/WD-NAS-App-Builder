@@ -2,6 +2,8 @@
 # Safely detach one verified USB block device. Called only by the authenticated
 # web endpoint; all identity and dependency checks are repeated here.
 set -eu
+LC_ALL=C
+export LC_ALL
 fail() { echo "ERROR: $*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || fail "Root privileges required."
 [ "$#" -eq 5 ] || fail "Invalid arguments."
