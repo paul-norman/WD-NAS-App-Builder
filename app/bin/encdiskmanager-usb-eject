@@ -24,6 +24,7 @@ resolved=$(readlink -f "$sys") || fail "Cannot resolve disk."
 [ "$(cat "$sys/size")" = "$expected_sectors" ] || fail "Disk size changed."
 case "$resolved" in */usb[0-9]*/*) ;; *) fail "Disk is not USB-backed." ;; esac
 parts=
+partition_names=
 for child in "$sys"/*; do
     [ -f "$child/partition" ] || continue
     name=$(basename "$child")
@@ -33,6 +34,7 @@ for child in "$sys"/*; do
     id=$(cat "$child/dev") || fail "Cannot identify partition."
     printf '%s\n' "$id" | grep -Eq '^[0-9]+:[0-9]+$' || fail "Invalid partition identity."
     parts=$(printf '%s' "$parts"; [ -z "$parts" ] || printf ','; printf '%s=%s' "$name" "$id")
+    partition_names=$(printf '%s' "$partition_names"; [ -z "$partition_names" ] || printf ','; printf '%s' "$name")
 done
 [ "$parts" = "$expected_partitions" ] || fail "Partition layout changed."
 # Reject mounts, swap, holders and slaves on the disk and every partition.
