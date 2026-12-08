@@ -20,7 +20,7 @@ $helper = file_get_contents(__DIR__ . '/../../bin/encdiskmanager-usb-eject');
 $endpoint = file_get_contents(__DIR__ . '/../../web/usb-eject.php');
 eject_state_check(is_string($helper) && strpos($helper, '/sys/bus/usb/drivers/usb/unbind') !== false,
     'Helper performs USB-driver unbind');
-eject_state_check(strpos($helper, '$port=$(basename "$usb")') !== false,
+eject_state_check(strpos($helper, 'port=$(basename "$usb")') !== false,
     'USB port is resolved dynamically, never hard-coded');
 eject_state_check(strpos($helper, 'Block device remains after USB unbind') !== false,
     'Helper verifies block-device removal after unbind');
