@@ -36,7 +36,9 @@ function edm_usb_eject_write_marker($dataPath, $record)
         || !edm_usb_eject_port_valid($record['port'])
         || !preg_match('/^[a-fA-F0-9]{4}$/D', $record['vid'])
         || !preg_match('/^[a-fA-F0-9]{4}$/D', $record['pid'])
-        || !is_string($record['serial']) || strlen($record['serial']) > 256
+        || !is_string($record['serial']) || strlen($record['serial']) > 512
+        || (strlen($record['serial']) % 2) !== 0
+        || !preg_match('/^[a-fA-F0-9]*$/D', $record['serial'])
         || !is_string($record['busnum']) || !preg_match('/^[0-9]+$/D', $record['busnum'])
         || !is_string($record['devnum']) || !preg_match('/^[0-9]+$/D', $record['devnum'])
         || !preg_match('/^sd[a-z]+$/D', $record['disk_name'])
@@ -121,7 +123,7 @@ function edm_usb_eject_read_markers($dataPath, $sysUsbDevices = '/sys/bus/usb/de
                 if ($vendor !== false && $product !== false && $serial !== false
                     && strtolower(trim($vendor)) === strtolower($decoded['vid'])
                     && strtolower(trim($product)) === strtolower($decoded['pid'])
-                    && trim($serial) === $decoded['serial']) {
+                    && bin2hex(trim($serial)) === strtolower($decoded['serial'])) {
                     $reconnected = true;
                     break;
                 }
