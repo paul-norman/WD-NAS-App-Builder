@@ -16,9 +16,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=2026.11.24
+VERSION=2026.12.07
 # MeTube's release has no source archive of its own: GitHub's archive of its tag, pinned here
-METUBE_SHA256=e813f160bc1ac21980b56f38e81a1279ce060f3041e6ab3aa884748f4fdbafd6
+METUBE_SHA256=4c454b2ff2ee58a22aab5c64a3be260922d2320ecc6c86b15d3de97697695c08
 PYTHON_VERSION=3.14.10
 PYTHON_RELEASE=20261026
 PYTHON_SHA256=4d3c16c59ed0802a3d1d34d8bce504b15ceeaff39d62dadecc6a9fa803412aed
