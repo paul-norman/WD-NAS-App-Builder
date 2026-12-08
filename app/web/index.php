@@ -1058,22 +1058,26 @@ function edmMarkUnplugUnsafe() {
                 || !Array.isArray(disk.partitions) || typeof disk.can_encrypt !== 'boolean'
                 || typeof disk.safe_to_unplug !== 'boolean'
                 || typeof disk.can_eject !== 'boolean' || typeof disk.ejected !== 'boolean'
+                || (disk.ejected && (typeof disk.usb_port !== 'string' || !/^[0-9]+-[0-9]+(?:\\.[0-9]+)*$/.test(disk.usb_port)))
                 || typeof disk.process_check_required !== 'boolean'
                 || typeof disk.process_in_use !== 'boolean'
                 || typeof disk.process_check_complete !== 'boolean'
                 || typeof disk.size_bytes !== 'number' || present[disk.name]) {
                 throw new Error('Invalid or duplicate physical USB disk');
             }
-            present[disk.name] = true;
+            var rowKey = disk.ejected ? 'ejected:' + disk.usb_port : 'whole:' + disk.name;
+            if (present[rowKey]) throw new Error('Duplicate physical USB disk row');
+            disk.rowKey = rowKey;
+            present[rowKey] = true;
         });
         snapshot.whole_disks.forEach(function (disk) {
             var row = Array.prototype.filter.call(body.rows, function (item) {
-                return item.dataset.wholeDisk === disk.name;
+                return item.dataset.key === disk.rowKey;
             })[0];
             if (!row) {
                 row = document.createElement('tr');
                 row.dataset.wholeDisk = disk.name;
-                row.dataset.key = 'whole:' + disk.name;
+                row.dataset.key = disk.rowKey;
                 row.dataset.connection = 'connected';
                 for (var i = 0; i < 7; i++) row.appendChild(document.createElement('td'));
                 row.cells[0].className = 'disk-actions';
@@ -1142,7 +1146,7 @@ function edmMarkUnplugUnsafe() {
                 : 'Erase and encrypt the entire USB disk';
         });
         Array.prototype.forEach.call(body.querySelectorAll('tr[data-whole-disk]'), function (row) {
-            if (!present[row.dataset.wholeDisk]) row.remove();
+            if (!present[row.dataset.key]) row.remove();
         });
         updateInventoryPollFrequency(snapshot.whole_disks);
     }
