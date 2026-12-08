@@ -42,8 +42,8 @@ for entry in "$sys" "$sys"/*; do
     device_name=$(basename "$entry")
     device_real=$(readlink -f "/dev/$device_name") || fail "Cannot resolve block device."
     for swap_path in $(awk 'NR > 1 { print $1 }' /proc/swaps); do
-        swap_real=$(readlink -f "$swap_path" 2>/dev/null || true)
-        if [ -n "$swap_real" ] && [ "$swap_real" = "$device_real" ]; then
+        swap_real=$(readlink -f "$swap_path" 2>/dev/null) || fail "Cannot inspect active swap."
+        if [ "$swap_real" = "$device_real" ]; then
             fail "A disk device is active swap."
         fi
     done
