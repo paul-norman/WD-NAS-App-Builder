@@ -1039,6 +1039,7 @@ function edmMarkUnplugUnsafe() {
     function reconcileWholeDisks(snapshot) {
         if (!snapshot.whole_disks_complete || !Array.isArray(snapshot.whole_disks)) {
             Array.prototype.forEach.call(table.querySelectorAll('tr[data-whole-disk]'), function (row) {
+                if (row.dataset.ejected === '1') return;
                 var button = row.querySelector('.whole-disk-preview-button');
                 if (button) {
                     button.disabled = true;
