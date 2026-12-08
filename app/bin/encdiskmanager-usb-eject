@@ -89,7 +89,7 @@ vid=$(cat "$usb/idVendor")
 pid=$(cat "$usb/idProduct")
 serial_raw=
 [ ! -r "$usb/serial" ] || serial_raw=$(cat "$usb/serial")
-serial=$(printf '%s' "$serial_raw" | od -An -tx1 | tr -d ' \\n')
+serial=$(printf '%s' "$serial_raw" | od -An -tx1 | tr -d ' \n')
 busnum=$(cat "$usb/busnum")
 devnum=$(cat "$usb/devnum")
 # Emit identity only; success is returned only after unbind and verification.
