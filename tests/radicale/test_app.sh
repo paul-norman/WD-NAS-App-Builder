@@ -91,9 +91,11 @@ sh $P/radicale/radicale_ctl.sh daily > /dev/null 2>&1
 [ "$(dav "$B" GET /bob/family-calendar/fam1.ics)" = 200 ] && pass 'put back by the daily job' || fail "not put back: $(ls -la $R/bob)"
 
 echo '== passwords'
+# (Radicale remembers each successful login - a name with its password - for 15 seconds: the old one works that long)
 NP=$(post new_password -d name=bob -d password=Bob.New-Password1 | j '$d["password"]')
-[ "$NP" = '"Bob.New-Password1"' ] && [ "$(dav bob:Bob.New-Password1 PROPFIND /bob/ -H 'Depth: 0')" = 207 ] && [ "$(dav "$B" PROPFIND /bob/ -H 'Depth: 0')" = 401 ] \
-    && pass 'a new password for bob (no restart): the old one refused' || fail "new password: $NP"
+NEW=$(dav bob:Bob.New-Password1 PROPFIND /bob/ -H 'Depth: 0'); sleep 16
+[ "$NP" = '"Bob.New-Password1"' ] && [ "$NEW" = 207 ] && [ "$(dav "$B" PROPFIND /bob/ -H 'Depth: 0')" = 401 ] \
+    && pass 'a new password for bob (no restart): the old one refused (after 15 seconds)' || fail "new password: $NP $NEW"
 B=bob:Bob.New-Password1
 
 echo '== removing a user'
