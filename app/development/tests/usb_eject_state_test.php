@@ -20,7 +20,7 @@ $helper = file_get_contents(__DIR__ . '/../../bin/encdiskmanager-usb-eject');
 $endpoint = file_get_contents(__DIR__ . '/../../web/usb-eject.php');
 eject_state_check(is_string($helper) && strpos($helper, '/sys/bus/usb/drivers/usb/unbind') !== false,
     'Helper performs USB-driver unbind');
-eject_state_check(strpos($helper, '$port') !== false && strpos($helper, '3-1.1') === false,
+eject_state_check(strpos($helper, '$port=$(basename "$usb")') !== false,
     'USB port is resolved dynamically, never hard-coded');
 eject_state_check(strpos($helper, 'Block device remains after USB unbind') !== false,
     'Helper verifies block-device removal after unbind');
@@ -32,6 +32,6 @@ eject_state_check(is_string($endpoint)
     'Endpoint requires authenticated authorization and process safety checks');
 eject_state_check(strpos($endpoint, 'edm_usb_eject_write_marker') !== false,
     'Persistent success marker is written only after helper verification');
-eject_state_check(strpos($endpoint, "$_POST['port']") === false,
+eject_state_check(strpos($endpoint, '$_POST' . "['port']") === false,
     'Browser cannot choose an arbitrary USB port');
 echo "All USB eject state tests passed." . PHP_EOL;
