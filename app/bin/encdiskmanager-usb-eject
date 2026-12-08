@@ -100,3 +100,10 @@ printf '%s\n' "$port|$vid|$pid|$serial|$busnum|$devnum"
 printf '%s' "$port" > /sys/bus/usb/drivers/usb/unbind || fail "USB unbind failed."
 [ ! -e "$driver" ] && [ ! -L "$driver" ] || fail "USB driver still reports the device bound."
 [ ! -e "$sys" ] && [ ! -L "$sys" ] || fail "Block device remains after USB unbind."
+old_ifs=$IFS
+IFS=,
+set -- $partition_names
+IFS=$old_ifs
+for partition_name do
+    [ ! -e "/sys/class/block/$partition_name" ] && [ ! -L "/sys/class/block/$partition_name" ] || fail "Partition remains after USB unbind."
+done
