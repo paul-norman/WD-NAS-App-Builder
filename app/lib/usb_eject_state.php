@@ -31,12 +31,14 @@ function edm_usb_eject_port_valid($port)
 function edm_usb_eject_write_marker($dataPath, $record)
 {
     if (!is_array($record) || !isset($record['port'], $record['vid'], $record['pid'],
-        $record['serial'], $record['disk_name'], $record['disk_size_sectors'],
+        $record['serial'], $record['busnum'], $record['devnum'], $record['disk_name'], $record['disk_size_sectors'],
         $record['partitions'], $record['ejected_at'])
         || !edm_usb_eject_port_valid($record['port'])
         || !preg_match('/^[a-fA-F0-9]{4}$/D', $record['vid'])
         || !preg_match('/^[a-fA-F0-9]{4}$/D', $record['pid'])
         || !is_string($record['serial']) || strlen($record['serial']) > 256
+        || !is_string($record['busnum']) || !preg_match('/^[0-9]+$/D', $record['busnum'])
+        || !is_string($record['devnum']) || !preg_match('/^[0-9]+$/D', $record['devnum'])
         || !preg_match('/^sd[a-z]+$/D', $record['disk_name'])
         || !is_string($record['disk_size_sectors'])
         || !preg_match('/^[1-9][0-9]*$/D', $record['disk_size_sectors'])
@@ -89,6 +91,16 @@ function edm_usb_eject_read_markers($dataPath, $sysUsbDevices = '/sys/bus/usb/de
         }
         $binding = rtrim($usbDriver, '/') . '/' . $port;
         $reconnected = is_link($binding) || file_exists($binding);
+        $usbPath = rtrim($sysUsbDevices, '/') . '/' . $port;
+        if (!$reconnected && is_dir($usbPath)) {
+            $currentBus = @file_get_contents($usbPath . '/busnum');
+            $currentDev = @file_get_contents($usbPath . '/devnum');
+            if ($currentBus !== false && $currentDev !== false
+                && (trim($currentBus) !== $decoded['busnum']
+                    || trim($currentDev) !== $decoded['devnum'])) {
+                $reconnected = true;
+            }
+        }
         // If the same serialised USB device was moved to another port, invalidate
         // the old marker as well. Serial-less devices are tracked by their port.
         if (!$reconnected && $decoded['serial'] !== '') {
