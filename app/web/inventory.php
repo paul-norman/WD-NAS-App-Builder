@@ -99,6 +99,7 @@ try {
             'busy' => false,
             'read_only' => false,
             'safe_to_unplug' => true,
+            'can_eject' => false,
             'ejected' => true,
             'usb_port' => $marker['port'],
             'process_check_required' => false,
