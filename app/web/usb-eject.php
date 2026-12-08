@@ -41,7 +41,9 @@ function edm_eject_run_helper($helper, $disk)
     if (count($fields) !== 6 || !edm_usb_eject_port_valid($fields[0])
         || !preg_match('/^[a-fA-F0-9]{4}$/D', $fields[1])
         || !preg_match('/^[a-fA-F0-9]{4}$/D', $fields[2])
-        || strlen($fields[3]) > 256
+        || strlen($fields[3]) > 512
+        || (strlen($fields[3]) % 2) !== 0
+        || !preg_match('/^[a-fA-F0-9]*$/D', $fields[3])
         || !preg_match('/^[0-9]+$/D', $fields[4])
         || !preg_match('/^[0-9]+$/D', $fields[5])) {
         throw new RuntimeException('USB detach identity is invalid.');
