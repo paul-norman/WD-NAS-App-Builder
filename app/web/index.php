@@ -656,7 +656,7 @@ function edmSetUnplugStatus(row, safe) {
 }
 function edmMarkUnplugUnsafe() {
     document.querySelectorAll('#disk-inventory tr[data-whole-disk]').forEach(function (row) {
-        edmSetUnplugStatus(row, false);
+        if (row.dataset.ejected !== '1') edmSetUnplugStatus(row, false);
     });
 }
 (function () {
