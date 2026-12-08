@@ -1057,6 +1057,7 @@ function edmMarkUnplugUnsafe() {
                 || typeof disk.path !== 'string' || disk.path !== '/dev/' + disk.name
                 || !Array.isArray(disk.partitions) || typeof disk.can_encrypt !== 'boolean'
                 || typeof disk.safe_to_unplug !== 'boolean'
+                || typeof disk.can_eject !== 'boolean' || typeof disk.ejected !== 'boolean'
                 || typeof disk.process_check_required !== 'boolean'
                 || typeof disk.process_in_use !== 'boolean'
                 || typeof disk.process_check_complete !== 'boolean'
@@ -1076,6 +1077,11 @@ function edmMarkUnplugUnsafe() {
                 row.dataset.connection = 'connected';
                 for (var i = 0; i < 7; i++) row.appendChild(document.createElement('td'));
                 row.cells[0].className = 'disk-actions';
+                var eject = document.createElement('button');
+                eject.type = 'button';
+                eject.className = 'whole-disk-eject-button';
+                eject.textContent = 'Safely Eject';
+                row.cells[0].appendChild(eject);
                 var button = document.createElement('button');
                 button.type = 'button';
                 button.className = 'whole-disk-preview-button';
@@ -1083,6 +1089,26 @@ function edmMarkUnplugUnsafe() {
                 row.cells[0].appendChild(button);
                 body.appendChild(row);
             }
+            if (disk.ejected) {
+                row.dataset.ejected = '1';
+                row.dataset.connection = 'connected';
+                row.cells[0].replaceChildren();
+                var safeNote = document.createElement('span');
+                safeNote.className = 'unplug-status is-safe';
+                safeNote.textContent = 'Safe To Unplug';
+                row.cells[0].appendChild(safeNote);
+                row.cells[1].textContent = 'USB disk ' + disk.name;
+                row.cells[2].textContent = 'USB port ' + disk.usb_port;
+                row.cells[3].textContent = 'Detached from USB';
+                row.cells[4].textContent = '—';
+                row.cells[5].textContent = '—';
+                row.cells[6].textContent = '—';
+                row.dataset.processCheckRequired = '0';
+                row.dataset.processInUse = '0';
+                row.dataset.processCheckComplete = '1';
+                return;
+            }
+            delete row.dataset.ejected;
             row.cells[1].textContent = 'USB disk ' + disk.name;
             row.cells[2].textContent = disk.path;
             row.cells[3].textContent = disk.mounted ? 'Mounted / in use'
@@ -1095,6 +1121,19 @@ function edmMarkUnplugUnsafe() {
             row.dataset.processCheckRequired = disk.process_check_required ? '1' : '0';
             row.dataset.processInUse = disk.process_in_use ? '1' : '0';
             row.dataset.processCheckComplete = disk.process_check_complete ? '1' : '0';
+            var ejectAction = row.querySelector('.whole-disk-eject-button');
+            if (!ejectAction) {
+                ejectAction = document.createElement('button');
+                ejectAction.type = 'button';
+                ejectAction.className = 'whole-disk-eject-button';
+                ejectAction.textContent = 'Safely Eject';
+                row.cells[0].insertBefore(ejectAction, row.cells[0].firstChild);
+            }
+            ejectAction.dataset.disk = disk.name;
+            ejectAction.disabled = !disk.can_eject || operationBusy || table.dataset.formatBusy === '1';
+            ejectAction.title = ejectAction.disabled
+                ? 'Lock all encrypted layers, unmount the disk and close any processes using it'
+                : 'Lock and detach this USB device from its port';
             var action = row.querySelector('.whole-disk-preview-button');
             action.dataset.disk = disk.path;
             action.disabled = !disk.can_encrypt || operationBusy;
