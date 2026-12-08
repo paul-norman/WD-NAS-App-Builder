@@ -148,8 +148,10 @@ $discovery = edm_discover_usb_inventory();
 require_once __DIR__ . '/../lib/whole_usb_disk_discovery.php';
 require_once __DIR__ . '/../lib/whole_usb_disk_stable_candidate.php';
 require_once __DIR__ . '/../lib/whole_usb_disk_process_usage.php';
+require_once __DIR__ . '/../lib/usb_eject_state.php';
 $wholeDiskInventory = edm_discover_whole_usb_disks();
 $wholeDiskSecondSnapshot = edm_discover_whole_usb_disks();
+$ejectedUsbMarkers = edm_usb_eject_read_markers(edm_auth_data_path());
 $devices = $discovery['devices'];
 $mapperDevices = $discovery['mapperDevices'];
 $sysEntries = $discovery['sysEntries'];
@@ -447,8 +449,8 @@ try {
             foreach ($inventoryRows as $inventoryRow) {
                 if ($inventoryRow['device'] === null) $disconnectedCount++;
             }
-            $connectedCount = !empty($wholeDiskInventory['complete'])
-                ? count($wholeDiskInventory['disks']) : 0;
+            $connectedCount = (!empty($wholeDiskInventory['complete'])
+                ? count($wholeDiskInventory['disks']) : 0) + count($ejectedUsbMarkers);
         ?>
         <div class="inventory-tabs" role="tablist" aria-label="Disk connection status">
             <button type="button" class="inventory-tab" id="connected-tab" role="tab"
@@ -491,6 +493,15 @@ try {
                 </tr>
             <?php endforeach; ?>
             <?php endif; ?>
+            <?php foreach ($ejectedUsbMarkers as $ejectedMarker): ?>
+                <tr data-whole-disk="<?php echo h($ejectedMarker['disk_name']); ?>" data-key="<?php echo h('ejected:' . $ejectedMarker['port']); ?>" data-connection="connected" data-ejected="1">
+                    <td class="disk-actions"><span class="unplug-status is-safe">Safe To Unplug</span></td>
+                    <td><?php echo h('USB disk ' . $ejectedMarker['disk_name']); ?></td>
+                    <td>USB port <?php echo h($ejectedMarker['port']); ?></td>
+                    <td>Detached from USB</td>
+                    <td>—</td><td>—</td><td>—</td>
+                </tr>
+            <?php endforeach; ?>
             <?php foreach ($inventoryRows as $row):
                 $disk = $row['device'];
                 $status = $row['status'];
