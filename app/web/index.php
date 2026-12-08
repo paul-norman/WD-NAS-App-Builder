@@ -1060,7 +1060,7 @@ function edmMarkUnplugUnsafe() {
                 || !Array.isArray(disk.partitions) || typeof disk.can_encrypt !== 'boolean'
                 || typeof disk.safe_to_unplug !== 'boolean'
                 || typeof disk.can_eject !== 'boolean' || typeof disk.ejected !== 'boolean'
-                || (disk.ejected && (typeof disk.usb_port !== 'string' || !/^[0-9]+-[0-9]+(?:\\.[0-9]+)*$/.test(disk.usb_port)))
+                || (disk.ejected && (typeof disk.usb_port !== 'string' || !/^[0-9]+-[0-9]+(?:\.[0-9]+)*$/.test(disk.usb_port)))
                 || typeof disk.process_check_required !== 'boolean'
                 || typeof disk.process_in_use !== 'boolean'
                 || typeof disk.process_check_complete !== 'boolean'
