@@ -44,7 +44,7 @@ mkdir -p $D && printf 'MEMORY=\nSERVICELB=0\nNO_PIVOT=1\n' > $D/settings
 install_app
 [ "$(readlink /sbin/kubectl)" = "$K" ] && [ "$(readlink /sbin/crictl)" = "$K" ] && [ "$(readlink /sbin/k3s)" = "$K" ] \
     && pass 'k3s, kubectl and crictl linked into /sbin' || fail "links: $(ls -l /sbin/kubectl /sbin/crictl /sbin/k3s 2>&1)"
-V=$(k3s --version 2>&1 | head -n 1); echo "$V" | grep -q 'v1\.37\.2+k3s1' && pass "$V" || fail "version: $V"
+V=$(k3s --version 2>&1 | head -n 1); echo "$V" | grep -q 'v1\.37\.3+k3s1' && pass "$V" || fail "version: $V"
 node_ready && N=$(kc get nodes -o jsonpath='{.items[0].metadata.name}') \
     && pass "the node is ready: $N ($(kc get nodes -o jsonpath='{.items[0].status.nodeInfo.kubeletVersion}'))" || fail "node: $(kc get nodes; tail -n 20 $D/k3s.log)"
 [ "$N" = "$(cat $D/node_name)" ] && [ "$(readlink /etc/rancher/node)" = "$D/node" ] && [ -s $D/node/password ] \
@@ -118,7 +118,7 @@ echo '== its page'
 page_up k3s
 ST=$(get status)
 [ "$(echo "$ST" | j '$d["running"] && $d["ready"]')" = true ] && [ "$(echo "$ST" | j '$d["node"]')" = "\"$N\"" ] \
-    && [ "$(echo "$ST" | j '$d["kernel"]')" = '[]' ] && [ "$(echo "$ST" | j '$d["version"]')" = '"v1.37.2+k3s1"' ] \
+    && [ "$(echo "$ST" | j '$d["kernel"]')" = '[]' ] && [ "$(echo "$ST" | j '$d["version"]')" = '"v1.37.3+k3s1"' ] \
     && pass "status: running, $N ready, $(echo "$ST" | j '$d["version"]'), nothing missing from the kernel" || fail "status: $(echo "$ST" | head -c 400)"
 echo "$ST" | j 'array_values(array_filter($d["pods"], function ($p) { return $p["name"] === "web"; }))[0]' | grep -q '"state":"Running","ready":"1/1"' \
     && echo "$ST" | j '$d["pods"]' | grep -q '"namespace":"kube-system","name":"coredns-' && pass "its pods: $(echo "$ST" | j 'count($d["pods"])') listed, with their state" \
