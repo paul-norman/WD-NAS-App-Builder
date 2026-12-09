@@ -126,19 +126,7 @@ try {
     if ($stat === false || $stat['uid'] !== 0 || ($stat['mode'] & 0022) !== 0) {
         throw new RuntimeException('Safe eject helper permissions are unsafe.');
     }
-    $usbIdentity = edm_eject_run_helper($helper, $disk);
-    edm_usb_eject_write_marker(edm_auth_data_path(), array(
-        'port' => $usbIdentity['port'],
-        'vid' => $usbIdentity['vid'],
-        'pid' => $usbIdentity['pid'],
-        'serial' => $usbIdentity['serial'],
-        'busnum' => $usbIdentity['busnum'],
-        'devnum' => $usbIdentity['devnum'],
-        'disk_name' => $disk['name'],
-        'disk_size_sectors' => $disk['size_sectors'],
-        'partitions' => edm_whole_disk_partition_snapshot($disk),
-        'ejected_at' => time()
-    ));
+    edm_eject_run_helper($helper, $disk);
     echo json_encode(array('ok' => true));
 } catch (Throwable $exception) {
     error_log('EncDiskManager safe eject failed: ' . $exception->getMessage());
