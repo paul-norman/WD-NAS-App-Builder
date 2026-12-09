@@ -13,7 +13,7 @@ DOMAIN=nas.example.test
 M=http://127.0.0.1:3011
 S=$D/state
 # A request to its site through Nginx: site <path> [curl options]
-site() { p=$1; shift; curl -sk -m 10 --resolve "tube.$DOMAIN:443:127.0.0.1" "$@" "https://tube.$DOMAIN$p"; }
+site() { p=$1; shift; curl -sk -m 10 --resolve "tubehaus.$DOMAIN:443:127.0.0.1" "$@" "https://tubehaus.$DOMAIN$p"; }
 # Whether it listens beyond the NAS itself (port 3011 = 0BC3)
 listens_beyond() { awk 'NR > 1 && $4 == "0A" && index($2, ":0BC3") { print $2 }' /proc/net/tcp /proc/net/tcp6 | grep -qv '^0100007F:'; }
 # The headers of a sign-in (as paul): login <base address> [curl options]
@@ -77,10 +77,10 @@ page_up tubehaus
 ST=$(get status)
 CODE=$(cat $S/setup-code.txt)
 [ "$(echo "$ST" | j '$d["running"] && $d["answering"] && $d["setup"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"2.7.0"' ] \
-    && [ "$(echo "$ST" | j '$d["setup_code"]')" = "\"$CODE\"" ] && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://tube.$DOMAIN/\"" ] \
+    && [ "$(echo "$ST" | j '$d["setup_code"]')" = "\"$CODE\"" ] && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://tubehaus.$DOMAIN/\"" ] \
     && [ "$(echo "$ST" | j '$d["listen"]')" = '"local"' ] \
     && pass "status: running, 2.7.0, not set up yet with its setup code ($CODE), its site, only through Nginx" || fail "status: $(echo "$ST" | head -c 400)"
-grep -q "its address: https://tube.$DOMAIN)" /tmp/debug_apkg && pass 'its address: its site' || fail "address: $(grep 'its address' /tmp/debug_apkg)"
+grep -q "its address: https://tubehaus.$DOMAIN)" /tmp/debug_apkg && pass 'its address: its site' || fail "address: $(grep 'its address' /tmp/debug_apkg)"
 
 echo '== set up, and who may come in'
 R=$(curl -s -H 'Content-Type: application/json' -d '{"code":"000000","mode":"solo","username":"paul","password":"Secret pass ^1"}' $M/api/p/server/setup)
@@ -99,9 +99,9 @@ K=$(login $M | sed -n 's/^Set-Cookie: \([^;]*\);.*/\1/Ip')
     && pass 'signed in: let in' || fail "signed in: $K"
 
 echo '== its site'
-grep -q 'proxy_pass *http://127.0.0.1:3011' $P/_nginx/sites/60-app-tube.conf 2>/dev/null && site / -H 'Accept: text/html' -H "Cookie: $K" | grep -q 'app.css?v=2.7.0' \
-    && pass "its site https://tube.$DOMAIN/ (the web app, signed in)" || fail "site: $(ls $P/_nginx/sites; site / -H "Cookie: $K" | head -c 300)"
-login "https://tube.$DOMAIN" --resolve "tube.$DOMAIN:443:127.0.0.1" | grep -i '^Set-Cookie' | grep -q 'Secure' \
+grep -q 'proxy_pass *http://127.0.0.1:3011' $P/_nginx/sites/60-app-tubehaus.conf 2>/dev/null && site / -H 'Accept: text/html' -H "Cookie: $K" | grep -q 'app.css?v=2.7.0' \
+    && pass "its site https://tubehaus.$DOMAIN/ (the web app, signed in)" || fail "site: $(ls $P/_nginx/sites; site / -H "Cookie: $K" | head -c 300)"
+login "https://tubehaus.$DOMAIN" --resolve "tubehaus.$DOMAIN:443:127.0.0.1" | grep -i '^Set-Cookie' | grep -q 'Secure' \
     && pass 'its sign-in cookie Secure over HTTPS (through Nginx)' || fail 'cookie flags'
 
 echo '== on the network'
@@ -128,6 +128,6 @@ GONE=1; for h in $OLD_HELPERS; do [ -d /proc/$h ] && GONE=0; done
 
 echo '== removal'
 finish_app
-! grep -q 'tubehaus-' /var/spool/cron/crontabs/root && [ ! -f $P/_nginx/sites/60-app-tube.conf ] && [ -f $S/config.json ] \
+! grep -q 'tubehaus-' /var/spool/cron/crontabs/root && [ ! -f $P/_nginx/sites/60-app-tubehaus.conf ] && [ -f $S/config.json ] \
     && ! listening 3033 && pass 'its cron lines and site gone, its helper stopped, its data kept' || fail 'left behind'
 finish_app nginx

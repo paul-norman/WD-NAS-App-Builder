@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs TubeHaus (a private YouTube client) as its own user: its server and its web app in one process (the app's front,
-# front.py), with its SABR helper (Deno) as a child. The Nginx app serves it at https://tube.<its domain> - by default
+# front.py), with its SABR helper (Deno) as a child. The Nginx app serves it at https://tubehaus.<its domain> - by default
 # (LISTEN=local, when the Nginx app is installed) only that way: it then listens on the NAS itself only (127.0.0.1).
 # With LISTEN=all it's also at http://<nas-ip>:3011 on the local network. YouTube is asked directly (no Cloudflare WARP:
 # a home connection needs no detour). Its data is in the persistent path (Nas_Prog/_tubehaus - kept across reinstalls):
@@ -100,7 +100,7 @@ setup() {
 
 # The Nginx app's address for TubeHaus (its site's, whatever it was renamed to), if it has one.
 #
-# Prints it (e.g. https://tube.example.com), or nothing
+# Prints it (e.g. https://tubehaus.example.com), or nothing
 site_url() {
     local php
 

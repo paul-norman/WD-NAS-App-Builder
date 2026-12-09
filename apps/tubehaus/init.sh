@@ -41,5 +41,5 @@ sh "${APP_PATH}/tubehaus_ctl.sh" setup >> ${LOG} 2>&1
 cron_add '5 3 * * *' "${APP_PATH}/tubehaus_ctl.sh daily" "${APP_NAME}-daily"
 cron_add '0 6 * * 1' "${APP_PATH}/check_update.sh" "${APP_NAME}-update-check"
 
-# Its site in the Nginx app (https://tube.<the Nginx app's domain>, from its nginx.json)
+# Its site in the Nginx app (https://tubehaus.<the Nginx app's domain>, from its nginx.json)
 sh "${APP_PATH}/tubehaus_ctl.sh" nginx >> ${LOG} 2>&1
