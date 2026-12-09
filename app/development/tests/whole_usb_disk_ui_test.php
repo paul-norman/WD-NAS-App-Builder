@@ -32,7 +32,7 @@ if (strpos($source, "row.cells[2].textContent = 'USB port ' + disk.usb_port") !=
     fwrite(STDERR, "FAIL: Stale ejected-disk rendering branch remains in live reconciliation\n");
     exit(1);
 }
-if (strpos($source, "$inventoryRows = edm_inventory_rows($registry['disks'], $devices);") === false
+if (strpos($source, '$inventoryRows = edm_inventory_rows($registry[\'disks\'], $devices);') === false
     || strpos($source, 'Keep every registration in the inventory by LUKS UUID') === false) {
     fwrite(STDERR, "FAIL: Initial inventory does not retain disconnected registrations by UUID\\n");
     exit(1);
