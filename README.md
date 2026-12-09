@@ -171,7 +171,7 @@ The GitHub Actions workflows run additional syntax and fixture checks. Tests do 
 ## Project links
 
 - [Source code](https://github.com/EventuallyFixed/EncDiskManager)
-- [Version 1.1.4 installation packages](https://github.com/EventuallyFixed/EncDiskManager/releases/tag/v1.1.4)
+- [Version 1.1.6 installation packages](https://github.com/EventuallyFixed/EncDiskManager/releases/tag/v1.1.6)
 - [Issues and suggestions](https://github.com/EventuallyFixed/EncDiskManager/issues)
 
 # Screenshots
