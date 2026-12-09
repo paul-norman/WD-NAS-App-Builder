@@ -1,0 +1,6 @@
+{
+    "name":   "utube",
+    "label":  "μTube",
+    "target": "http://127.0.0.1:8105",
+    "stream": true
+}

@@ -8,6 +8,8 @@ has run - as Markdown, text, HTML or a screenshot - or a report of why it failed
   sessions - a tab kept open to click, type and scroll, with human-like mouse and keyboard input - for logins and forms.
 - **Used by changedetection.io**: with the changedetection.io app installed, it uses this browser by itself - set a
   watch to **Stealth Browser** (its Request tab) to load its page here.
+- **Used by μTube**: with the μTube app installed, YouTube's PO tokens for its SABR streams are made here, in a real
+  Chrome tab - YouTube rejects those made without one.
 - **For AI agents too**: an MCP server, so an agent such as Claude can browse through it.
 - **A token on every request**, generated at install. It's on the NAS itself only unless you choose the network too.
 

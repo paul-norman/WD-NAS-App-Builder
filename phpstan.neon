@@ -83,6 +83,7 @@ parameters:
         - apps/template/manage/api.php
         - apps/tubehaus/manage/api.php
         - apps/uptime-kuma/manage/api.php
+        - apps/utube/manage/api.php
         - apps/valkey/manage/api.php
         - apps/vaultwarden/manage/api.php
         - apps/wireguard/manage/api.php

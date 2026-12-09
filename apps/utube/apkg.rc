@@ -1,0 +1,23 @@
+Package:			utube
+Version:			1.0.0
+Packager:			PDN
+Email:
+Homepage:			https://github.com/paul-norman/uTube
+Description:		μTube: a private YouTube front end for the household - accounts, subscriptions, playlists, SponsorBlock and only the parts of YouTube you want, without adverts or a Google account.
+Icon:				logo.svg
+AddonShowName:		μTube
+AddonIndexPage:		index.php
+AddonUsedPort:
+AddonDefaultPort:
+AddonDefaultGroup:
+AddonDefaultUser:
+InstDepend:
+InstConflict:
+StartDepend:
+StartConflict:
+CenterType:			1
+UserControl:		1
+MinFWVer:			5.27.157
+MaxFWVer:
+IndividualFlag:		1
+Hidden:				off

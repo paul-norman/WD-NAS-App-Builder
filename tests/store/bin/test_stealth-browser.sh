@@ -1,10 +1,12 @@
 # The real Stealth Browser recipe through the Store: nothing but Docker needed (the changedetection.io app optional),
 # then installed - its API answering on the NAS itself only (host networking, 127.0.0.1:3917), its memory capped, its
-# token required and generated, the app told to use it (its post_install hook; a stand-in for the app's control script);
+# token required and generated, the apps told to use it (its post_install hook; stand-ins for changedetection.io's and
+# μTube's control scripts);
 # a local page that needs JavaScript loaded through it (rendered, not shown as automated: navigator.webdriver, a headless
 # user agent) as HTML (GET and POST JSON) and a screenshot, and by changedetection.io with the app's plugin (from the
-# app's package); a change of settings (the network too, another port: post_change, the app restarted for it); its
-# profile volume kept across it; removal (the app told first: its pre_uninstall hook)
+# app's package); a YouTube PO token minter opened and used (for μTube's SABR); a change of settings (the network too,
+# another port: post_change, the apps restarted for it); its profile volume kept across it; removal (the apps told
+# first: its pre_uninstall hook)
 . /tbin/setup.sh
 REPO=https://repo.test:8443/store.json
 post remove_repo -d url="$(php -r 'require $argv[1]; echo STORE_DEFAULT_REPO;' $P/store/lib/store.php)" >/dev/null; post add_repo -d url=$REPO -d confirm=1 >/dev/null
@@ -32,6 +34,15 @@ echo "\$*" >> /tmp/ctl.log
 [ "\$*" = 'browser off' ] && echo 'BROWSER_URL=' > $P/_changedetection/settings
 exit 0
 EOF
+# And for μTube (its PO token source)
+mkdir -p $P/utube $P/_utube
+printf 'Package:\t\t\tutube\nVersion:\t\t\t1.0.0\nAddonShowName:\t\tμTube\n' > $P/utube/apkg.rc; sh /tbin/apkg_xml.sh
+cat > $P/utube/utube_ctl.sh <<EOF
+echo "\$*" >> /tmp/utube.log
+[ "\$*" = 'potoken on' ] && echo 'POTOKEN=stealth' > $P/_utube/settings
+[ "\$*" = 'potoken off' ] && echo 'POTOKEN=none' > $P/_utube/settings
+exit 0
+EOF
 
 echo '== installed'
 post start -d job=recipe_install -d repo=$REPO -d id=stealth-browser --data-urlencode "answers=$ANSWERS" >/dev/null; START=$(cat /tmp/body); job_wait
@@ -47,6 +58,9 @@ TOKEN=$(sed -n 's/^API_TOKEN=//p' $D/.env | tr -d "\"'")
 [ "$(cat /tmp/ctl.log 2>/dev/null)" = 'browser on' ] && grep -qx 'BROWSER_URL=stealth' $P/_changedetection/settings \
     && echo "$LOG" | grep -q 'changedetection.io now uses this browser' && pass 'the app told to use it (its post_install hook)' \
     || fail "hook: $(cat /tmp/ctl.log 2>&1)"
+[ "$(cat /tmp/utube.log 2>/dev/null)" = 'potoken on' ] && grep -qx 'POTOKEN=stealth' $P/_utube/settings \
+    && echo "$LOG" | grep -q 'Tube now uses this browser' && pass 'μTube told to use it for PO tokens (its post_install hook)' \
+    || fail "μTube hook: $(cat /tmp/utube.log 2>&1)"
 [ "$(curl -s -o /dev/null -w '%{http_code}' "$API/?source=https://example.com/")" = 401 ] \
     && [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer wrong' "$API/?source=https://example.com/")" = 401 ] \
     && pass 'refused without its token, or with another' || fail 'no token needed'
@@ -101,6 +115,18 @@ echo "$OUT" | grep -q 'status=200' && echo "$OUT" | grep -q 'rendered by javascr
     && pass "the page loaded through it by changedetection.io, with the app's plugin: rendered, a screenshot ($(echo "$OUT" | sed -n 's/^screenshot=//p') bytes JPEG)" \
     || fail "plugin: $(echo "$OUT" | head -c 300) $(tail -n 15 /tmp/fetch.err)"
 
+echo '== a YouTube PO token minter (for μTube)'
+OUT=$(curl -s -m 120 -H "Authorization: Bearer $TOKEN" -X POST $API/youtube/minters)
+MINTER=$(echo "$OUT" | php -r '$d = json_decode(stream_get_contents(STDIN), true); echo is_array($d) && isset($d["id"]) ? $d["id"] : "";')
+if [ -n "$MINTER" ]; then
+    PO=$(curl -s -m 60 -H "Authorization: Bearer $TOKEN" $API/youtube/minters/$MINTER/mint -H 'Content-Type: application/json' -d '{"contentBinding": "dQw4w9WgXcQ"}')
+    echo "$PO" | grep -q '"poToken":"[A-Za-z0-9_-]\{20,\}' && pass "a minter opened (attested by YouTube's BotGuard) and a PO token minted for a video" \
+        || fail "mint: $(echo "$PO" | head -c 300)"
+    curl -s -o /dev/null -m 20 -H "Authorization: Bearer $TOKEN" -X DELETE $API/youtube/minters/$MINTER
+else
+    fail "minter (needs the internet: YouTube): $(echo "$OUT" | head -c 300)"
+fi
+
 echo '== changed: the network too, on another port'
 CHG=$(echo "$ANSWERS" | sed 's/"PORT":3917/"PORT":13917/; s/"HOST":"127.0.0.1"/"HOST":"0.0.0.0"/')
 post start -d job=recipe_change -d id=stealth-browser --data-urlencode "answers=$CHG" >/dev/null; job_wait
@@ -111,8 +137,9 @@ get job >/dev/null; LOG=$(j '$d["log"]')
 [ "$(sed -n 's/^API_TOKEN=//p' $D/.env | tr -d "\"'")" = "$TOKEN" ] \
     && curl -s -m 90 -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:13917/?wait=1500&source=http://127.0.0.1:8996/page.html" | grep -q 'rendered by javascript' \
     && pass 'its token kept, and pages loaded there' || fail 'token / page after the change'
-[ "$(tail -n 1 /tmp/ctl.log)" = 'browser on' ] && [ "$(wc -l < /tmp/ctl.log)" = 2 ] && pass 'the app restarted for the change (it uses it)' \
-    || fail "change hook: $(cat /tmp/ctl.log)"
+[ "$(tail -n 1 /tmp/ctl.log)" = 'browser on' ] && [ "$(wc -l < /tmp/ctl.log)" = 2 ] \
+    && [ "$(tail -n 1 /tmp/utube.log)" = 'potoken on' ] && [ "$(wc -l < /tmp/utube.log)" = 2 ] \
+    && pass 'the apps restarted for the change (they use it)' || fail "change hook: $(cat /tmp/ctl.log /tmp/utube.log)"
 docker volume inspect stealth-browser_profile >/dev/null 2>&1 && docker run --rm --entrypoint test -v stealth-browser_profile:/data "$(docker inspect -f {{.Config.Image}} stealth-browser)" -d /data/profile/Default \
     && pass 'its Chrome profile in its volume (stealth-browser_profile)' || fail "profile: $(docker volume inspect stealth-browser_profile 2>&1 | head -n 12)"
 
@@ -120,6 +147,7 @@ echo '== removed'
 post start -d job=recipe_uninstall -d id=stealth-browser -d delete_data=1 --data-urlencode 'delete=[]' >/dev/null; job_wait
 [ "$JOB_STATE" = '"done"' ] && [ -z "$(docker ps -aq --filter name=^stealth-browser$)" ] && [ -z "$(listening 365D)" ] \
     && [ "$(tail -n 1 /tmp/ctl.log)" = 'browser off' ] && grep -qx 'BROWSER_URL=' $P/_changedetection/settings \
-    && pass "removed, the app told first (its pre_uninstall hook): $JOB_MSG" || fail "uninstall: $JOB_STATE $JOB_MSG $(cat /tmp/ctl.log)"
+    && [ "$(tail -n 1 /tmp/utube.log)" = 'potoken off' ] && grep -qx 'POTOKEN=none' $P/_utube/settings \
+    && pass "removed, the apps told first (its pre_uninstall hook): $JOB_MSG" || fail "uninstall: $JOB_STATE $JOB_MSG $(cat /tmp/ctl.log /tmp/utube.log)"
 docker volume rm stealth-browser_profile >/dev/null 2>&1
 true

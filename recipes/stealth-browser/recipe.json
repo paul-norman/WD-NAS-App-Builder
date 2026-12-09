@@ -2,7 +2,7 @@
     "recipe_version": 1,
     "id":             "stealth-browser",
     "name":           "Stealth Browser",
-    "version":        "1.0.0",
+    "version":        "1.0.0-1",
     "summary":        "Google Chrome behind a small web API, stealthed by Patchright: pages built by JavaScript as Markdown, text, HTML or screenshots, past most bot protection, with cookie banners rejected - for programs and AI agents, and used by the changedetection.io app",
     "description":    "description.md",
     "compose":        "compose.yaml",

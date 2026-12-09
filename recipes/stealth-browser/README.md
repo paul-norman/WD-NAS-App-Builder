@@ -2,7 +2,10 @@
 
 [Stealth Browser API](https://github.com/paul-norman/stealth-browser-api) on the NAS: Google Chrome, stealthed by [Patchright](https://github.com/Kaliiiiiiiiii-Vinyzu/patchright), behind a small HTTP API and an MCP server. Give it a URL and get the JavaScript-rendered page back as Markdown, text, HTML or a screenshot, or a report of why it failed to load. It gets past most bot protection, rejects cookie banners and reads PDFs; it can send POSTs with a body and headers from inside Chrome, and keep a tab open as a session for logins and forms. It runs in Docker, through the project's [Docker app](../../apps/docker/README.md), from the project's published image *(pinned by version and digest)*.
 
-The [changedetection.io app](../../apps/changedetection/README.md) uses it by itself when both are installed: a watch set to **Stealth Browser** *(its Request tab)* loads its page here.
+Two apps use it by themselves when they're installed too:
+
+- The [changedetection.io app](../../apps/changedetection/README.md): a watch set to **Stealth Browser** *(its Request tab)* loads its page here.
+- The [μTube app](../../apps/utube/README.md): YouTube's **PO tokens** for SABR *(YouTube's own streaming, μTube's fallback)* are made here, in a real Chrome tab running YouTube's BotGuard *(its `/youtube/minters` API)* - YouTube rejects those made without a real browser.
 
 ## How it works
 
@@ -39,12 +42,12 @@ claude mcp add --scope user --transport http stealth-browser http://<NAS address
 ## Files
 
 - `compose.yaml` - the container; `example.env` - its settings, for `setup.sh`
-- `recipe.json`, `description.md`, `icon.svg`, `hooks/post_install.sh` *(waits for the API to answer, then has the changedetection.io app use it, if it's installed)*, `hooks/pre_uninstall.sh` *(the app stops using it)* - the [recipe format](../../store/SPEC.md#4-recipes), for the [Store app](../../apps/store/README.md)
+- `recipe.json`, `description.md`, `icon.svg`, `hooks/post_install.sh` *(waits for the API to answer, then has the changedetection.io and μTube apps use it, if they're installed)*, `hooks/pre_uninstall.sh` *(the apps stop using it)* - the [recipe format](../../store/SPEC.md#4-recipes), for the [Store app](../../apps/store/README.md)
 - `setup.sh` - installs it by hand, over SSH (below)
 
 ## Setting it up
 
-**With the [Store app](../../apps/store/README.md)**: **Recipes → Stealth Browser → Install**. Once it answers, the changedetection.io app *(if installed)* uses it *(it restarts)* - its page shows "the Stealth Browser on this NAS". Installing the app later: choose "The Stealth Browser on this NAS" on its page.
+**With the [Store app](../../apps/store/README.md)**: **Recipes → Stealth Browser → Install**. Once it answers, the changedetection.io and μTube apps *(if installed)* use it *(they restart)* - their pages show "The Stealth Browser on this NAS". Installing changedetection.io later: choose "The Stealth Browser on this NAS" on its page; μTube uses it by itself.
 
 **By hand**, over SSH: copy this folder to the NAS *(e.g. to `Public/stealth-browser` over SMB)*, then run:
 
@@ -55,5 +58,5 @@ sh /mnt/HD/HD_a2/Public/stealth-browser/setup.sh
 ## Good to know
 
 - **Its log**: `docker logs stealth-browser`; its state *(pages open, the queue, the browsers)*: `curl -s http://127.0.0.1:3917/health` *(no token needed)*.
-- **Removing it**: the Store's uninstall first has the changedetection.io app stop using it *(its watches go back to plain requests)*. By hand: choose "None" on the app's page, then `docker compose down` in `/mnt/HD/HD_a2/Nas_Prog/_stealth-browser`. The profile volume stays; `docker volume rm stealth-browser_profile` removes it.
+- **Removing it**: the Store's uninstall first has the apps stop using it *(changedetection.io's watches go back to plain requests; μTube goes back to its built-in PO token minter)*. By hand: choose "None" on changedetection.io's page and "μTube's built-in minter" on μTube's, then `docker compose down` in `/mnt/HD/HD_a2/Nas_Prog/_stealth-browser`. The profile volume stays; `docker volume rm stealth-browser_profile` removes it.
 - **Updating**: a newer image means a new version of the recipe *(the Store updates it)*; by hand, change the image in `compose.yaml` and run `docker compose pull && docker compose up -d` in its folder.
