@@ -13,10 +13,10 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=13.3.2
+VERSION=13.4.0
 # Each architecture's release, as dl.grafana.com publishes its SHA256 (<file>.sha256)
-GRAFANA_SHA256=e6f06cf4ad96a4809294c2e78d3ebe6bc42a79bff36ffe35eefbe502fc19aa87
-GRAFANA_ARMHF_SHA256=e47164b3111763057c9477f3c5730c63bde68a6eb3e0a4a9ea302101f1a2fae5
+GRAFANA_SHA256=536489fe267a1679697abd4b389223e0ed3a58a94837590ca4cf422ffe8c8d23
+GRAFANA_ARMHF_SHA256=dd0cd65198a529581a550d1a1256616b7a46eedb0c5e80537e5d43948c6385a0
 # The data source plugins kept (each holds a program for its data source): Prometheus and Loki (the project's metrics
 # and logs apps), and the databases the MariaDB and PostgreSQL apps provide. Others (Tempo, InfluxDB...) can be
 # installed from Grafana's plugin catalogue
