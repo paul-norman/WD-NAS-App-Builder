@@ -28,9 +28,14 @@ try {
     }
     $registry = edm_registry_load(edm_auth_data_path() . '/disks.json');
     $rows = edm_inventory_rows($registry['disks'], $snapshot['devices']);
-    $result = edm_inventory_payload($rows);
     $whole = edm_discover_whole_usb_disks();
     $grouped = edm_group_usb_inventory($rows, $whole);
+    // Retain registrations by LUKS UUID, but expose only currently attached
+    // partitions to the live UI. A disconnected registration is not a disk.
+    $rows = array_values(array_filter($rows, function ($row) {
+        return !empty($row['attached']) && is_array($row['device']);
+    }));
+    $result = edm_inventory_payload($rows);
     $wholeRows = array();
     $partitionParents = array();
     if ($grouped !== false) {
