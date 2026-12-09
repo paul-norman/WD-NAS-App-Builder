@@ -37,7 +37,7 @@ if (strpos($source, '$inventoryRows = edm_inventory_rows($registry[\'disks\'], $
     fwrite(STDERR, "FAIL: Initial inventory does not retain disconnected registrations by UUID\\n");
     exit(1);
 }
-if (strpos($source, "return !empty($row['attached']) && is_array($row['device']);") !== false) {
+if (strpos($source, 'return !empty($row[\'attached\']) && is_array($row[\'device\']);') !== false) {
     fwrite(STDERR, "FAIL: Initial inventory still filters out disconnected registrations\\n");
     exit(1);
 }
