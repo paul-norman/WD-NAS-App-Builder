@@ -1218,8 +1218,7 @@ function edmMarkUnplugUnsafe() {
             if (ejectButton.disabled || operationBusy) return;
             var ejectRow = ejectButton.closest('tr');
             var diskName = ejectButton.dataset.disk;
-            if (!ejectRow || !/^[a-zA-Z0-9._+-]+$/.test(diskName || '')
-                || !window.confirm('Safely eject this USB disk? All encrypted layers must be locked and the disk must be unused.')) return;
+            if (!ejectRow || !/^[a-zA-Z0-9._+-]+$/.test(diskName || '')) return;
             var csrfToken = document.querySelector('input[name="csrf_token"]');
             if (!csrfToken) return;
             var originalEjectLabel = ejectButton.textContent;
