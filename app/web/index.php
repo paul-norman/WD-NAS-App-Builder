@@ -248,12 +248,9 @@ try {
         throw new RuntimeException('Kernel block device discovery is unavailable.');
     }
     $inventoryRows = edm_inventory_rows($registry['disks'], $devices);
-    // Keep registrations persistent by LUKS UUID, but show only disks that
-    // are physically present in the current USB inventory. In particular,
-    // never render a disconnected registration as an attached USB device.
-    $inventoryRows = array_values(array_filter($inventoryRows, function ($row) {
-        return !empty($row['attached']) && is_array($row['device']);
-    }));
+    // Keep every registration in the inventory by LUKS UUID. Disconnected
+    // rows have no live device and therefore receive no disk-operation actions;
+    // they remain available in the Disconnected tab until reconnected.
     // Display-only association; never used to authorize encryption.
     $partitionParents = array();
     if (!empty($wholeDiskInventory['complete'])) {
