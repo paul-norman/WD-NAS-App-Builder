@@ -4,7 +4,7 @@
 # Headlamp and its run-as helper (headlamp_runas) are prepared by static/headlamp (which the root build.sh runs first) -
 # for the models the k3s app has a package for (its cluster is what Headlamp shows)
 declare -A MODELS
-MODELS[amd64]='MyCloudPR4100 MyCloudPR2100 WDMyCloudDL4100'
+MODELS[amd64]='MyCloudPR4100 MyCloudPR2100 WDMyCloudDL4100 WDMyCloudDL2100'
 
 for ARCH in "${!MODELS[@]}"; do
     # Skip architectures without a wanted model (MODEL_OVERRIDE)
