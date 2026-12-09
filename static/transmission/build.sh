@@ -16,8 +16,8 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=4.1.4
-TRANSMISSION_SHA256=86e7aa020cdf64826447034bc85f4d3b7c848d8c0891d9dc9b9fddfb2c805d22
+VERSION=4.1.5
+TRANSMISSION_SHA256=187b86e72850fad36d0cc29ec8a7e7983668c497c674c09247be881efe386105
 # curl, for trackers and web seeds over HTTP(S): built small (OpenSSL and zlib only)
 CURL_VERSION=8.23.0
 CURL_SHA256=8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5
