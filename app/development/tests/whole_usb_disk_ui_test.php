@@ -23,7 +23,11 @@ $checks = array(
     'updateInventoryPollFrequency(snapshot.whole_disks)' => 'Process usage controls the live polling interval',
     'nextInterval = needsFastPoll ? 2000 : 3000' => 'Busy locked disks are rechecked every two seconds'
 );
-if (strpos($source, 'edm_usb_eject_read_markers') !== false || strpos($source, 'data-ejected') !== false) {\n    fwrite(STDERR, "FAIL: Persistent ejected-disk rows remain in the interface\\n");\n    exit(1);\n}\nif (strpos($source, 'aria-labelledby="whole-usb-disks-title"') !== false) {
+if (strpos($source, 'edm_usb_eject_read_markers') !== false || strpos($source, 'data-ejected') !== false) {
+    fwrite(STDERR, "FAIL: Persistent ejected-disk rows remain in the interface\n");
+    exit(1);
+}
+if (strpos($source, 'aria-labelledby="whole-usb-disks-title"') !== false) {
     fwrite(STDERR, "FAIL: Obsolete separate whole-disk section remains\n");
     exit(1);
 }
