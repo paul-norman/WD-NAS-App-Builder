@@ -15,9 +15,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=2.19.1
+VERSION=2.19.2
 # Tautulli's release has no source archive of its own: GitHub's archive of its tag, pinned here
-TAUTULLI_SHA256=a655a30d54216d604d0e65a390f609fa9d53f9ea1655efa5aa7902127512dca7
+TAUTULLI_SHA256=68088f1ea912c4c4b05cf3ef9ad5ecdc22934b8ca8d341bda0d0e132fc1cdb59
 # Tautulli needs Python 3.11 or later (its own tests run on 3.11 and 3.14)
 PYTHON_VERSION=3.14.10
 PYTHON_RELEASE=20261026
