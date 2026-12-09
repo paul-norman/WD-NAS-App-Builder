@@ -148,10 +148,8 @@ $discovery = edm_discover_usb_inventory();
 require_once __DIR__ . '/../lib/whole_usb_disk_discovery.php';
 require_once __DIR__ . '/../lib/whole_usb_disk_stable_candidate.php';
 require_once __DIR__ . '/../lib/whole_usb_disk_process_usage.php';
-require_once __DIR__ . '/../lib/usb_eject_state.php';
 $wholeDiskInventory = edm_discover_whole_usb_disks();
 $wholeDiskSecondSnapshot = edm_discover_whole_usb_disks();
-$ejectedUsbMarkers = edm_usb_eject_read_markers(edm_auth_data_path());
 $devices = $discovery['devices'];
 $mapperDevices = $discovery['mapperDevices'];
 $sysEntries = $discovery['sysEntries'];
@@ -450,7 +448,7 @@ try {
                 if ($inventoryRow['device'] === null) $disconnectedCount++;
             }
             $connectedCount = (!empty($wholeDiskInventory['complete'])
-                ? count($wholeDiskInventory['disks']) : 0) + count($ejectedUsbMarkers);
+                ? count($wholeDiskInventory['disks']) : 0);
         ?>
         <div class="inventory-tabs" role="tablist" aria-label="Disk connection status">
             <button type="button" class="inventory-tab" id="connected-tab" role="tab"
@@ -518,15 +516,6 @@ try {
                 </tr>
             <?php endforeach; ?>
             <?php endif; ?>
-            <?php foreach ($ejectedUsbMarkers as $ejectedMarker): ?>
-                <tr data-whole-disk="<?php echo h($ejectedMarker['disk_name']); ?>" data-key="<?php echo h('ejected:' . $ejectedMarker['port']); ?>" data-connection="connected" data-ejected="1">
-                    <td class="disk-actions"><span class="unplug-status is-safe">Safe To Unplug</span></td>
-                    <td><?php echo h('USB disk ' . $ejectedMarker['disk_name']); ?></td>
-                    <td>USB port <?php echo h($ejectedMarker['port']); ?></td>
-                    <td>Detached from USB</td>
-                    <td>—</td><td>—</td><td>—</td>
-                </tr>
-            <?php endforeach; ?>
             <?php foreach ($inventoryRows as $row):
                 $disk = $row['device'];
                 $status = $row['status'];
@@ -1040,7 +1029,7 @@ function edmMarkUnplugUnsafe() {
     function reconcileWholeDisks(snapshot) {
         if (!snapshot.whole_disks_complete || !Array.isArray(snapshot.whole_disks)) {
             Array.prototype.forEach.call(table.querySelectorAll('tr[data-whole-disk]'), function (row) {
-                if (row.dataset.ejected === '1') return;
+                if (row.dataset.ejectGraceUntil && Number(row.dataset.ejectGraceUntil) > Date.now()) return;
                 var button = row.querySelector('.whole-disk-preview-button');
                 if (button) {
                     button.disabled = true;
@@ -1059,15 +1048,14 @@ function edmMarkUnplugUnsafe() {
                 || typeof disk.path !== 'string' || disk.path !== '/dev/' + disk.name
                 || !Array.isArray(disk.partitions) || typeof disk.can_encrypt !== 'boolean'
                 || typeof disk.safe_to_unplug !== 'boolean'
-                || typeof disk.can_eject !== 'boolean' || typeof disk.ejected !== 'boolean'
-                || (disk.ejected && (typeof disk.usb_port !== 'string' || !/^[0-9]+-[0-9]+(?:\.[0-9]+)*$/.test(disk.usb_port)))
+                || typeof disk.can_eject !== 'boolean'
                 || typeof disk.process_check_required !== 'boolean'
                 || typeof disk.process_in_use !== 'boolean'
                 || typeof disk.process_check_complete !== 'boolean'
                 || typeof disk.size_bytes !== 'number') {
                 throw new Error('Invalid or duplicate physical USB disk');
             }
-            var rowKey = disk.ejected ? 'ejected:' + disk.usb_port : 'whole:' + disk.name;
+            var rowKey = 'whole:' + disk.name;
             if (present[rowKey]) throw new Error('Duplicate physical USB disk row');
             disk.rowKey = rowKey;
             present[rowKey] = true;
@@ -1095,15 +1083,8 @@ function edmMarkUnplugUnsafe() {
                 row.cells[0].appendChild(button);
                 body.appendChild(row);
             }
-            if (disk.ejected) {
-                row.dataset.ejected = '1';
-                row.dataset.connection = 'connected';
-                row.cells[0].replaceChildren();
-                var safeNote = document.createElement('span');
-                safeNote.className = 'unplug-status is-safe';
-                safeNote.textContent = 'Safe To Unplug';
-                row.cells[0].appendChild(safeNote);
-                row.cells[1].textContent = 'USB disk ' + disk.name;
+            delete row.dataset.ejectGraceUntil;
+            row.cells[1].textContent = 'USB disk ' + disk.name;
                 row.cells[2].textContent = 'USB port ' + disk.usb_port;
                 row.cells[3].textContent = 'Detached from USB';
                 row.cells[4].textContent = '—';
@@ -1148,7 +1129,7 @@ function edmMarkUnplugUnsafe() {
                 : 'Erase and encrypt the entire USB disk';
         });
         Array.prototype.forEach.call(body.querySelectorAll('tr[data-whole-disk]'), function (row) {
-            if (!present[row.dataset.key]) row.remove();
+            if (!present[row.dataset.key] && !(row.dataset.ejectGraceUntil && Number(row.dataset.ejectGraceUntil) > Date.now())) row.remove();
         });
         updateInventoryPollFrequency(snapshot.whole_disks);
     }
@@ -1239,6 +1220,29 @@ function edmMarkUnplugUnsafe() {
             }).then(function (response) {
                 return response.json().then(function (result) {
                     if (!response.ok || !result.ok) throw new Error(result.error || 'Safe eject failed');
+                    // The endpoint reports success only after the USB unbind is verified.
+                    ejectRow.dataset.ejectGraceUntil = String(Date.now() + 10000);
+                    ejectRow.cells[0].replaceChildren();
+                    var safeNote = document.createElement('span');
+                    safeNote.className = 'unplug-status is-safe';
+                    safeNote.textContent = 'Safe To Eject';
+                    ejectRow.cells[0].appendChild(safeNote);
+                    ejectRow.cells[1].textContent = 'USB disk ' + diskName;
+                    ejectRow.cells[2].textContent = '/dev/' + diskName;
+                    ejectRow.cells[3].textContent = 'Safe To Eject';
+                    ejectRow.cells[4].textContent = '—';
+                    ejectRow.cells[5].textContent = '—';
+                    ejectRow.cells[6].textContent = '—';
+                    ejectRow.dataset.processCheckRequired = '0';
+                    ejectRow.dataset.processInUse = '0';
+                    ejectRow.dataset.processCheckComplete = '1';
+                    window.setTimeout(function () {
+                        if (ejectRow.isConnected && Number(ejectRow.dataset.ejectGraceUntil) <= Date.now()) {
+                            ejectRow.remove();
+                            updateCounts();
+                            selectConnection(currentConnection(), false);
+                        }
+                    }, 10000);
                 });
             }).catch(function () {
                 window.alert('Safe eject failed. The disk is not confirmed safe to unplug.');
