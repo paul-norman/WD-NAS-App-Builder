@@ -50,7 +50,7 @@ echo '== nothing without its login'
 C=$(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:9091/transmission/rpc); [ "$C" = 401 ] && pass "its RPC refuses a request without the login ($C)" || fail "no login: $C"
 C=$(curl -s -m 5 -o /dev/null -w '%{http_code}' -u admin:wrong http://127.0.0.1:9091/transmission/web/); [ "$C" = 401 ] && pass "and its web interface a wrong password ($C)" || fail "wrong password: $C"
 curl -s -m 5 -u "admin:$(cat $D/password)" http://127.0.0.1:9091/transmission/web/ | grep -qi '<title>Transmission' && pass 'its web interface with the login' || fail "web: $(curl -s -m 5 -u "admin:$(cat $D/password)" http://127.0.0.1:9091/transmission/web/ | head -c 200)"
-V_=$(rpc -si | sed -n 's/.*Daemon version: *\([^ ]*\).*/\1/p'); [ "$V_" = 4.1.4 ] && pass "transmission-remote with the login: daemon $V_" || fail "remote: $(rpc -si | head -c 300)"
+V_=$(rpc -si | sed -n 's/.*Daemon version: *\([^ ]*\).*/\1/p'); [ "$V_" = 4.1.5 ] && pass "transmission-remote with the login: daemon $V_" || fail "remote: $(rpc -si | head -c 300)"
 
 echo '== a torrent'
 head -c 3000000 /dev/urandom > $DL/test-file.bin 2>/dev/null || dd if=/dev/zero of=$DL/test-file.bin bs=1M count=3 2>/dev/null
@@ -69,8 +69,8 @@ ST=$(get status); get status > /dev/null
 REJECTED=$(tail -n +$((LINES + 1)) $D/transmission.log | grep -c 'failed authentication')
 [ "$REJECTED" = 0 ] && pass "the page's status logs in from its first request (no failed logins in Transmission's log)" \
     || fail "failed logins logged by the page: $REJECTED"
-[ "$(echo "$ST" | j '$d["running"] && $d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"4.1.4"' ] && [ "$(echo "$ST" | j '$d["torrents"]')" = 1 ] \
-    && echo "$ST" | j '$d["address"]' | grep -q ':9091/transmission/web/"$' && pass "status: running, 4.1.4, 1 torrent, $(echo "$ST" | j '$d["address"]')" \
+[ "$(echo "$ST" | j '$d["running"] && $d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"4.1.5"' ] && [ "$(echo "$ST" | j '$d["torrents"]')" = 1 ] \
+    && echo "$ST" | j '$d["address"]' | grep -q ':9091/transmission/web/"$' && pass "status: running, 4.1.5, 1 torrent, $(echo "$ST" | j '$d["address"]')" \
     || fail "status: $(echo "$ST" | head -c 400)"
 [ "$(post password -d show=1 | j '$d["password"]')" = "\"$(cat $D/password)\"" ] && pass 'the password shown' || fail 'password'
 OLD=$(cat $D/password); NEW=$(post new_password -d confirm=1 --data-urlencode "password=$XPW" | jpw); wait_port 9091 30
