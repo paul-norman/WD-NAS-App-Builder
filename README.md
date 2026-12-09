@@ -4,7 +4,7 @@
 
 Written in PHP and using out-of-box utilities on the NAS, it discovers attached USB disks, lets you unlock and mount encrypted volumes, and provides a controlled way to encrypt a whole USB disk with LUKS encryption and have an ext4 filesystem overlaid.
 
-**Current version:** 1.1.6 — fixes live USB inventory after disk replacement, ensures disconnected registrations are not shown as attached disks, and restores working disk actions; developed on the WD My Cloud EX4100.
+**Current version:** 1.1.7 — restores the Disconnected inventory tab for registered disks while keeping live disk identity tied to LUKS UUIDs; developed on the WD My Cloud EX4100.
 
 > [!WARNING]
 > **Encrypt + ext4 permanently erases and repartitions the entire selected USB disk.**
@@ -28,7 +28,7 @@ Written in PHP and using out-of-box utilities on the NAS, it discovers attached 
 - **USB disk inventory:** shows connected USB disks, partitions, encrypted mappings, capacity, mount points and connection state.
 - **Whole-disk encryption:** creates a GPT partition table, a LUKS2-encrypted partition and an ext4 filesystem, then mounts the new volume.
 - **Disk operations:** Unlock, Mount, Unmount and Lock are offered according to the current disk state.
-- **Disk registration:** save a display name and mount directory for an encrypted volume, identified by its LUKS UUID. Registration settings are retained when disconnected, but only currently attached disks are shown in the inventory.
+- **Disk registration:** save a display name and mount directory for an encrypted volume, identified by its LUKS UUID. Registration settings remain listed in the Disconnected tab when their disks are unplugged; they are matched again by LUKS UUID when reconnected.
 - **Optional stored unlock key:** save a newly generated key on the NAS for convenient future unlocking, without saving your original passphrase.
 - **Safe USB ejection:** after all LUKS partitions are locked, filesystems unmounted and safety checks pass, **Safely Eject** detaches the physical USB device. EDM displays **Safe To Eject** for ten seconds after verifying that the USB device and its block-device entries have disappeared, then removes the disk row from the inventory. For locked LUKS disks, EDM checks process file descriptors against the physical disk and its partitions; while a process is using the disk, the check repeats every two seconds.
 - **Administration:** HTTPS-protected administrator login and configuration backup, restore and deletion.
@@ -50,11 +50,11 @@ Limitations: WD bulk `all` and `scanall` requests retain native behaviour. USB m
 - **Developed and tested on:** WD My Cloud EX4100 (ARMHF)
 - **Storage:** externally attached USB disks; the application is not intended to manage the NAS's internal system disks.
 
-Installable packages for several other WD My Cloud models are available in the [GitHub release](https://github.com/EventuallyFixed/EncDiskManager/releases/tag/v1.1.6). Those models have not all been independently validated on physical hardware.
+Installable packages for several other WD My Cloud models are available in the [GitHub release](https://github.com/EventuallyFixed/EncDiskManager/releases/tag/v1.1.7). Those models have not all been independently validated on physical hardware.
 
 ## Installation
 
-1. Download the `.bin` package matching your NAS model from the [v1.1.6 GitHub release](https://github.com/EventuallyFixed/EncDiskManager/releases/tag/v1.1.6).
+1. Download the `.bin` package matching your NAS model from the [v1.1.7 GitHub release](https://github.com/EventuallyFixed/EncDiskManager/releases/tag/v1.1.7).
 2. On the NAS, open the WD My Cloud dashboard and use the Apps page's manual installation option to install the package.
 3. Launch **Encrypted Disk Manager** from the NAS dashboard, using **HTTPS**.
 4. On first use, retrieve the one-time administrator setup code over SSH, then use it to create an administrator password.
@@ -70,7 +70,7 @@ Run this in an appropriately privileged SSH session on your NAS. Keep the code p
 The EX4100 installer is named:
 
 ```text
-EncDiskManager_1.1.6_WDMyCloudEX4100.bin
+EncDiskManager_1.1.7_WDMyCloudEX4100.bin
 ```
 
 **Do not install an archive or package intended for a different NAS model.**
@@ -171,7 +171,7 @@ The GitHub Actions workflows run additional syntax and fixture checks. Tests do 
 ## Project links
 
 - [Source code](https://github.com/EventuallyFixed/EncDiskManager)
-- [Version 1.1.6 installation packages](https://github.com/EventuallyFixed/EncDiskManager/releases/tag/v1.1.6)
+- [Version 1.1.7 installation packages](https://github.com/EventuallyFixed/EncDiskManager/releases/tag/v1.1.7)
 - [Issues and suggestions](https://github.com/EventuallyFixed/EncDiskManager/issues)
 
 # Screenshots
