@@ -30,11 +30,9 @@ try {
     $rows = edm_inventory_rows($registry['disks'], $snapshot['devices']);
     $whole = edm_discover_whole_usb_disks();
     $grouped = edm_group_usb_inventory($rows, $whole);
-    // Retain registrations by LUKS UUID, but expose only currently attached
-    // partitions to the live UI. A disconnected registration is not a disk.
-    $rows = array_values(array_filter($rows, function ($row) {
-        return !empty($row['attached']) && is_array($row['device']);
-    }));
+    // Return connected and disconnected registrations. The payload uses the
+    // LUKS UUID as the stable key; disconnected rows have no live device and
+    // their advisory operation actions are all disabled.
     $result = edm_inventory_payload($rows);
     $wholeRows = array();
     $partitionParents = array();
