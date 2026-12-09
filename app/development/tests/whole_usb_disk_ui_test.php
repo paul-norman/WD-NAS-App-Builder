@@ -13,7 +13,9 @@ $checks = array(
     'whole-disk-eject-button' => 'Physical disk has a separate safe eject action',
     'usb-eject.php' => 'Safe eject uses its authenticated endpoint',
     'Ready to eject' => 'Connected disks are not labelled safe before physical detachment',
-    'Safe To Unplug' => 'Detached disk is shown as safe only after verified eject',
+    'Safe To Eject' => 'Verified eject displays a temporary safe-to-eject status',
+    'Date.now() + 10000' => 'Safe-to-eject confirmation is retained for ten seconds',
+    'row.dataset.ejectGraceUntil' => 'Live inventory preserves the temporary confirmation row',
     'disk.can_eject' => 'Eject control follows locked and safe disk state',
     'function reconcileWholeDisks(snapshot)' => 'Live refresh updates physical disks',
     'process_check_required' => 'Inventory reports whether a locked disk needs process checks',
@@ -21,6 +23,10 @@ $checks = array(
     'updateInventoryPollFrequency(snapshot.whole_disks)' => 'Process usage controls the live polling interval',
     'nextInterval = needsFastPoll ? 2000 : 3000' => 'Busy locked disks are rechecked every two seconds'
 );
+if (strpos($source, 'edm_usb_eject_read_markers') !== false || strpos($source, 'data-ejected') !== false) {
+    fwrite(STDERR, "FAIL: Persistent ejected-disk rows remain in the interface\n");
+    exit(1);
+}
 if (strpos($source, 'aria-labelledby="whole-usb-disks-title"') !== false) {
     fwrite(STDERR, "FAIL: Obsolete separate whole-disk section remains\n");
     exit(1);
