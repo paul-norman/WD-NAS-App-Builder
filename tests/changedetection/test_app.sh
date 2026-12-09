@@ -2,9 +2,9 @@
 # changedetection.io from its package (tests/common/nas.sh), with the Nginx and ntfy apps (tests/changedetection/with):
 # its first start as its own user, only on the NAS itself, its password (made by the app: logging in needs it), the
 # page's password (shown, a typed one, a generated one), local network pages refused then allowed, a watched page's
-# change noticed and sent to the ntfy app's topic, the browser setting (none, another machine's, the recipe's - and the
-# recipe's hooks), its site through Nginx (its alerts' links), the network setting, a restart keeping its watches,
-# removal
+# change noticed and sent to the ntfy app's topic, the browser setting (none, another machine's, the Stealth Browser
+# recipe's - its hooks, and watches loaded through its API by the app's plugin), its site through Nginx (its alerts'
+# links), the network setting, a restart keeping its watches, removal
 . /t/common/nas.sh changedetection
 # As WD's NAS has it: no group called nogroup - nobody's own group is the share users' (1000), which Nginx's workers
 # then run as
@@ -99,19 +99,52 @@ echo '== the browser'
 R=$(post browser -d browser=http://192.0.2.10:9222); up
 [ "$(echo "$R" | j '$d["ok"]')" = true ] && pid_env | grep -qx 'PLAYWRIGHT_DRIVER_URL=http://192.0.2.10:9222' && [ "$(get status | j '$d["browser"]["version"]')" = '""' ] \
     && pass "another machine's browser: changedetection.io's Chrome fetcher uses it (not answering here)" || fail "other browser: $R $(pid_env | grep PLAYWRIGHT)"
-# The recipe's browser: a stand-in for Chrome's DevTools port, and the recipe's folder
-mkdir -p /tmp/cdp/json $P/_chrome-browser && printf '{"Browser": "Chrome/156.0.8078.79"}\n' > /tmp/cdp/json/version && : > $P/_chrome-browser/compose.yaml
-(cd /tmp/cdp && exec python3 -m http.server 9222 --bind 127.0.0.1 > /tmp/cdp.log 2>&1 &)
-wait_port 9222 10
-H=$(cd $P/_chrome-browser && sh /t/recipe/hooks/post_install.sh 2>&1); up
+# The recipe's browser: a stand-in for its API (port 13917, its token checked), and the recipe's folder with its .env
+mkdir -p $P/_stealth-browser && : > $P/_stealth-browser/compose.yaml
+printf 'PORT=13917\nHOST=127.0.0.1\nAPI_TOKEN=Stand1nToken\n' > $P/_stealth-browser/.env
+(exec python3 /t/app/stealth_api.py 13917 Stand1nToken /tmp/stealth.log > /tmp/stealth.out 2>&1 &)
+wait_port 13917 10
+# The recipe's hooks, as the Store runs them: in its folder, with .env's settings
+hook() { (cd $P/_stealth-browser && PORT=13917 HOST=127.0.0.1 STORE_ACTION=$1 sh /t/recipe/hooks/$2.sh 2>&1); }
+H=$(hook install post_install); up
 ST=$(get status)
-grep -qx 'BROWSER_URL=http://127.0.0.1:9222' $D/settings && pid_env | grep -qx 'PLAYWRIGHT_DRIVER_URL=http://127.0.0.1:9222' && [ "$(echo "$ST" | j '$d["browser"]["local"]')" = true ] \
-    && [ "$(echo "$ST" | j '$d["browser"]["version"]')" = '"Chrome/156.0.8078.79"' ] && echo "$H" | grep -q 'Chrome is answering: Chrome/156' \
-    && pass "the recipe's post_install hook: the app uses its Chrome (the page shows its version)" || fail "recipe on: $H $(echo "$ST" | j '$d["browser"]')"
-H=$(cd $P/_chrome-browser && sh /t/recipe/hooks/pre_uninstall.sh 2>&1); up
-grep -qx 'BROWSER_URL=' $D/settings && ! pid_env | grep -q PLAYWRIGHT_DRIVER_URL && echo "$H" | grep -q 'no longer uses a browser' \
+grep -qx 'BROWSER_URL=stealth' $D/settings && pid_env | grep -qx 'STEALTH_BROWSER_URL=http://127.0.0.1:13917' \
+    && pid_env | grep -qx 'STEALTH_BROWSER_TOKEN=Stand1nToken' && ! pid_env | grep -q PLAYWRIGHT_DRIVER_URL \
+    && [ "$(echo "$ST" | j '$d["browser"]["local"]')" = true ] && [ "$(echo "$ST" | j '$d["browser"]["version"]')" = '"Stealth Browser"' ] \
+    && echo "$H" | grep -q 'answering at http://127.0.0.1:13917' && echo "$H" | grep -q 'now uses this browser' \
+    && pass "the recipe's post_install hook: the app uses the Stealth Browser (its port and token from the recipe's .env; the page says it answers)" \
+    || fail "recipe on: $H $(echo "$ST" | j '$d["browser"]') $(pid_env | grep STEALTH)"
+# A watch set to the Stealth Browser, and one set to Chrome/Javascript (no DevTools browser: the plugin takes it)
+SW=$(api /api/v1/watch -H 'Content-Type: application/json' -d '{"url": "http://127.0.0.1:8997/page.html?stealth", "fetch_backend": "html_stealth_browser"}' | j '$d["uuid"]' | tr -d '"')
+CW=$(api /api/v1/watch -H 'Content-Type: application/json' -d '{"url": "http://127.0.0.1:8997/page.html?chrome", "fetch_backend": "html_webdriver"}' | j '$d["uuid"]' | tr -d '"')
+i=0; while [ $i -lt 90 ] && { [ ! -s $D/datastore/$SW/last-screenshot.png ] || [ "$(api /api/v1/watch/$CW/history | j 'count($d)')" != 1 ]; }; do sleep 1; i=$((i + 1)); done
+snapshot() { api "/api/v1/watch/$1/history/latest"; }
+snapshot $SW | grep -q 'Loaded by the stealth stand-in: http://127.0.0.1:8997/page.html?stealth' \
+    && grep -q '"url": "http://127.0.0.1:8997/page.html?stealth", .*"format": "source", "fresh": 1' /tmp/stealth.log \
+    && pass 'a watch set to Stealth Browser: its page from the API (a fresh load, with its token) - the app'"'"'s plugin' \
+    || fail "stealth watch: $(snapshot $SW | head -c 200) $(head -c 300 /tmp/stealth.log) $(grep -i 'stealth\|error' $D/changedetection.out | tail -n 5)"
+[ "$(head -c 3 $D/datastore/$SW/last-screenshot.png 2>/dev/null | od -An -tx1 | tr -d ' ')" = ffd8ff ] \
+    && grep -q '"format": "screenshot", "fullPage": 1' /tmp/stealth.log && pass 'and its screenshot (asked for the whole page, kept as JPEG)' \
+    || fail "screenshot: $(ls -la $D/datastore/$SW 2>&1 | head -n 8)"
+snapshot $CW | grep -q 'Loaded by the stealth stand-in: http://127.0.0.1:8997/page.html?chrome' \
+    && pass 'a watch set to Chrome/Javascript: loaded by the Stealth Browser too (no DevTools browser)' || fail "chrome watch: $(snapshot $CW | head -c 200)"
+# Its token refused (e.g. a new one, before the app restarted): the watch says why
+sed -i 's/^API_TOKEN=.*/API_TOKEN=Changed/' $P/_stealth-browser/.env; pkill -f stealth_api.py; sleep 1
+(exec python3 /t/app/stealth_api.py 13917 Changed /tmp/stealth.log > /tmp/stealth.out 2>&1 &)
+wait_port 13917 10; api "/api/v1/watch/$SW?recheck=1" > /dev/null
+i=0; while [ $i -lt 60 ] && ! api /api/v1/watch/$SW | grep -q 'refused the app'"'"'s token'; do sleep 1; i=$((i + 1)); done
+api /api/v1/watch/$SW | grep -q 'refused the app'"'"'s token' && pass "a refused token: the watch says so ($(api /api/v1/watch/$SW | j '$d["last_error"]'))" \
+    || fail "token error: $(api /api/v1/watch/$SW | j '$d["last_error"]')"
+H=$(hook change post_install); up
+pid_env | grep -qx 'STEALTH_BROWSER_TOKEN=Changed' && echo "$H" | grep -q 'now uses this browser' \
+    && pass "the recipe's post_change hook: the app restarted with its new token" || fail "recipe change: $H $(pid_env | grep STEALTH)"
+H=$(hook uninstall pre_uninstall); up
+grep -qx 'BROWSER_URL=' $D/settings && ! pid_env | grep -q STEALTH_BROWSER_URL && echo "$H" | grep -q 'no longer uses a browser' \
     && pass "the recipe's pre_uninstall hook: no browser (plain requests)" || fail "recipe off: $H $(grep BROWSER $D/settings)"
-[ "$(post browser -d browser=local | j '$d["ok"]')" = true ] && up && grep -qx 'BROWSER_URL=http://127.0.0.1:9222' $D/settings && post browser -d browser= > /dev/null && up \
+H=$(hook change post_install); up
+grep -qx 'BROWSER_URL=' $D/settings && ! echo "$H" | grep -q 'now uses' \
+    && pass "a change of the recipe's settings leaves an app that doesn't use it alone" || fail "change while unused: $H"
+[ "$(post browser -d browser=local | j '$d["ok"]')" = true ] && up && grep -qx 'BROWSER_URL=stealth' $D/settings && post browser -d browser= > /dev/null && up \
     && grep -qx 'BROWSER_URL=' $D/settings && pass "the page: the recipe's browser, then none" || fail "page browser: $(grep BROWSER $D/settings)"
 
 echo '== its site, through Nginx'

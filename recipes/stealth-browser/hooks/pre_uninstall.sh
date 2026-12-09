@@ -5,11 +5,11 @@
 
 APPS_PATH="$(dirname "${STORE_DATA:-$(pwd)}")"
 APP_CTL="${APPS_PATH}/changedetection/changedetection_ctl.sh"
-SETTINGS="${APPS_PATH}/_changedetection/settings"
+APP_SETTINGS="${APPS_PATH}/_changedetection/settings"
 
 [ -f "${APP_CTL}" ] || exit 0
 
-if grep -qx 'BROWSER_URL=http://127.0.0.1:9222' "${SETTINGS}" 2>/dev/null; then
+if grep -qx 'BROWSER_URL=stealth' "${APP_SETTINGS}" 2>/dev/null; then
     sh "${APP_CTL}" browser off > /dev/null 2>&1 \
         && echo 'changedetection.io no longer uses a browser (restarted)' \
         || echo 'changedetection.io could not be restarted without the browser - see its page'

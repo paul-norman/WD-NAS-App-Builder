@@ -38,17 +38,19 @@ header('Cache-Control: no-store');
     <p>Browser: <span data-cd="browser">-</span></p>
     <p><label><input type="radio" name="cd-browser" value="" data-cd="browser-none"> None: every page fetched with plain
         requests</label><br>
-        <label><input type="radio" name="cd-browser" value="local" data-cd="browser-local"> Chrome on this NAS (the
-        <em>Chrome Browser</em> recipe)</label><br>
-        <label><input type="radio" name="cd-browser" value="other" data-cd="browser-other"> A browser on another machine:</label>
+        <label><input type="radio" name="cd-browser" value="local" data-cd="browser-local"> The Stealth Browser on this
+        NAS (the <em>Stealth Browser</em> recipe)</label><br>
+        <label><input type="radio" name="cd-browser" value="other" data-cd="browser-other"> A Chrome browser on another
+        machine (its DevTools address):</label>
         <input type="text" data-cd="browser-url" placeholder="http://192.168.1.20:9222" autocomplete="off" spellcheck="false">
         <button type="button" data-cd-action="browser">Save</button></p>
     <p data-cd="browser-message"></p>
-    <p class="mg-note">With a browser, a watch set to <em>Chrome/Javascript</em> (in its Request tab) loads its page in it, for
-        pages built by JavaScript - and browser steps (logging in, clicking) and screenshots work. It's driven through
-        Patchright, which hides what usually gives an automated browser away. The recipe (Store → Recipes) needs the Docker app
-        and about 1GB of memory; another machine's browser is its Chrome DevTools address (Chrome started with
-        --remote-debugging-port). changedetection.io restarts.</p>
+    <p class="mg-note">With the Stealth Browser, a watch set to <em>Stealth Browser</em> (its Request tab - or
+        <em>Chrome/Javascript</em>) loads its page in Chrome there, for pages built by JavaScript, with screenshots: it
+        gets past most bot checks and rejects cookie banners. It can't run browser steps (logging in, clicking) or the
+        visual selector. The recipe (Store → Recipes) needs the Docker app and about 2GB of memory. A Chrome browser on
+        another machine (started with --remote-debugging-port) is driven through Patchright instead, browser steps and
+        the visual selector included. changedetection.io restarts.</p>
 
     <h3>Alerts and pages</h3>
     <p><label>ntfy topic for alerts: <input type="text" data-cd="ntfy-topic" placeholder="e.g. changes" autocomplete="off"
@@ -93,8 +95,9 @@ header('Cache-Control: no-store');
         /**
          * Describes the browser in use.
          *
-         * @param {Object} browser The API's browser: its address, whether it's the recipe's, and its version ('' if it
-         *                         doesn't answer)
+         * @param {Object} browser The API's browser: its address ('stealth' for the recipe's), whether it's the
+         *                         recipe's, and its version ('Stealth Browser' for the recipe's; '' if it doesn't
+         *                         answer)
          *
          * @return {void}
          */
@@ -102,7 +105,7 @@ header('Cache-Control: no-store');
             let text = 'none (plain requests only)';
 
             if (browser.url) {
-                text = (browser.local ? 'Chrome on this NAS' : browser.url) + ' - ' +
+                text = (browser.local ? 'the Stealth Browser on this NAS' : browser.url) + ' - ' +
                     (browser.version ? browser.version : 'not answering');
             }
 

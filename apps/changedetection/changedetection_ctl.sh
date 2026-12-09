@@ -10,17 +10,19 @@
 #   changedetection_ctl.sh restart        - stop, then start
 #   changedetection_ctl.sh password       - a new login password: the one on its input (one line), or a generated one
 #                                           if none - then a restart
-#   changedetection_ctl.sh browser on     - use the Chrome Browser recipe on this NAS (run by the recipe's hooks), then
-#                                           a restart
+#   changedetection_ctl.sh browser on     - use the Stealth Browser recipe on this NAS (run by the recipe's hooks),
+#                                           then a restart
 #   changedetection_ctl.sh browser off    - no browser (as the recipe's removal has it), then a restart
 #   changedetection_ctl.sh browser <url>  - use a browser elsewhere (its DevTools address), then a restart
 #   changedetection_ctl.sh nginx          - rewrite the Nginx app's sites (its own comes from its nginx.json), and
 #                                           reload it
 #   changedetection_ctl.sh daily          - keep its log small
 #
-# With a browser, changedetection.io's "Chrome" fetcher loads pages in it (for pages built by JavaScript, browser steps,
-# screenshots and the visual selector) through Patchright - see static/changedetection. Without one, every page is
-# fetched with plain HTTP requests.
+# With the Stealth Browser recipe, the app's plugin (lib/plugins: a "Stealth Browser" fetch method) loads pages through
+# its API - for pages built by JavaScript, past bot checks, with screenshots; the recipe's port and token are read from
+# its .env at each start. With a browser elsewhere, changedetection.io's "Chrome" fetcher drives it through Patchright
+# (browser steps and the visual selector too) - see static/changedetection. Without either, every page is fetched with
+# plain HTTP requests.
 
 APP_PATH="$(dirname "$(readlink -f "$0")")"
 APPS_PATH="$(dirname "${APP_PATH}")"
@@ -34,8 +36,8 @@ PASSWORD_FILE="${DATA_PATH}/password"
 OUT_LOG="${DATA_PATH}/changedetection.out"
 PID_FILE=/var/run/changedetection.pid
 PORT=5000
-# The Chrome Browser recipe's Chrome (its DevTools port, on the NAS itself)
-LOCAL_BROWSER=http://127.0.0.1:9222
+# The Stealth Browser recipe's folder (its .env: its port and token)
+STEALTH_DATA="${APPS_PATH}/_stealth-browser"
 # Its own user and group (created if missing): the IDs used when creating them
 CHANGEDETECTION_ID=51
 LOG=/tmp/debug_apkg
@@ -72,6 +74,16 @@ setting() {
 set_setting() {
     { grep -v "^$1=" "${SETTINGS_FILE}" 2>/dev/null; printf '%s=%s\n' "$1" "$2"; } > "${SETTINGS_FILE}.tmp" \
         && chmod 600 "${SETTINGS_FILE}.tmp" && mv -f "${SETTINGS_FILE}.tmp" "${SETTINGS_FILE}"
+}
+
+# A setting from the Stealth Browser recipe's .env (without quotes around it).
+#
+# $1 name The setting (e.g. PORT)
+#
+# Prints its value, or nothing
+stealth_setting() {
+    sed -n "s/^$1=//p" "${STEALTH_DATA}/.env" 2>/dev/null | tail -n 1 \
+        | sed -e 's/^"\(.*\)"$/\1/' -e "s/^'\\(.*\\)'$/\\1/"
 }
 
 # Whether changedetection.io is running (its PID file's process).
@@ -226,7 +238,20 @@ start() {
     [ "$(setting LOCAL_ADDRESSES 0)" = 1 ] && export ALLOW_IANA_RESTRICTED_ADDRESSES=true
     # Links in its alerts: the Nginx app's address, if it has one
     [ -n "${base_url}" ] && export BASE_URL="${base_url}"
-    [ -n "${browser}" ] && export PLAYWRIGHT_DRIVER_URL="${browser}"
+    # The app's plugin (it adds nothing without STEALTH_BROWSER_URL)
+    export PYTHONPATH="${APP_PATH}/lib/plugins"
+
+    if [ "${browser}" = stealth ]; then
+        if [ -f "${STEALTH_DATA}/.env" ]; then
+            export STEALTH_BROWSER_URL="http://127.0.0.1:$(stealth_setting PORT)"
+            export STEALTH_BROWSER_TOKEN="$(stealth_setting API_TOKEN)"
+        else
+            log 'the Stealth Browser recipe is not installed: no browser'
+        fi
+    elif [ -n "${browser}" ]; then
+        export PLAYWRIGHT_DRIVER_URL="${browser}"
+    fi
+
     ( exec "${BIN}/changedetection_runas" "$1" "$2" "${PYTHON}" -c \
         'import changedetectionio; changedetectionio.main()' -d "${DATASTORE}" -h "${host}" -p "${PORT}" ) \
         >> "${OUT_LOG}" 2>&1 &
@@ -288,14 +313,15 @@ new_password() {
 
 # Sets the browser it uses, then restarts it.
 #
-# $1 which on (the Chrome Browser recipe's, on this NAS), off (none), or a browser's DevTools address (http:// or ws://)
+# $1 which on (the Stealth Browser recipe's, on this NAS), off (none), or a browser's DevTools address (http:// or
+#          ws://)
 #
 # Returns 0 once changedetection.io runs with it
 browser() {
     local url
 
     case "$1" in
-        on) url="${LOCAL_BROWSER}" ;;
+        on|stealth) url=stealth ;;
         off) url='' ;;
         http://*|https://*|ws://*|wss://*) url="$1" ;;
         *)

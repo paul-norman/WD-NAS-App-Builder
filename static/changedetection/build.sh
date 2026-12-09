@@ -4,8 +4,8 @@
 # relocatable build, python-build-standalone's) with changedetection.io and its packages installed into it (from
 # static/changedetection/requirements.txt: each version with its files' checksums, wheels checked against the NAS's
 # glibc), plus:
-#  - Patchright in place of Playwright: changedetection.io drives a browser (when one is set up - the Chrome Browser
-#    recipe, or one on another machine) through Playwright; Patchright is a drop-in replacement that hides what gives
+#  - Patchright in place of Playwright: changedetection.io drives a browser (when one is set up on another machine,
+#    by its DevTools address) through Playwright; Patchright is a drop-in replacement that hides what gives
 #    automated browsers away (it doesn't enable DevTools' Runtime and Console domains, which sites can detect). Its
 #    imports in changedetection.io are rewritten to Patchright's, and checked
 #  - changedetection_runas: switches to changedetection.io's own user (the NAS has no su or similar) before running it
@@ -21,7 +21,8 @@ set -x
 VERSION=0.71.1
 # changedetection.io's own wheel, as PyPI publishes it
 CHANGEDETECTION_WHEEL_SHA256=f8c4f4e3c1c00e8ce8f96f854b2b1a271a5455f519c4b2bf2ed92b219c416746
-# Patchright (Python), matched to the Chrome version the Chrome Browser recipe runs (see recipes/chrome-browser)
+# Patchright (Python), for a Chrome on another machine (the Stealth Browser recipe needs none: the app's plugin uses
+# its HTTP API - see apps/changedetection/lib/plugins)
 PATCHRIGHT_VERSION=1.64.4
 PYTHON_VERSION=3.14.10
 PYTHON_RELEASE=20261026

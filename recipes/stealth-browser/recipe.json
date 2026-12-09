@@ -1,0 +1,84 @@
+{
+    "recipe_version": 1,
+    "id":             "stealth-browser",
+    "name":           "Stealth Browser",
+    "version":        "1.0.0",
+    "summary":        "Google Chrome behind a small web API, stealthed by Patchright: pages built by JavaScript as Markdown, text, HTML or screenshots, past most bot protection, with cookie banners rejected - for programs and AI agents, and used by the changedetection.io app",
+    "description":    "description.md",
+    "compose":        "compose.yaml",
+    "project":        "stealth-browser",
+    "data_folder":    "_stealth-browser",
+    "requires":       {
+        "arch":             "amd64",
+        "apps":             ["docker"],
+        "docker_memory_mb": 2048,
+        "disk_mb":          4096,
+        "storage_driver":   "overlay2"
+    },
+    "options": [
+        {
+            "key":     "PORT",
+            "type":    "port",
+            "label":   "Port",
+            "help":    "The API's port on the NAS.",
+            "default": 3917,
+            "min":     1024,
+            "max":     65535
+        },
+        {
+            "key":     "HOST",
+            "type":    "choice",
+            "label":   "Reachable from",
+            "help":    "Whoever reaches it can have the browser load any page the NAS can reach, including others on your network - with its token. The network: e.g. for an AI agent on a computer (its token is in the .env file, see the README).",
+            "default": "127.0.0.1",
+            "choices": [
+                { "value": "127.0.0.1", "label": "This NAS only (e.g. the changedetection.io app)" },
+                { "value": "0.0.0.0", "label": "The network too" }
+            ]
+        },
+        {
+            "key":      "MAX_PAGES",
+            "type":     "number",
+            "label":    "Pages at once",
+            "help":     "Pages loaded at the same time (others wait their turn). Each one needs memory - about 150MB.",
+            "default":  4,
+            "min":      1,
+            "max":      8,
+            "advanced": true
+        },
+        {
+            "key":      "PROXY",
+            "type":     "string",
+            "label":    "Proxy",
+            "help":     "Send everything through a proxy, e.g. http://user:password@host:8080 or socks5://host:1080. Empty: none.",
+            "required": false,
+            "default":  "",
+            "pattern":  "^((https?|socks5)://[^\\s]+)?$",
+            "advanced": true
+        },
+        {
+            "key":      "TZ",
+            "type":     "timezone",
+            "label":    "Time zone",
+            "help":     "The time zone pages see in the browser - one that doesn't match your address's country is one way sites spot automated browsers.",
+            "default":  "{nas:timezone}",
+            "advanced": true
+        },
+        {
+            "key":      "LANG",
+            "type":     "string",
+            "label":    "Language",
+            "help":     "The browser's language (the languages it asks sites for), e.g. en_GB.UTF-8, en_US.UTF-8 or de_DE.UTF-8.",
+            "default":  "en_GB.UTF-8",
+            "pattern":  "^[a-z]{2,3}_[A-Z]{2}\\.UTF-8$",
+            "advanced": true
+        },
+        { "key": "API_TOKEN", "type": "secret", "generate": { "length": 40, "charset": "alnum" } }
+    ],
+    "hooks": {
+        "post_install":  "hooks/post_install.sh",
+        "post_update":   "hooks/post_install.sh",
+        "post_change":   "hooks/post_install.sh",
+        "pre_uninstall": "hooks/pre_uninstall.sh"
+    }
+}

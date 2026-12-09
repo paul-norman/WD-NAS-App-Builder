@@ -1,0 +1,2 @@
+[changedetectionio]
+cdio_stealth_browser = cdio_stealth_browser

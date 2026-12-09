@@ -1,0 +1,41 @@
+# Stealth Browser API on a WD My Cloud NAS (OS5, Intel models): Google Chrome, stealthed by Patchright, on a virtual
+# display (Xvfb) behind a small HTTP API and an MCP server - https://github.com/paul-norman/stealth-browser-api
+#  - its API on the NAS's port PORT (3917), on the NAS itself only (HOST=127.0.0.1) or on the network too (HOST=0.0.0.0) -
+#    host networking, so the address it listens on is the NAS's own
+#  - a token always required (API_TOKEN, generated): "Authorization: Bearer <token>" or ?token=<token>
+#  - its Chrome profile (cookies, e.g. a cleared bot challenge's) kept in a Docker volume, across restarts and updates
+#  - its memory capped, and its logs
+#  - the image pinned (version and digest)
+#
+# Run it from the folder holding this file and its .env (setup.sh puts both in
+# /mnt/HD/HD_a2/Nas_Prog/_stealth-browser).
+
+name: stealth-browser
+
+services:
+  browser:
+    container_name: stealth-browser
+    image: ghcr.io/paul-norman/stealth-browser-api:1.0.0@sha256:e4babcf4315b5b0de603240f2c58e4a1a8f7b69251630b597b08c3fd57a1192c
+    network_mode: host
+    environment:
+      HOST: ${HOST}
+      PORT: ${PORT}
+      API_TOKEN: ${API_TOKEN}
+      MAX_PAGES: ${MAX_PAGES}
+      PROXY: ${PROXY}
+      # The time zone and language pages see (ones not matching the address's country give a browser away)
+      TZ: ${TZ}
+      LANG: ${LANG}
+    volumes:
+      - profile:/data
+    shm_size: 1gb
+    mem_limit: 2g
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+volumes:
+  profile:

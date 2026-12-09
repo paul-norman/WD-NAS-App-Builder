@@ -11,9 +11,8 @@ $data_path     = $apps_path.'/_changedetection';
 $settings_file = $data_path.'/settings';
 $ctl           = $app_path.'/changedetection_ctl.sh';
 $target        = 'http://127.0.0.1:5000';
-// The Chrome Browser recipe's Chrome, on this NAS (its DevTools port), and its folder
-$local_browser = 'http://127.0.0.1:9222';
-$recipe_path   = $apps_path.'/_chrome-browser';
+// The Stealth Browser recipe's folder (its .env: its port)
+$recipe_path   = $apps_path.'/_stealth-browser';
 
 /**
  * The app's settings (KEY=value lines, also read by its control script).
@@ -101,6 +100,33 @@ function cd_browser_version(string $url): string
     return is_array($version) && isset($version['Browser']) ? (string)$version['Browser'] : '';
 }
 
+/**
+ * Whether the Stealth Browser recipe's API answers (its health check, which needs no token), at the port in its .env.
+ *
+ * @param string $recipe_path The recipe's folder
+ *
+ * @return string 'Stealth Browser' if it answers, or ''
+ */
+function cd_stealth_answers(string $recipe_path): string
+{
+    $port = '';
+
+    foreach (@file($recipe_path.'/.env', FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+        if (preg_match('/^PORT=["\']?(\d{1,5})["\']?$/', $line, $match)) {
+            $port = $match[1];
+        }
+    }
+
+    if ($port === '') {
+        return '';
+    }
+
+    list($code, $body) = manage_http_get('http://127.0.0.1:'.$port.'/health', 3);
+    $health            = $code === 200 ? json_decode($body, true) : null;
+
+    return is_array($health) && !empty($health['ok']) ? 'Stealth Browser' : '';
+}
+
 $action   = isset($_GET['action']) ? $_GET['action'] : 'status';
 $settings = cd_settings($settings_file);
 
@@ -121,9 +147,10 @@ if ($action === 'status') {
         'site'            => manage_nginx_site($apps_path, $target),
         'browser'         => [
             'url'     => $browser,
-            'local'   => $browser === $local_browser,
+            'local'   => $browser === 'stealth',
             'recipe'  => is_file($recipe_path.'/compose.yaml'),
-            'version' => $browser !== '' ? cd_browser_version($browser) : '',
+            'version' => $browser === 'stealth' ? cd_stealth_answers($recipe_path)
+                : ($browser !== '' ? cd_browser_version($browser) : ''),
         ],
         'local_addresses' => isset($settings['LOCAL_ADDRESSES']) && $settings['LOCAL_ADDRESSES'] === '1',
         'ntfy_topic'      => isset($settings['NTFY_TOPIC']) ? $settings['NTFY_TOPIC'] : '',
@@ -155,7 +182,7 @@ if ($action === 'browser') {
     }
 
     if ($browser === 'local' && !is_file($recipe_path.'/compose.yaml')) {
-        manage_fail(400, 'The Chrome Browser recipe isn\'t installed on this NAS (Store → Recipes)');
+        manage_fail(400, 'The Stealth Browser recipe isn\'t installed on this NAS (Store → Recipes)');
     }
 
     cd_run($ctl, ['browser', $browser === '' ? 'off' : ($browser === 'local' ? 'on' : $browser)]);

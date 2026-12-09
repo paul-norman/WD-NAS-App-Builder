@@ -1,1 +1,1 @@
--v {project}/recipes/chrome-browser:/t/recipe:ro --cap-add SYS_PTRACE
+-v {project}/recipes/stealth-browser:/t/recipe:ro --cap-add SYS_PTRACE

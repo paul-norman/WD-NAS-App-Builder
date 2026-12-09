@@ -5,7 +5,8 @@
 	<circle cx="16" cy="16.5" r="1.5" fill="#d64545"/>
 	<circle cx="21" cy="16.5" r="1.5" fill="#f2b544"/>
 	<circle cx="26" cy="16.5" r="1.5" fill="#3aa55d"/>
-	<circle cx="32" cy="33" r="8" fill="none" stroke="#4a8fe0" stroke-width="3"/>
-	<circle cx="32" cy="33" r="3" fill="#4a8fe0"/>
+	<path d="M19 28c4-3 9-3 13 0 4-3 9-3 13 0 1 5-1 10-6 10-3 0-5-2-7-4-2 2-4 4-7 4-5 0-7-5-6-10z" fill="#2f3a4b"/>
+	<ellipse cx="25.5" cy="31.5" rx="3" ry="2" fill="#f4f6f8"/>
+	<ellipse cx="38.5" cy="31.5" rx="3" ry="2" fill="#f4f6f8"/>
 	<rect x="22" y="51" width="20" height="3" rx="1.5" fill="#c9d1db"/>
 </svg>
