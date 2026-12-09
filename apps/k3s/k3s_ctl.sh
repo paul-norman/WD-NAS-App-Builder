@@ -10,7 +10,7 @@
 #   k3s_ctl.sh reset      - stop, then delete the whole cluster (everything in it: workloads, volumes, images)
 #
 # WD's kernel (4.14, cgroup v1 only) lacks some of what Kubernetes needs: the app brings those as kernel modules (built
-# from WD's GPL source by static/k3s), only loaded on the model and firmware they were built for
+# from WD's GPL source by static/k3s), only loaded on the model and firmware versions they were built for
 
 APP_PATH="$(dirname "$(readlink -f "$0")")"
 APPS_PATH="$(dirname "${APP_PATH}")"
@@ -105,14 +105,15 @@ load_wd_driver() {
     insmod "/usr/local/modules/driver/$1.ko" 2>/dev/null
 }
 
-# Loads one of the app's own kernel modules, but only on the exact model and firmware it was built for (a module built
-# for any other kernel could crash it), and never again after an attempt that never finished (e.g. it crashed the NAS).
+# Loads one of the app's own kernel modules, but only on the exact model and a firmware version it was built for (a
+# module built for any other kernel could crash it), and never again after an attempt that never finished (e.g. it
+# crashed the NAS).
 #
 # $1 name The module
 #
 # Prints why it isn't loaded; returns 0 if it's loaded
 load_app_module() {
-    local model firmware module marker
+    local model firmware module fits marker
 
     lsmod | grep -q "^$1 " && return 0
     model="$(cat /usr/local/modules/files/model 2>/dev/null)"
@@ -126,8 +127,10 @@ load_app_module() {
         return 1
     fi
 
-    if [ "${firmware}" != "$(cat "${MODULES_PATH}/firmware" 2>/dev/null)" ]; then
-        echo "$1: built for firmware $(cat "${MODULES_PATH}/firmware" 2>/dev/null), but this is ${firmware}"
+    fits="${MODULES_PATH}/${model}/firmware"
+
+    if ! grep -qxF "${firmware}" "${fits}" 2>/dev/null; then
+        echo "$1: built for firmware $(tr '\n' ',' < "${fits}" | sed 's/,/, /g')but this is ${firmware}"
 
         return 1
     fi

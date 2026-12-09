@@ -2,11 +2,12 @@
 
 # Prepares k3s (lightweight Kubernetes) for the NAS:
 #  - k3s: its official static program (Kubernetes, containerd, runc, flannel and its own iptables in one file)
-#  - kernel modules that WD's Intel kernels lack but Kubernetes needs, built from WD's own GPL source for one firmware
-#    version, as static/docker does: the iptables matches and targets kube-proxy's rules use (comment, multiport,
+#  - kernel modules that WD's Intel kernels lack but Kubernetes needs, built from WD's own GPL source, as
+#    static/docker does: the iptables matches and targets kube-proxy's rules use (comment, multiport,
 #    statistic, mark / MARK, REJECT), the mangle table, and overlay (for containerd's overlayfs snapshotter)
 # A module only fits the exact kernel it was built against, so each model gets its own build, and the k3s app only loads
-# them on that model running exactly this firmware version
+# them on that model running one of the firmware versions in the "firmware" file: this one, and each other one whose
+# kernel source is checked to be identical
 
 set -e
 set -o pipefail
@@ -21,13 +22,19 @@ K3S_SHA256=265b3ee6a3198ef14033c63ef46cbb32370d83795199fb6d1b01f21575eddbda
 K3S_ROOT_VERSION=v0.15.3
 
 # The WD firmware version (and the date in its GPL source file names, see https://download.wdc.com/gpl/)
-FIRMWARE=5.33.102
-GPL_DATE=20260401
+FIRMWARE=5.33.103
+GPL_DATE=20261124
 KERNEL_VERSION=linux-4.14.22
+# Other firmware versions the modules also fit (<version>_<GPL date>): WD often leaves the kernel alone in a firmware
+# update, so owners who haven't updated yet keep the modules. Each one's kernel source is downloaded and must be
+# identical to this one's for every model, or the build fails
+ALSO_FITS='5.33.102_20260401'
+# Models ALSO_FITS isn't checked for (their modules only fit this firmware):
+#  - DL2100: WD's 5.33.102 GPL archive for it is truncated (it had no modules before 5.33.103)
+ALSO_FITS_SKIP='DL2100'
 
 # Models to build for (as named in WD's GPL file names)
-#  - DL2100 is left out: WD's GPL archive for it is truncated, so its kernel source can't be extracted
-MODELS='PR4100 PR2100 DL4100'
+MODELS='PR4100 PR2100 DL4100 DL2100'
 
 # The kernel options added (as modules), the configuration lines they may add (nothing else in WD's configuration may
 # change, or the modules may not fit WD's kernel), and the modules copied. Not NF_CT_NETLINK (kube-proxy's clean-up of
@@ -76,20 +83,37 @@ function build_k3s() {
     mv k3s "${OUTPUT_PATH}/k3s"
 }
 
-function build_model() {
-    local model=$1
-    local gpl_name="WDMyCloud_${model}_GPL_v${FIRMWARE}_${GPL_DATE}"
-    local model_path="${BUILD_PATH}/${model}"
+# Downloads one model's GPL source for one firmware version (up to 1.6GB) and keeps only its kernel source, in
+# ./${KERNEL_VERSION}.
+#
+# $1 model   As named in WD's GPL file names (e.g. PR4100)
+# $2 version The firmware version and its GPL date (e.g. 5.33.103_20261124)
+function fetch_kernel() {
+    local gpl_name="WDMyCloud_$1_GPL_v$2"
 
-    mkdir -p "${model_path}"
-    cd "${model_path}"
-
-    # Download (up to 1.6GB) and keep only the kernel source
     wget -q "https://download.wdc.com/gpl/${gpl_name}.tar.gz" -O gpl.tar.gz
     tar -xzf gpl.tar.gz "${gpl_name}/kernel/${KERNEL_VERSION}.tar.gz"
     rm gpl.tar.gz
     tar -xzf "${gpl_name}/kernel/${KERNEL_VERSION}.tar.gz"
     rm -rf "${gpl_name}"
+}
+
+# Prints a checksum of the kernel source in ./${KERNEL_VERSION}: its files' paths, contents, links and modes (not their
+# times or owners, which differ between WD's archives of the same source).
+function kernel_sum() {
+    tar -C ${KERNEL_VERSION} --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - . \
+        | sha256sum | cut -d' ' -f1
+}
+
+function build_model() {
+    local model=$1
+    local model_path="${BUILD_PATH}/${model}"
+
+    mkdir -p "${model_path}" "${OUTPUT_PATH}/MyCloud${model}"
+    cd "${model_path}"
+    fetch_kernel "${model}" "${FIRMWARE}_${GPL_DATE}"
+    # (kept with the modules: what other firmware versions' kernel source is compared with)
+    kernel_sum > "${OUTPUT_PATH}/MyCloud${model}/kernel.sha256"
     cd ${KERNEL_VERSION}
 
     # Match WD's own kernel build (see xbuild.sh in the kernel source): its in-tree .config, build flags and identity
@@ -122,7 +146,6 @@ function build_model() {
     fi
 
     # Copy to output (named like the NAS's own model file, without any "WD" prefix) and free the space
-    mkdir -p "${OUTPUT_PATH}/MyCloud${model}"
     cp ${MODULE_FILES} "${OUTPUT_PATH}/MyCloud${model}/"
     cd /
     rm -rf "${model_path}"
@@ -144,6 +167,10 @@ function run() {
             [ -f "${OUTPUT_PATH}/MyCloud${model}/$(basename "${file}")" ] || missing=yes
         done
 
+        # (built for this firmware: its folder is named after k3s's version, not the firmware's)
+        [ -f "${OUTPUT_PATH}/MyCloud${model}/kernel.sha256" ] || missing=yes
+        [ "$(head -n 1 "${OUTPUT_PATH}/MyCloud${model}/firmware" 2>/dev/null)" = "${FIRMWARE}" ] || missing=yes
+
         if [ -z "${missing}" ]; then
             echo "Kernel modules for ${model} (firmware ${FIRMWARE}) are already built"
             continue
@@ -152,8 +179,41 @@ function run() {
         build_model "${model}"
     done
 
-    # The firmware version the modules are only valid for
-    printf '%s' "${FIRMWARE}" > ${OUTPUT_PATH}/firmware
+    # Each model's firmware versions its modules are only valid for (MyCloud<model>/firmware, one a line): this one, and
+    # each one in ALSO_FITS with the same kernel source. A check that passed is remembered outside the modules' folder
+    # (checked-<model>-<version>), so that building again doesn't download it again
+    for model in ${MODELS}; do
+        local firmware="${FIRMWARE}"
+
+        for other in ${ALSO_FITS}; do
+            [[ " ${ALSO_FITS_SKIP} " == *" ${model} "* ]] && continue
+
+            local checked="$(dirname ${OUTPUT_PATH})/checked-${model}-${other}"
+
+            if [ ! -f "${checked}" ]; then
+                mkdir -p "${BUILD_PATH}/${model}-${other}"
+                cd "${BUILD_PATH}/${model}-${other}"
+                fetch_kernel "${model}" "${other}"
+
+                if [ "$(kernel_sum)" != "$(cat "${OUTPUT_PATH}/MyCloud${model}/kernel.sha256")" ]; then
+                    echo "${model}'s kernel source for firmware ${other%_*} differs from ${FIRMWARE}'s:" \
+                        'remove it from ALSO_FITS (or add the model to ALSO_FITS_SKIP)'
+
+                    exit 1
+                fi
+
+                cd /
+                rm -rf "${BUILD_PATH}/${model}-${other}"
+                touch "${checked}"
+            fi
+
+            firmware="${firmware}"$'\n'"${other%_*}"
+        done
+
+        printf '%s\n' "${firmware}" > "${OUTPUT_PATH}/MyCloud${model}/firmware"
+    done
+
+    rm -f "${OUTPUT_PATH}/firmware"
 
     # Create a latest release file for ease of use in packages
     LATEST_PATH="$(dirname ${OUTPUT_PATH})"

@@ -153,7 +153,7 @@ node_ready
 echo '== kernel modules: only for their model and firmware'
 mkdir -p /usr/local/modules/files && echo 'WDMyCloudPR4100' > /usr/local/modules/files/model && echo '5.30.100' > /etc/version
 sh $P/k3s/k3s_ctl.sh setup > /dev/null 2>&1
-grep -q '^module overlay: built for firmware 5.33.102, but this is 5.30.100$' $D/kernel && grep -q '^module xt_comment: built for firmware' $D/kernel \
+grep -q '^module overlay: built for firmware 5.33.103, 5.33.102, but this is 5.30.100$' $D/kernel && grep -q '^module xt_comment: built for firmware' $D/kernel \
     && pass "another firmware: none loaded, the page told why ($(grep -c '^module' $D/kernel) modules)" || fail "firmware: $(cat $D/kernel)"
 echo 'MyCloudEX2Ultra' > /usr/local/modules/files/model
 sh $P/k3s/k3s_ctl.sh setup > /dev/null 2>&1

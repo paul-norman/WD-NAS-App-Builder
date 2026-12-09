@@ -73,7 +73,7 @@ function docker_restarting(string $pid_file): bool
  *     firmware:  string,
  *     built_for: string,
  *     modules:   list<array{ name: string, state: string, marker: bool }>,
- * } The NAS, the firmware the modules were built for, and each module's state
+ * } The NAS, the firmware versions the modules were built for (comma-separated), and each module's state
  */
 function docker_modules(string $app_path, string $docker_root, array $names): array
 {
@@ -85,7 +85,8 @@ function docker_modules(string $app_path, string $docker_root, array $names): ar
 
     $model     = preg_replace('/^WD/', '', trim((string)@file_get_contents('/usr/local/modules/files/model')));
     $firmware  = trim((string)@file_get_contents('/etc/version'));
-    $built_for = trim((string)@file_get_contents($app_path.'/modules/firmware'));
+    $built_for = trim((string)@file_get_contents("{$app_path}/modules/{$model}/firmware"));
+    $built_for = preg_split('/\s+/', $built_for, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
     $modules = [];
 
@@ -96,7 +97,7 @@ function docker_modules(string $app_path, string $docker_root, array $names): ar
             $state = 'loaded';
         } elseif (!is_file("{$app_path}/modules/{$model}/{$name}.ko")) {
             $state = 'not_built';
-        } elseif ($firmware !== $built_for) {
+        } elseif (!in_array($firmware, $built_for, true)) {
             $state = 'wrong_firmware';
         } elseif ($marker) {
             $state = 'crashed';
@@ -114,7 +115,7 @@ function docker_modules(string $app_path, string $docker_root, array $names): ar
     return [
         'model'     => $model,
         'firmware'  => $firmware,
-        'built_for' => $built_for,
+        'built_for' => implode(', ', $built_for),
         'modules'   => $modules
     ];
 }

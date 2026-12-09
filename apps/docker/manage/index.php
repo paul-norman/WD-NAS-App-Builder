@@ -177,7 +177,7 @@ header('Cache-Control: no-store');
 
             if (wrongFirmware) {
                 note = 'The modules were built for firmware ' + kernel.built_for + ', but this NAS runs ' + kernel.firmware +
-                    ': rebuild the app for it to use overlayfs again.';
+                    ': update the app, once a version for it is out, to use overlayfs again.';
             } else if (anyCrashed) {
                 note = 'Loading a module never finished, so it is no longer tried. Retry only if the NAS crashed for another reason.';
             }

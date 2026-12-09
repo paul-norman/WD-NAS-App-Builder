@@ -18,8 +18,8 @@ DOCKER_LOG="${DOCKER_ROOT}/docker.log"
 
 DOCKER_CONFIG_FILE="${APP_PATH}/daemon.json"
 
-# Kernel modules that WD's kernel lacks (overlay, iptable_raw), built from WD's GPL source by static/docker for one
-# firmware version: modules/<model>/*.ko, plus a "firmware" file saying which version
+# Kernel modules that WD's kernel lacks (overlay, iptable_raw), built from WD's GPL source by static/docker:
+# modules/<model>/*.ko, with a "firmware" file listing the firmware versions they fit (one a line)
 MODULES_PATH="${APP_PATH}/modules"
 
 log() {
@@ -52,8 +52,8 @@ is_docker_setup() {
     return 1
 }
 
-# Loads one of the app's own kernel modules, but only on the exact model and firmware it was built for: a module built
-# for any other kernel could crash it
+# Loads one of the app's own kernel modules, but only on the exact model and a firmware version it was built for: a
+# module built for any other kernel could crash it
 load_app_module() {
     if lsmod | grep -q "^$1 "; then
         return 0
@@ -70,8 +70,11 @@ load_app_module() {
         return 1
     fi
 
-    if [ "${firmware}" != "$(cat ${MODULES_PATH}/firmware)" ]; then
-        log "Not loading $1: built for firmware $(cat ${MODULES_PATH}/firmware), but this is firmware ${firmware} (rebuild the app for it)"
+    fits="${MODULES_PATH}/${model}/firmware"
+
+    if ! grep -qxF "${firmware}" "${fits}"; then
+        message="Not loading $1: built for firmware $(tr '\n' ',' < "${fits}" | sed 's/,/, /g')"
+        log "${message}but this is firmware ${firmware} (update the app, once a version for it is out)"
 
         return 1
     fi
