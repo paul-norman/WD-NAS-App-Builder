@@ -29,10 +29,10 @@ if (strpos($source, 'edm_usb_eject_read_markers') !== false || strpos($source, '
 }
 if (strpos($source, "row.cells[2].textContent = 'USB port ' + disk.usb_port") !== false
     || strpos($source, "row.cells[3].textContent = 'Detached from USB'") !== false) {
-    fwrite(STDERR, "FAIL: Stale ejected-disk rendering branch remains in live reconciliation\\n");
+    fwrite(STDERR, "FAIL: Stale ejected-disk rendering branch remains in live reconciliation\n");
     exit(1);
 }
-if (strpos($source, "return !empty($row['attached']) && is_array($row['device']);") === false) {
+if (strpos($source, 'return !empty($row[\'attached\']) && is_array($row[\'device\']);') === false) {
     fwrite(STDERR, "FAIL: Initial inventory does not filter to attached disks\\n");
     exit(1);
 }
