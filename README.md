@@ -4,7 +4,7 @@
 
 Written in PHP and using out-of-box utilities on the NAS, it discovers attached USB disks, lets you unlock and mount encrypted volumes, and provides a controlled way to encrypt a whole USB disk with LUKS encryption and have an ext4 filesystem overlaid.
 
-**Current version:** 1.1.4 — adds verified physical USB ejection for locked LUKS disks; developed on the WD My Cloud EX4100.
+**Current version:** 1.1.5 — adds a ten-second **Safe To Eject** confirmation after verified physical USB ejection; developed on the WD My Cloud EX4100.
 
 > [!WARNING]
 > **Encrypt + ext4 permanently erases and repartitions the entire selected USB disk.**
@@ -30,7 +30,7 @@ Written in PHP and using out-of-box utilities on the NAS, it discovers attached 
 - **Disk operations:** Unlock, Mount, Unmount and Lock are offered according to the current disk state.
 - **Disk registration:** save a display name and mount directory for an encrypted volume, identified by its LUKS UUID. Registered disks remain listed when disconnected.
 - **Optional stored unlock key:** save a newly generated key on the NAS for convenient future unlocking, without saving your original passphrase.
-- **Safe USB ejection:** after all LUKS partitions are locked, filesystems unmounted and safety checks pass, **Safely Eject** detaches the physical USB device. EDM displays **Safe To Unplug** only after verifying that the USB device and its block-device entries have disappeared. For locked LUKS disks, EDM checks process file descriptors against the physical disk and its partitions; while a process is using the disk, the check repeats every two seconds.
+- **Safe USB ejection:** after all LUKS partitions are locked, filesystems unmounted and safety checks pass, **Safely Eject** detaches the physical USB device. EDM displays **Safe To Eject** for ten seconds after verifying that the USB device and its block-device entries have disappeared, then removes the disk row from the inventory. For locked LUKS disks, EDM checks process file descriptors against the physical disk and its partitions; while a process is using the disk, the check repeats every two seconds.
 - **Administration:** HTTPS-protected administrator login and configuration backup, restore and deletion.
 
 The interface refreshes disk information automatically. Disk operations also recheck live state before proceeding.
