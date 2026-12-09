@@ -148,8 +148,10 @@ $discovery = edm_discover_usb_inventory();
 require_once __DIR__ . '/../lib/whole_usb_disk_discovery.php';
 require_once __DIR__ . '/../lib/whole_usb_disk_stable_candidate.php';
 require_once __DIR__ . '/../lib/whole_usb_disk_process_usage.php';
+require_once __DIR__ . '/../lib/usb_eject_state.php';
 $wholeDiskInventory = edm_discover_whole_usb_disks();
 $wholeDiskSecondSnapshot = edm_discover_whole_usb_disks();
+$ejectedUsbMarkers = edm_usb_eject_read_markers(edm_auth_data_path());
 $devices = $discovery['devices'];
 $mapperDevices = $discovery['mapperDevices'];
 $sysEntries = $discovery['sysEntries'];
@@ -447,8 +449,8 @@ try {
             foreach ($inventoryRows as $inventoryRow) {
                 if ($inventoryRow['device'] === null) $disconnectedCount++;
             }
-            $connectedCount = !empty($wholeDiskInventory['complete'])
-                ? count($wholeDiskInventory['disks']) : 0;
+            $connectedCount = (!empty($wholeDiskInventory['complete'])
+                ? count($wholeDiskInventory['disks']) : 0) + count($ejectedUsbMarkers);
         ?>
         <div class="inventory-tabs" role="tablist" aria-label="Disk connection status">
             <button type="button" class="inventory-tab" id="connected-tab" role="tab"
@@ -476,12 +478,37 @@ try {
                 $processSafety = edm_whole_usb_disk_process_safety($wholeDisk, $devices, $mapperDevices);
                 $safeToUnplug = edm_whole_usb_disk_safe_to_unplug($wholeDiskInventory, $wholeDiskSecondSnapshot, $wholeDisk['name'], $processSafety);
                 $busy = $wholeDisk['mounted'] || $wholeDisk['has_holders'] || $wholeDisk['has_slaves'];
+                $lockedLuksCount = 0;
+                $allLuksLocked = true;
+                foreach ($wholeDisk['partitions'] as $partitionName) {
+                    $partition = null;
+                    foreach ($devices as $candidatePartition) {
+                        if (isset($candidatePartition['name']) && $candidatePartition['name'] === $partitionName) {
+                            $partition = $candidatePartition;
+                            break;
+                        }
+                    }
+                    if ($partition === null || !isset($partition['luks']) || !is_bool($partition['luks'])) {
+                        $allLuksLocked = false;
+                        continue;
+                    }
+                    if (!$partition['luks']) continue;
+                    $lockedLuksCount++;
+                    foreach ($mapperDevices as $mapper) {
+                        if (isset($mapper['parents']) && in_array($partitionName, $mapper['parents'], true)) {
+                            $allLuksLocked = false;
+                        }
+                    }
+                }
+                $canEject = $safeToUnplug && $processSafety['complete'] && !$processSafety['in_use']
+                    && $lockedLuksCount > 0 && $allLuksLocked;
             ?>
                 <tr data-whole-disk="<?php echo h($wholeDisk['name']); ?>" data-key="whole:<?php echo h($wholeDisk['name']); ?>" data-connection="connected" data-process-check-required="<?php echo $processSafety['required'] ? '1' : '0'; ?>" data-process-in-use="<?php echo $processSafety['in_use'] ? '1' : '0'; ?>" data-process-check-complete="<?php echo $processSafety['complete'] ? '1' : '0'; ?>">
-                    <td class="disk-actions"><button type="button" class="whole-disk-preview-button"
+                    <td class="disk-actions"><button type="button" class="whole-disk-eject-button" data-disk="<?php echo h($wholeDisk['name']); ?>" <?php echo $canEject ? '' : 'disabled'; ?>>Safely Eject</button>
+                        <button type="button" class="whole-disk-preview-button"
                         data-disk="<?php echo h('/dev/' . $wholeDisk['name']); ?>"
                         <?php echo $ready ? '' : 'disabled'; ?>>Encrypt + ext4</button>
-                        <span class="unplug-status<?php echo $safeToUnplug ? ' is-safe' : ''; ?>"><?php echo $safeToUnplug ? 'Safe to unplug' : 'Do not unplug'; ?></span></td>
+                        <span class="unplug-status<?php echo $canEject ? ' is-safe' : ''; ?>"><?php echo $canEject ? 'Ready to eject' : 'Do not unplug'; ?></span></td>
                     <td><?php echo h('USB disk ' . $wholeDisk['name']); ?></td>
                     <td><code><?php echo h('/dev/' . $wholeDisk['name']); ?></code></td>
                     <td><?php echo h($busy ? 'In use' : ($wholeDisk['read_only'] ? 'Read-only' : ($ready ? 'Available' : 'Disk checks incomplete'))); ?></td>
@@ -491,6 +518,15 @@ try {
                 </tr>
             <?php endforeach; ?>
             <?php endif; ?>
+            <?php foreach ($ejectedUsbMarkers as $ejectedMarker): ?>
+                <tr data-whole-disk="<?php echo h($ejectedMarker['disk_name']); ?>" data-key="<?php echo h('ejected:' . $ejectedMarker['port']); ?>" data-connection="connected" data-ejected="1">
+                    <td class="disk-actions"><span class="unplug-status is-safe">Safe To Unplug</span></td>
+                    <td><?php echo h('USB disk ' . $ejectedMarker['disk_name']); ?></td>
+                    <td>USB port <?php echo h($ejectedMarker['port']); ?></td>
+                    <td>Detached from USB</td>
+                    <td>—</td><td>—</td><td>—</td>
+                </tr>
+            <?php endforeach; ?>
             <?php foreach ($inventoryRows as $row):
                 $disk = $row['device'];
                 $status = $row['status'];
@@ -598,7 +634,8 @@ try {
             relationship to a detected USB partition can be established. Unlock,
             Mount, Unmount and Lock are available only for eligible disk states.
             A stored key allows Unlock without re-entering the recovery passphrase. Before unplugging a disk,
-            click Unmount and then Lock separately, even if a key is stored.
+            click Unmount and then Lock separately, even if a key is stored. Then click Safely Eject
+            and wait for Safe To Unplug before physically disconnecting the USB device.
             Whole-disk encryption permanently erases the selected USB disk.
         </section>
         <form method="dialog" class="dialog-actions">
@@ -616,11 +653,11 @@ function edmSetUnplugStatus(row, safe) {
         row.cells[0].appendChild(note);
     }
     note.classList.toggle('is-safe', safe);
-    note.textContent = safe ? 'Safe to unplug' : 'Do not unplug';
+    note.textContent = safe ? 'Ready to eject' : 'Do not unplug';
 }
 function edmMarkUnplugUnsafe() {
     document.querySelectorAll('#disk-inventory tr[data-whole-disk]').forEach(function (row) {
-        edmSetUnplugStatus(row, false);
+        if (row.dataset.ejected !== '1') edmSetUnplugStatus(row, false);
     });
 }
 (function () {
@@ -1003,6 +1040,7 @@ function edmMarkUnplugUnsafe() {
     function reconcileWholeDisks(snapshot) {
         if (!snapshot.whole_disks_complete || !Array.isArray(snapshot.whole_disks)) {
             Array.prototype.forEach.call(table.querySelectorAll('tr[data-whole-disk]'), function (row) {
+                if (row.dataset.ejected === '1') return;
                 var button = row.querySelector('.whole-disk-preview-button');
                 if (button) {
                     button.disabled = true;
@@ -1021,25 +1059,35 @@ function edmMarkUnplugUnsafe() {
                 || typeof disk.path !== 'string' || disk.path !== '/dev/' + disk.name
                 || !Array.isArray(disk.partitions) || typeof disk.can_encrypt !== 'boolean'
                 || typeof disk.safe_to_unplug !== 'boolean'
+                || typeof disk.can_eject !== 'boolean' || typeof disk.ejected !== 'boolean'
+                || (disk.ejected && (typeof disk.usb_port !== 'string' || !/^[0-9]+-[0-9]+(?:\.[0-9]+)*$/.test(disk.usb_port)))
                 || typeof disk.process_check_required !== 'boolean'
                 || typeof disk.process_in_use !== 'boolean'
                 || typeof disk.process_check_complete !== 'boolean'
-                || typeof disk.size_bytes !== 'number' || present[disk.name]) {
+                || typeof disk.size_bytes !== 'number') {
                 throw new Error('Invalid or duplicate physical USB disk');
             }
-            present[disk.name] = true;
+            var rowKey = disk.ejected ? 'ejected:' + disk.usb_port : 'whole:' + disk.name;
+            if (present[rowKey]) throw new Error('Duplicate physical USB disk row');
+            disk.rowKey = rowKey;
+            present[rowKey] = true;
         });
         snapshot.whole_disks.forEach(function (disk) {
             var row = Array.prototype.filter.call(body.rows, function (item) {
-                return item.dataset.wholeDisk === disk.name;
+                return item.dataset.key === disk.rowKey;
             })[0];
             if (!row) {
                 row = document.createElement('tr');
                 row.dataset.wholeDisk = disk.name;
-                row.dataset.key = 'whole:' + disk.name;
+                row.dataset.key = disk.rowKey;
                 row.dataset.connection = 'connected';
                 for (var i = 0; i < 7; i++) row.appendChild(document.createElement('td'));
                 row.cells[0].className = 'disk-actions';
+                var eject = document.createElement('button');
+                eject.type = 'button';
+                eject.className = 'whole-disk-eject-button';
+                eject.textContent = 'Safely Eject';
+                row.cells[0].appendChild(eject);
                 var button = document.createElement('button');
                 button.type = 'button';
                 button.className = 'whole-disk-preview-button';
@@ -1047,6 +1095,26 @@ function edmMarkUnplugUnsafe() {
                 row.cells[0].appendChild(button);
                 body.appendChild(row);
             }
+            if (disk.ejected) {
+                row.dataset.ejected = '1';
+                row.dataset.connection = 'connected';
+                row.cells[0].replaceChildren();
+                var safeNote = document.createElement('span');
+                safeNote.className = 'unplug-status is-safe';
+                safeNote.textContent = 'Safe To Unplug';
+                row.cells[0].appendChild(safeNote);
+                row.cells[1].textContent = 'USB disk ' + disk.name;
+                row.cells[2].textContent = 'USB port ' + disk.usb_port;
+                row.cells[3].textContent = 'Detached from USB';
+                row.cells[4].textContent = '—';
+                row.cells[5].textContent = '—';
+                row.cells[6].textContent = '—';
+                row.dataset.processCheckRequired = '0';
+                row.dataset.processInUse = '0';
+                row.dataset.processCheckComplete = '1';
+                return;
+            }
+            delete row.dataset.ejected;
             row.cells[1].textContent = 'USB disk ' + disk.name;
             row.cells[2].textContent = disk.path;
             row.cells[3].textContent = disk.mounted ? 'Mounted / in use'
@@ -1059,15 +1127,28 @@ function edmMarkUnplugUnsafe() {
             row.dataset.processCheckRequired = disk.process_check_required ? '1' : '0';
             row.dataset.processInUse = disk.process_in_use ? '1' : '0';
             row.dataset.processCheckComplete = disk.process_check_complete ? '1' : '0';
+            var ejectAction = row.querySelector('.whole-disk-eject-button');
+            if (!ejectAction) {
+                ejectAction = document.createElement('button');
+                ejectAction.type = 'button';
+                ejectAction.className = 'whole-disk-eject-button';
+                ejectAction.textContent = 'Safely Eject';
+                row.cells[0].insertBefore(ejectAction, row.cells[0].firstChild);
+            }
+            ejectAction.dataset.disk = disk.name;
+            ejectAction.disabled = !disk.can_eject || operationBusy || table.dataset.formatBusy === '1';
+            ejectAction.title = ejectAction.disabled
+                ? 'Lock all encrypted layers, unmount the disk and close any processes using it'
+                : 'Lock and detach this USB device from its port';
             var action = row.querySelector('.whole-disk-preview-button');
             action.dataset.disk = disk.path;
             action.disabled = !disk.can_encrypt || operationBusy;
-            edmSetUnplugStatus(row, disk.safe_to_unplug && !operationBusy && table.dataset.formatBusy !== '1');
+            edmSetUnplugStatus(row, disk.can_eject && !operationBusy && table.dataset.formatBusy !== '1');
             action.title = action.disabled ? 'Disk not eligible for whole-disk encryption'
                 : 'Erase and encrypt the entire USB disk';
         });
         Array.prototype.forEach.call(body.querySelectorAll('tr[data-whole-disk]'), function (row) {
-            if (!present[row.dataset.wholeDisk]) row.remove();
+            if (!present[row.dataset.key]) row.remove();
         });
         updateInventoryPollFrequency(snapshot.whole_disks);
     }
@@ -1132,6 +1213,43 @@ function edmMarkUnplugUnsafe() {
         });
     }
     table.addEventListener('click', async function (event) {
+        var ejectButton = event.target.closest('button.whole-disk-eject-button');
+        if (ejectButton) {
+            if (ejectButton.disabled || operationBusy) return;
+            var ejectRow = ejectButton.closest('tr');
+            var diskName = ejectButton.dataset.disk;
+            if (!ejectRow || !/^[a-zA-Z0-9._+-]+$/.test(diskName || '')
+                || !window.confirm('Safely eject this USB disk? All encrypted layers must be locked and the disk must be unused.')) return;
+            var csrfToken = document.querySelector('input[name="csrf_token"]');
+            if (!csrfToken) return;
+            var originalEjectLabel = ejectButton.textContent;
+            var ejectBody = new URLSearchParams();
+            ejectBody.set('csrf_token', csrfToken.value);
+            ejectBody.set('disk', diskName);
+            operationBusy = true;
+            ejectButton.disabled = true;
+            ejectButton.textContent = 'Ejecting…';
+            edmSetUnplugStatus(ejectRow, false);
+            Array.prototype.forEach.call(table.querySelectorAll('button[data-operation], .configure-disk, .whole-disk-preview-button, .whole-disk-eject-button'), function (item) {
+                item.disabled = true;
+            });
+            fetch('usb-eject.php', {
+                method: 'POST', credentials: 'same-origin', cache: 'no-store',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+                body: ejectBody.toString()
+            }).then(function (response) {
+                return response.json().then(function (result) {
+                    if (!response.ok || !result.ok) throw new Error(result.error || 'Safe eject failed');
+                });
+            }).catch(function () {
+                window.alert('Safe eject failed. The disk is not confirmed safe to unplug.');
+            }).then(function () {
+                operationBusy = false;
+                if (ejectButton.isConnected) ejectButton.textContent = originalEjectLabel;
+                pollInventory();
+            });
+            return;
+        }
         var button = event.target.closest('button[data-operation]');
         if (!button || button.disabled || operationBusy) return;
         var row = button.closest('tr');
@@ -1180,7 +1298,7 @@ function edmMarkUnplugUnsafe() {
         button.textContent = progress + '…';
         showOperationError(row, '');
         edmMarkUnplugUnsafe();
-        Array.prototype.forEach.call(table.querySelectorAll('button[data-operation], .configure-disk, .whole-disk-preview-button'), function (item) {
+        Array.prototype.forEach.call(table.querySelectorAll('button[data-operation], .configure-disk, .whole-disk-preview-button, .whole-disk-eject-button'), function (item) {
             item.disabled = true;
         });
         fetch('usb-operation.php', {
@@ -1353,7 +1471,7 @@ function edmMarkUnplugUnsafe() {
                     button.disabled = true;
                     button.title = 'Disk state unavailable; wait for inventory to refresh';
                 });
-                Array.prototype.forEach.call(table.querySelectorAll('button[data-operation], .whole-disk-preview-button'), function (button) {
+                Array.prototype.forEach.call(table.querySelectorAll('button[data-operation], .whole-disk-preview-button, .whole-disk-eject-button'), function (button) {
                     button.disabled = true;
                     button.title = 'Disk state unavailable; wait for inventory to refresh';
                 });
