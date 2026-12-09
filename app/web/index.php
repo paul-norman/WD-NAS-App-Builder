@@ -248,6 +248,12 @@ try {
         throw new RuntimeException('Kernel block device discovery is unavailable.');
     }
     $inventoryRows = edm_inventory_rows($registry['disks'], $devices);
+    // Keep registrations persistent by LUKS UUID, but show only disks that
+    // are physically present in the current USB inventory. In particular,
+    // never render a disconnected registration as an attached USB device.
+    $inventoryRows = array_values(array_filter($inventoryRows, function ($row) {
+        return !empty($row['attached']) && is_array($row['device']);
+    }));
     // Display-only association; never used to authorize encryption.
     $partitionParents = array();
     if (!empty($wholeDiskInventory['complete'])) {
@@ -1083,18 +1089,10 @@ function edmMarkUnplugUnsafe() {
                 row.cells[0].appendChild(button);
                 body.appendChild(row);
             }
+            // A row may have been used by a previous disk that had the same
+            // /dev/sdX name. Replace all displayed state from the live snapshot;
+            // never retain any identity or status from the previous attachment.
             delete row.dataset.ejectGraceUntil;
-            row.cells[1].textContent = 'USB disk ' + disk.name;
-                row.cells[2].textContent = 'USB port ' + disk.usb_port;
-                row.cells[3].textContent = 'Detached from USB';
-                row.cells[4].textContent = '—';
-                row.cells[5].textContent = '—';
-                row.cells[6].textContent = '—';
-                row.dataset.processCheckRequired = '0';
-                row.dataset.processInUse = '0';
-                row.dataset.processCheckComplete = '1';
-                return;
-            }
             delete row.dataset.ejected;
             row.cells[1].textContent = 'USB disk ' + disk.name;
             row.cells[2].textContent = disk.path;

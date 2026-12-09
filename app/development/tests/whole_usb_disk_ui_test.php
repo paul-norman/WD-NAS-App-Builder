@@ -27,6 +27,15 @@ if (strpos($source, 'edm_usb_eject_read_markers') !== false || strpos($source, '
     fwrite(STDERR, "FAIL: Persistent ejected-disk rows remain in the interface\n");
     exit(1);
 }
+if (strpos($source, "row.cells[2].textContent = 'USB port ' + disk.usb_port") !== false
+    || strpos($source, "row.cells[3].textContent = 'Detached from USB'") !== false) {
+    fwrite(STDERR, "FAIL: Stale ejected-disk rendering branch remains in live reconciliation\n");
+    exit(1);
+}
+if (strpos($source, 'return !empty($row[\'attached\']) && is_array($row[\'device\']);') === false) {
+    fwrite(STDERR, "FAIL: Initial inventory does not filter to attached disks\\n");
+    exit(1);
+}
 if (strpos($source, 'aria-labelledby="whole-usb-disks-title"') !== false) {
     fwrite(STDERR, "FAIL: Obsolete separate whole-disk section remains\n");
     exit(1);
