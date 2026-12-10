@@ -13,10 +13,10 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=1.76.0
+VERSION=1.76.1
 # Each architecture's release, as its SHA256SUMS publishes it
-RCLONE_SHA256=b00f00b3266c3764413afe599d3ec316f6f43b3e0ea8a0bc1d186d2133e46df7
-RCLONE_ARMHF_SHA256=090e1e2ce0f2a27c6c5ad5b2a2f7bbf7570933f3523e8bf83cb25ee50115f885
+RCLONE_SHA256=76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31
+RCLONE_ARMHF_SHA256=e50314809549402de2f8aa6173fb48d31af0f0c3bb05abebdd8a4cdbc3c5c05d
 # The architectures built (each into packages/static/rclone/<version>/<arch>)
 ARCHES='amd64 armhf'
 
