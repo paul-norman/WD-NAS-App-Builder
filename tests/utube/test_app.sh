@@ -25,7 +25,7 @@ php -r '$f=$argv[1]; $s=json_decode(file_get_contents($f),true); $s["domain"]=$a
 
 echo '== first start'
 install_app
-wait_port 8105 40 && curl -s $M/healthz | grep -q '"app":"utube","version":"1.0.1"' && pass 'answering on 8105 (μTube 1.0.1)' \
+wait_port 8105 40 && curl -s $M/healthz | grep -q '"app":"utube","version":"1.1.0"' && pass 'answering on 8105 (μTube 1.1.0)' \
     || { fail "not answering: $(tail -n 10 /tmp/start.log; tail -n 10 /tmp/debug_apkg; tail -n 10 $D/utube.log)"; exit 1; }
 PID=$(cat /var/run/utube.pid)
 [ "$(awk '/^Uid:/ { print $2 }' /proc/$PID/status)" = 498 ] && [ "$(stat -c '%U %a' $D/settings)" = 'root 600' ] \
@@ -47,11 +47,11 @@ echo '== its page: the setup code'
 page_up utube
 ST=$(get status)
 CODE=$(sed -n 's/.*create the first admin with setup code \([A-Z0-9]*\).*/\1/p' $D/utube.log | tail -n 1)
-[ "$(echo "$ST" | j '$d["running"] && $d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"1.0.1"' ] \
+[ "$(echo "$ST" | j '$d["running"] && $d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"1.1.0"' ] \
     && [ -n "$CODE" ] && [ "$(echo "$ST" | j '$d["setup_code"]')" = "\"$CODE\"" ] \
     && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://utube.$DOMAIN/\"" ] && [ "$(echo "$ST" | j '$d["listen"]')" = '"local"' ] \
     && [ "$(echo "$ST" | j '$d["potoken"]')" = '"none"' ] && [ "$(echo "$ST" | j '$d["stealth"]["installed"]')" = false ] \
-    && pass "status: running, 1.0.1, its setup code ($CODE), its site, only through Nginx, built-in PO tokens" || fail "status: $(echo "$ST" | head -c 500)"
+    && pass "status: running, 1.1.0, its setup code ($CODE), its site, only through Nginx, built-in PO tokens" || fail "status: $(echo "$ST" | head -c 500)"
 R=$(site /api/v1/setup -H 'Content-Type: application/json' -d "{\"setupCode\": \"$CODE\", \"username\": \"admin\", \"password\": \"A long test password 1\"}")
 [ "$(get status | j '$d["setup_code"]')" = '""' ] && site /api/v1/instance | grep -q '"setupRequired":false' \
     && pass 'the first admin created with it (through the site): the code no longer shown' || fail "setup: $R"
