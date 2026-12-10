@@ -18,9 +18,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=8.0.38
+VERSION=8.0.40
 # GitHub's archive of its release tag
-MONGO_SHA256=b117fc0d05b80a579f5d393b7d0f7e170752a4a7d68f1e120653e9f296bf6658
+MONGO_SHA256=637ff9f030110b86b245ce9e6e8d5036cd1f551e231570f96787d63e1c9e4c70
 # Bazelisk (which runs the Bazel version MongoDB names): GitHub's release - identical to MongoDB's own copy
 BAZELISK_VERSION=1.26.0
 BAZELISK_SHA256=6539c12842ad76966f3d493e8f80d67caa84ec4a000e220d5459833c967c12bc
