@@ -47,7 +47,7 @@ C1=$(curl -s -m 5 -o /dev/null -w '%{http_code}' $R/); C2=$(curl -s -m 5 -o /dev
 C3=$(rc core/version '{}' wrong-password | head -c 100)
 [ "$C1" = 401 ] && [ "$C2" = 401 ] && echo "$C3" | grep -qi 'unauthori\|401' && pass "its interface and API refuse requests without the login ($C1, $C2), and a wrong password" || fail "no login: $C1 $C2 $C3"
 V_=$(rc core/version | php -r 'echo json_decode(stream_get_contents(STDIN), true)["version"] ?? "";')
-[ "$V_" = v1.76.0 ] && pass "its API with the login: rclone $V_" || fail "version: $V_"
+[ "$V_" = v1.76.1 ] && pass "its API with the login: rclone $V_" || fail "version: $V_"
 curl -s -m 5 -u "admin:$(cat $D/password)" $R/ | grep -q '<script type="module"' && curl -s -m 5 -u "admin:$(cat $D/password)" -L "$R/login?url=x" | grep -q '<div id="root">' \
     && pass "its web interface, from the same address - its pages too (/login, as a browser goes there)" || fail "interface: $(curl -s -m 5 -u "admin:$(cat $D/password)" $R/ | head -c 200)"
 
@@ -58,8 +58,8 @@ grep -q '^\[cloud\]' $D/config/rclone.conf && [ "$(stat -c '%U %a' $D/config/rcl
     && pass "a remote set up through its API, as its web interface does (in its config, still its own)" || fail "remote: $R1 $(ls -l $D/config)"
 page_up rclone
 ST=$(get status)
-[ "$(echo "$ST" | j '$d["running"] && $d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"1.76.0"' ] && [ "$(echo "$ST" | j '$d["remotes"]')" = '{"cloud":"local"}' ] \
-    && echo "$ST" | j '$d["address"]' | grep -q ':5572/"$' && pass "status: running, 1.76.0, its remotes (cloud, local), $(echo "$ST" | j '$d["address"]')" || fail "status: $(echo "$ST" | head -c 400)"
+[ "$(echo "$ST" | j '$d["running"] && $d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"1.76.1"' ] && [ "$(echo "$ST" | j '$d["remotes"]')" = '{"cloud":"local"}' ] \
+    && echo "$ST" | j '$d["address"]' | grep -q ':5572/"$' && pass "status: running, 1.76.1, its remotes (cloud, local), $(echo "$ST" | j '$d["address"]')" || fail "status: $(echo "$ST" | head -c 400)"
 [ "$(post password -d show=1 | j '$d["password"]')" = "\"$(cat $D/password)\"" ] && pass 'the password shown' || fail 'password'
 
 echo '== jobs'
@@ -101,12 +101,12 @@ echo '== the rclone command'
 
 echo '== a new password'
 OLD=$(cat $D/password); NEW=$(post new_password -d confirm=1 --data-urlencode "password=$XPW" | jpw); wait_port 5572 30
-[ "$NEW" = "$XPW" ] && [ "$NEW" != "$OLD" ] && [ "$(rc core/version '{}' "$OLD" | grep -c version)" = 0 ] && rc core/version '{}' "$NEW" | grep -q v1.76.0 \
+[ "$NEW" = "$XPW" ] && [ "$NEW" != "$OLD" ] && [ "$(rc core/version '{}' "$OLD" | grep -c version)" = 0 ] && rc core/version '{}' "$NEW" | grep -q v1.76.1 \
     && [ "$(get status | j '$d["answering"]')" = true ] && pass 'it works (the page too), the old one no longer does' || fail "new password: ${#NEW}"
 
 echo '== its site through Nginx'
 grep -q 'proxy_pass *http://127.0.0.1:5572' $P/_nginx/sites/60-app-rclone.conf 2>/dev/null && site / -u "admin:$NEW" | grep -q '<div id="root">' \
-    && site /core/version -u "admin:$NEW" -H 'Content-Type: application/json' -d '{}' | grep -q v1.76.0 \
+    && site /core/version -u "admin:$NEW" -H 'Content-Type: application/json' -d '{}' | grep -q v1.76.1 \
     && pass "its site https://rclone.$DOMAIN/: the interface and its API" || fail "site: $(ls $P/_nginx/sites; site / -u "admin:$NEW" | head -c 200)"
 [ "$(get status | j '$d["site"]["url"]')" = "\"https://rclone.$DOMAIN/\"" ] && pass 'the page shows its site' || fail "site: $(get status | j '$d["site"]')"
 
