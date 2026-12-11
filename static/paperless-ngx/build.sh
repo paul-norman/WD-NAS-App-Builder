@@ -20,8 +20,8 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=3.5.1
-PAPERLESS_SHA256=51fcc4e9ca436c46b3253fa84e90a5392625213ce09ce301cbcded679f2009cb
+VERSION=3.6.0
+PAPERLESS_SHA256=b2904123d36d8fd45f3590696906f068f4bb7602a7e88318df7b00fe6ee66ad7
 # Left out of Paperless's pinned packages: PyTorch and the local AI embedding models (sentence-transformers - over 1GB;
 # Paperless only imports them for its optional "HuggingFace" embedding backend: its AI features work with OpenAI-like
 # or Ollama servers), and the MariaDB / PostgreSQL drivers (the app uses SQLite). Packages only these need go too
