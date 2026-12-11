@@ -12,10 +12,10 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=3.16.0
+VERSION=3.17.0
 # Each architecture's release, as its sha256sums.txt publishes it
-PROMETHEUS_SHA256=68727009472a2c02e1ff7f062fd5b3e637285bffc8fc2d340c76fb449d6e0f34
-PROMETHEUS_ARMHF_SHA256=428cc25a679c2ba9d40197d11cfee78a88bfdb0eed71b2cd02307a8518bb4199
+PROMETHEUS_SHA256=9a73a05033c76ccec9dba2285eabdd897d347186908fa79417356f915fdb9427
+PROMETHEUS_ARMHF_SHA256=36b49e63dd656bd6fb0490983f2ee5a6944a1e52abcf35e405a8cd6271bbe121
 # The architectures built (each into packages/static/prometheus/<version>/<arch>)
 ARCHES='amd64 armhf'
 
