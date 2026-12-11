@@ -40,8 +40,79 @@ is_mountpoint() {
     awk -v mnt="$1" '$2 == mnt { found = 1 } END { exit !found }' /proc/self/mounts
 }
 
+# Whether the cgroup controllers are mounted the way runc expects (memory may be a link to a shared "cpu,memory" folder)
+is_cgroup_setup() {
+    [ -f /sys/fs/cgroup/memory/memory.limit_in_bytes ] && [ -f /sys/fs/cgroup/devices/devices.list ]
+}
+
+# Mounts the cgroup (v1) controllers as runc expects them: a tmpfs at /sys/fs/cgroup with a folder for each hierarchy.
+# runc takes the folder above the first cgroup mount as the root of them all, so WD's own layout (on some models a
+# single cpu,memory hierarchy mounted straight at /sys/fs/cgroup) gives it paths like /sys/fs/devices: that mount must
+# go, not just be covered. Not WD's cgroupfs-mount: some firmware lacks it, and it mounts every controller on its own,
+# which fails for controllers that still share a hierarchy (one that WD has made groups in outlives its mount)
+mount_cgroups() {
+    if is_cgroup_setup; then
+        return 0
+    fi
+
+    if awk '$2 == "/sys/fs/cgroup" && $3 == "cgroup" { found = 1 } END { exit !found }' /proc/self/mounts; then
+        log 'Unmounting the cgroup hierarchy at /sys/fs/cgroup (it is mounted again below, in its own folder)'
+
+        if ! umount /sys/fs/cgroup; then
+            log 'ERROR: could not unmount /sys/fs/cgroup'
+
+            return 1
+        fi
+    fi
+
+    if ! is_mountpoint /sys/fs/cgroup; then
+        if ! mount -t tmpfs -o uid=0,gid=0,mode=0755 cgroup /sys/fs/cgroup; then
+            log 'ERROR: could not mount a tmpfs at /sys/fs/cgroup'
+
+            return 1
+        fi
+    fi
+
+    # Each enabled controller on its own, except those still sharing a hierarchy (read after the unmount above): those
+    # can only be mounted together, e.g. as "cpu,memory", with a link for each ("memory" -> "cpu,memory")
+    hierarchies="$(awk '!/^#/ && $4 == 1 {
+        if ($2 == 0) { print $1 } else if ($2 in shared) { shared[$2] = shared[$2] "," $1 } else { shared[$2] = $1 }
+    } END { for (id in shared) print shared[id] }' /proc/cgroups)"
+
+    for hierarchy in ${hierarchies}; do
+        path="/sys/fs/cgroup/${hierarchy}"
+
+        if ! is_mountpoint "${path}"; then
+            mkdir -p "${path}"
+
+            if ! mount -t cgroup -o "${hierarchy}" cgroup "${path}"; then
+                log "Could not mount the ${hierarchy} cgroup"
+                rmdir "${path}" 2>/dev/null
+
+                continue
+            fi
+        fi
+
+        case "${hierarchy}" in
+            *,*)
+                for controller in $(echo "${hierarchy}" | tr ',' ' '); do
+                    [ -e "/sys/fs/cgroup/${controller}" ] || ln -s "${hierarchy}" "/sys/fs/cgroup/${controller}"
+                done
+                ;;
+        esac
+    done
+
+    if ! is_cgroup_setup; then
+        log "ERROR: the memory and devices cgroups are not mounted ($(grep cgroup /proc/self/mounts | awk '{print $2 " " $4}' | tr '\n' ';'))"
+
+        return 1
+    fi
+
+    log "Mounted cgroups: $(echo ${hierarchies})"
+}
+
 is_docker_setup() {
-    if [ "$(readlink /var/lib/docker)" = "${DOCKER_ROOT}" ] && is_mountpoint /sys/fs/cgroup/memory; then
+    if [ "$(readlink /var/lib/docker)" = "${DOCKER_ROOT}" ] && is_cgroup_setup; then
         log 'Docker is setup'
 
         return 0
@@ -198,8 +269,7 @@ docker_setup() {
     load_app_module iptable_raw
 
     log 'Setting up cgroup'
-    umount /sys/fs/cgroup 2>/dev/null
-    /usr/sbin/cgroupfs-mount
+    mount_cgroups
 
     # On Yosemite /dev/pts is not mounted; required for Docker container tty
     if [ ! -d /dev/pts ]; then
@@ -328,7 +398,9 @@ docker_cleanup() {
     dm_cleanup
 
     # Remove cgroup stuff
-    /usr/sbin/cgroupfs-umount
+    if [ -x /usr/sbin/cgroupfs-umount ]; then
+        /usr/sbin/cgroupfs-umount
+    fi
 }
 
 # The share of the NAS's memory that Docker and all its containers may use, in percent: the one chosen on the management
@@ -368,7 +440,7 @@ set_docker_cgroup() {
 
     log "Total RAM: ${mem_total_kb} KB"
 
-    if is_mountpoint /sys/fs/cgroup/memory; then
+    if [ -f /sys/fs/cgroup/memory/memory.limit_in_bytes ]; then
         log 'Creating /sys/fs/cgroup/memory/docker'
         mkdir -p /sys/fs/cgroup/memory/docker
     else
