@@ -11,7 +11,9 @@ $docker_root      = dirname($app_path).'/_docker';
 $restart_pid_file = '/var/run/docker_manage_restart.pid';
 $app_modules      = ['overlay', 'iptable_raw'];
 $memory_file      = $docker_root.'/memory_limit';
-$memory_cgroup    = '/sys/fs/cgroup/memory/docker';
+// Where WD's own cpu,memory cgroup is still mounted at /sys/fs/cgroup, Docker runs in its own mount namespace (see
+// daemon.sh) and its memory cgroup is seen here at /sys/fs/cgroup/docker
+$memory_cgroup    = is_dir('/sys/fs/cgroup/memory/docker') ? '/sys/fs/cgroup/memory/docker' : '/sys/fs/cgroup/docker';
 
 // The shares of the NAS's memory the page offers for Docker (in percent)
 $memory_choices   = [25, 33, 50, 60, 70, 75, 80, 90];

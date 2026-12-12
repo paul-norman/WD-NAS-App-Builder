@@ -1204,7 +1204,9 @@ function store_docker(bool $with_driver = false): array
 {
     list($code) = store_run(['docker', 'compose', 'version']);
 
-    $limit  = (string)@file_get_contents('/sys/fs/cgroup/memory/docker/memory.limit_in_bytes');
+    // Or /sys/fs/cgroup/docker, where Docker runs in its own mount namespace (see the Docker app's daemon.sh)
+    $cgroup = is_dir('/sys/fs/cgroup/memory/docker') ? '/sys/fs/cgroup/memory/docker' : '/sys/fs/cgroup/docker';
+    $limit  = (string)@file_get_contents($cgroup.'/memory.limit_in_bytes');
     $docker = [
         'present'   => $code === 0,
         'memory_mb' => ctype_digit(trim($limit)) ? (int)(trim($limit) / 1048576) : 0,
