@@ -1,0 +1,13 @@
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Temporary development output
+*.tmp
+*.log
+
+# Local pre-OS5 compatibility backup
+development/history/php/index.php.pre-os5-fix
