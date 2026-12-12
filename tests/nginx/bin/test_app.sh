@@ -183,7 +183,12 @@ echo '== its own certificate'
 openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/k.pem -out /tmp/c.pem -days 30 -subj "/CN=*.$DOMAIN" 2> /dev/null
 openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/k2.pem -out /tmp/c2.pem -days 30 -subj '/CN=other' 2> /dev/null
 post own_certificate --data-urlencode "certificate=$(cat /tmp/c.pem)" --data-urlencode "key=$(cat /tmp/k2.pem)" | grep -q "doesn't belong" && pass "a certificate with another's key refused" || fail 'mismatched key accepted'
+post own_certificate -d domain=not_a_domain --data-urlencode "certificate=$(cat /tmp/c.pem)" --data-urlencode "key=$(cat /tmp/k.pem)" | grep -q 'Not a domain name' && pass 'a bad domain with its own certificate refused' || fail 'bad domain accepted'
+# No domain given (and none saved yet): the certificate's own, which the apps' sites then use
+php -r '$f = $argv[1]; $d = json_decode(file_get_contents($f), true); $d["domain"] = ""; file_put_contents($f, json_encode($d));' $D/apps.json
 R=$(post own_certificate --data-urlencode "certificate=$(cat /tmp/c.pem)" --data-urlencode "key=$(cat /tmp/k.pem)")
+[ "$(echo "$R" | j '$d["domain"]')" = "\"$DOMAIN\"" ] && [ "$(j '$d["domain"]' < $D/apps.json)" = "\"$DOMAIN\"" ] && ls $D/sites | grep -q navidrome \
+    && pass "no domain given: the certificate's own ($DOMAIN) saved, and the apps' sites made for it" || fail "own certificate domain: $R"
 SERVED=$(echo | openssl s_client -connect 127.0.0.1:443 -servername navidrome.$DOMAIN 2>/dev/null | openssl x509 -noout -subject 2>/dev/null)
 echo "$SERVED" | grep -q "\*.$DOMAIN" && [ "$(stat -c %a $D/certs/default.key)" = 600 ] && pass "its own certificate served ($SERVED), its key root's only" || fail "own certificate: $R / $SERVED"
 

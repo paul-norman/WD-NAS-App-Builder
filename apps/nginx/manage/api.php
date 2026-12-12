@@ -246,6 +246,38 @@ function ng_certificate(string $data_path): ?array
 }
 
 /**
+ * The domain a certificate is for: the one its wildcard name covers (*.example.com), otherwise its first name.
+ *
+ * @param string $pem The certificate (PEM)
+ *
+ * @return string The domain, or '' if it names none
+ */
+function ng_certificate_domain(string $pem): string
+{
+    $cert  = @openssl_x509_parse($pem);
+    $names = [];
+
+    foreach (explode(',', $cert ? ($cert['extensions']['subjectAltName'] ?? '') : '') as $name) {
+        if (strpos(trim($name), 'DNS:') === 0) {
+            $names[] = strtolower(substr(trim($name), 4));
+        }
+    }
+
+    // Without any, the name in its subject
+    if (!$names && $cert && isset($cert['subject']['CN'])) {
+        $names[] = strtolower((string)$cert['subject']['CN']);
+    }
+
+    foreach ($names as $name) {
+        if (strpos($name, '*.') === 0) {
+            return substr($name, 2);
+        }
+    }
+
+    return $names[0] ?? '';
+}
+
+/**
  * The NAS's own address on the local network, for the DNS records to add.
  *
  * @return string The address, or ''
@@ -637,6 +669,15 @@ if ($action === 'own_certificate') {
         manage_fail(400, "The private key doesn't belong to the certificate");
     }
 
+    // The apps' names use the certificate's domain: the one given, otherwise the one it's for
+    $domain = strtolower(trim(isset($_POST['domain']) ? (string)$_POST['domain'] : ''));
+    $domain = $domain !== '' ? $domain : ng_certificate_domain($cert);
+    $error  = $domain !== '' ? sites_check_domain($domain) : 'Enter the domain the certificate is for (e.g. example.com)';
+
+    if ($error !== '') {
+        manage_fail(400, $error);
+    }
+
     $certs = $data_path.'/certs';
 
     if (!manage_write_file($certs.'/default.key', $key) || !chmod($certs.'/default.key', 0600) || !manage_write_file($certs.'/default.crt', $cert)) {
@@ -649,13 +690,19 @@ if ($action === 'own_certificate') {
 
     ng_save_settings($acme_path, $settings);
 
+    $sites           = sites_load($data_path);
+    $sites['domain'] = $domain;
+
+    manage_write_file($data_path.'/apps.json', json_encode($sites, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)."\n");
+    sites_generate($data_path);
+
     list($ok, $output) = ng_reload($app_path);
 
     if (!$ok) {
         manage_fail(500, "Saved, but Nginx's configuration has an error: ".$output);
     }
 
-    manage_json();
+    manage_json(['domain' => $domain]);
 }
 
 // Empties a log: the certificate request's (not while one is running), or Nginx's error log (Nginx appends to it, so it

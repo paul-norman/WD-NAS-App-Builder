@@ -104,6 +104,10 @@ header('Cache-Control: no-store');
     </div>
 
     <div data-ng="own-box" hidden>
+        <div class="mg-field"><label>Domain</label>
+            <input type="text" data-ng="own-domain" placeholder="e.g. example.com or nas.example.com" autocomplete="off" spellcheck="false">
+            <div class="mg-note">The apps are reached at <em>name</em>.<em>domain</em>, so the certificate should cover
+                *.domain. Leave it empty to use the certificate's own (the one its *.domain name covers).</div></div>
         <div class="mg-field"><label>Certificate (PEM, with its chain)</label><textarea data-ng="own-cert" spellcheck="false"></textarea></div>
         <div class="mg-field"><label>Private key (PEM)</label><textarea data-ng="own-key" spellcheck="false"></textarea></div>
         <p><button type="button" data-ng-action="own">Use this certificate</button></p>
@@ -463,8 +467,9 @@ header('Cache-Control: no-store');
         function fillForm() {
             let acme = state.acme;
 
-            part('domain').value = acme.domain || state.domain;
-            part('email').value = acme.email;
+            part('domain').value     = acme.domain || state.domain;
+            part('own-domain').value = state.domain;
+            part('email').value      = acme.email;
 
             let select = part('server');
 
@@ -777,7 +782,7 @@ header('Cache-Control: no-store');
         });
 
         button('own').addEventListener('click', function () {
-            call('own_certificate', { certificate: part('own-cert').value, key: part('own-key').value }).then(function (response) {
+            call('own_certificate', { domain: part('own-domain').value, certificate: part('own-cert').value, key: part('own-key').value }).then(function (response) {
                 if (!response.ok) {
                     say(response.error, false, 'own-message');
 
@@ -786,7 +791,9 @@ header('Cache-Control: no-store');
 
                 part('own-cert').value = part('own-key').value = '';
 
-                say('Certificate installed - Nginx reloaded.', true, 'own-message');
+                part('own-domain').value = response.domain;
+
+                say('Certificate installed for ' + response.domain + ' - Nginx reloaded.', true, 'own-message');
                 refresh();
             });
         });
