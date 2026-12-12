@@ -31,6 +31,8 @@ header('Cache-Control: no-store');
     <p data-dk="portainer">-</p>
     <p><a class="mg-button" data-dk="portainer-link" href="#" target="_blank" rel="noopener">Open Portainer</a>
         <button type="button" data-dk-action="restart-portainer">Restart Portainer</button></p>
+    <p class="mg-note" data-dk="portainer-cert">Portainer opens with HTTPS on port 9443, with its own certificate: the browser
+        warns about it the first time. Serve Portainer through the Nginx app to give it a proper one.</p>
     <div data-dk="setup-box" hidden>
         <p>Portainer's admin account hasn't been created yet. Its setup page asks for a setup token, and must be completed
             within a few minutes of Portainer starting (restart Portainer if it has timed out).</p>
@@ -55,6 +57,10 @@ header('Cache-Control: no-store');
         <?php manage_secret_script(); ?>
 
         let memoryLoaded = false;
+
+        // Portainer's own HTTPS (not port 9000's HTTP, which would send its password unencrypted)
+        let portainerUrl = 'https://' + window.location.hostname + ':9443/';
+
         let moduleStates = {
             loaded:         'loaded',
             not_built:      'not built for this model',
@@ -236,8 +242,9 @@ header('Cache-Control: no-store');
                     (response.portainer ? 'Not running (' + response.portainer + ')' : (response.running ? 'No Portainer container (disable and enable the app to recreate it)' : '-'));
                 portainer.className   = response.portainer === 'running' ? 'mg-ok' : 'mg-bad';
 
-                // The Nginx app's HTTPS address when it serves Portainer, otherwise port 9000
-                part('portainer-link').href = site || 'http://' + window.location.hostname + ':9000/';
+                // The Nginx app's HTTPS address when it serves Portainer, otherwise Portainer's own HTTPS port
+                part('portainer-link').href   = site || portainerUrl;
+                part('portainer-cert').hidden = !!site;
 
                 part('setup-box').hidden = response.portainer_has_admin !== false;
 
@@ -266,7 +273,7 @@ header('Cache-Control: no-store');
             });
         }
 
-        part('portainer-link').href = 'http://' + window.location.hostname + ':9000/';
+        part('portainer-link').href = portainerUrl;
 
         // Keep the page current (e.g. during a restart), until the dashboard removes it
         <?php manage_timer_script(5000); ?>
