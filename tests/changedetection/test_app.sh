@@ -139,7 +139,7 @@ H=$(hook change post_install); up
 pid_env | grep -qx 'STEALTH_BROWSER_TOKEN=Changed' && echo "$H" | grep -q 'now uses this browser' \
     && pass "the recipe's post_change hook: the app restarted with its new token" || fail "recipe change: $H $(pid_env | grep STEALTH)"
 H=$(hook uninstall pre_uninstall); up
-grep -qx 'BROWSER_URL=' $D/settings && ! pid_env | grep -q STEALTH_BROWSER_URL && echo "$H" | grep -q 'no longer uses a browser' \
+grep -qx 'BROWSER_URL=' $D/settings && ! pid_env | grep -q STEALTH_BROWSER_URL && echo "$H" | grep -q 'no longer uses this browser' \
     && pass "the recipe's pre_uninstall hook: no browser (plain requests)" || fail "recipe off: $H $(grep BROWSER $D/settings)"
 H=$(hook change post_install); up
 grep -qx 'BROWSER_URL=' $D/settings && ! echo "$H" | grep -q 'now uses' \
