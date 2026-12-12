@@ -1,0 +1,7 @@
+{
+    "name":    "filebrowser",
+    "label":   "FileBrowser Quantum",
+    "target":  "http://127.0.0.1:8110",
+    "uploads": true,
+    "stream":  true
+}

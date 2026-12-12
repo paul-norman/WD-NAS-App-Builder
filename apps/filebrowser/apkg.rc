@@ -1,0 +1,23 @@
+Package:			filebrowser
+Version:			2.1.0
+Packager:			PDN
+Email:
+Homepage:			https://github.com/gtsteffaniak/filebrowser
+Description:		FileBrowser Quantum: a modern file manager for the shares in the browser - search, previews, share links, users and permissions.
+Icon:				logo.svg
+AddonShowName:		FileBrowser Quantum
+AddonIndexPage:		index.php
+AddonUsedPort:
+AddonDefaultPort:
+AddonDefaultGroup:
+AddonDefaultUser:
+InstDepend:
+InstConflict:
+StartDepend:
+StartConflict:
+CenterType:			1
+UserControl:		1
+MinFWVer:			5.27.157
+MaxFWVer:
+IndividualFlag:		1
+Hidden:				off

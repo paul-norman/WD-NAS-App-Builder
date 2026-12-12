@@ -206,6 +206,7 @@ So each app has its own ID, listed here. They count down from 99 *(below 51 are 
 | 51 | [`changedetection`](changedetection/README.md) | `changedetection` |
 | 499 | [`tubehaus`](tubehaus/README.md) | `tubehaus` |
 | 498 | [`utube`](utube/README.md) | `utube` |
+| 497 | [`filebrowser`](filebrowser/README.md) | `filebrowser` |
 
 ## APKG Helpers
 
