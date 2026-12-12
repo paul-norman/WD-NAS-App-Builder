@@ -31,6 +31,19 @@ Images are stored by **containerd** *(Docker's image store since Docker 29; `"co
 - containerd also keeps each image's compressed download next to its unpacked files, so images take roughly 30-50% more disk space than with the older store.
 - Earlier versions of the app used the older store. Its images and containers stay on disk but are no longer used *(the page and the log say so)*: pull or create them again *(e.g. reinstall recipes from the Store; volumes and bind-mounted folders are kept, so Portainer keeps its settings)*, then delete `_docker/overlay2` and `_docker/image/overlay2` *(or `vfs`)* to free their space.
 
+## ARM models
+
+WD's ARM models run their kernel with 32KB memory pages *(Intel models: 4KB)*. A program can only be loaded there if its file is laid out for pages that large *(64KB-aligned)*, and most current `linux/arm/v7` images are built for 4KB pages: their programs crash at once *(exit code 139, a segmentation fault)*, before doing anything. Docker itself, Portainer and the app's own ARM builds are fine; it's the images that decide. This was reported on an EX4100:
+
+| Base image *(arm/v7)* | 32KB pages |
+| --------------------- | ---------- |
+| Alpine 3.17 | works |
+| Alpine 3.18 and later | crash *(exit 139)* |
+| Debian Bullseye, Ubuntu 22.04 | work *(reported for QNAP's ARM models, which have the same page size)* |
+| Debian Bookworm and later, Ubuntu 24.04 | crash *(the same report)* |
+
+So an image built on an older base may work where the current one doesn't. Older bases no longer get security updates, though. The other way round is rebuilding an image on a base that works, keeping its application: [qnap-32k-containers](https://github.com/laroy-sh/qnap-32k-containers) does this for some images *(e.g. Pi-hole, Syncthing)* on QNAP's 32KB-page models. That's untested on WD's. The Store's recipes are for Intel models only.
+
 ## Management page
 
 Docker's page in the NAS dashboard *(Apps → Docker)* shows:

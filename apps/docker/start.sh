@@ -44,7 +44,7 @@ if [ -z "$(/sbin/docker ps -a -q --filter "name=^portainer$")" ]; then
 
     if ! /sbin/docker run -d -p 9000:9000 -p 9443:9443 --name portainer --restart always \
         -v /var/run/docker.sock:/var/run/docker.sock \
-        -v portainer_data:/data portainer/portainer-ce:2.45.2 >> ${LOG} 2>&1; then
+        -v portainer_data:/data portainer/portainer-ce:2.45.5 >> ${LOG} 2>&1; then
         log "Portainer could not be created, see: ${APP_PERSISTENT_DATA_PATH}/docker.log"
     fi
 elif [ -z "$(/sbin/docker ps -q --filter "name=^portainer$")" ]; then
