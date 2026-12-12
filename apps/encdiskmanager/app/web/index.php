@@ -1216,7 +1216,7 @@ function edmMarkUnplugUnsafe() {
                 return response.json().then(function (result) {
                     if (!response.ok || !result.ok) throw new Error(result.error || 'Safe eject failed');
                     // The endpoint reports success only after the USB unbind is verified.
-                    ejectRow.dataset.ejectGraceUntil = String(Date.now() + 10000);
+                    ejectRow.dataset.ejectGraceUntil = String(Date.now() + 3000);
                     ejectRow.cells[0].replaceChildren();
                     var safeNote = document.createElement('span');
                     safeNote.className = 'unplug-status is-safe';
