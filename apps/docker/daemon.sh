@@ -402,6 +402,7 @@ docker_stop() {
     # containerd it manages) to exit before anything is unmounted. Not "docker stop": containers stopped that way count
     # as stopped by the user, so those with "restart: unless-stopped" (e.g. the Store's recipes) wouldn't start again
     pid="$(docker_pid)"
+    containerd_pids="$(docker_containerd_pids "${pid}")"
 
     if [ -n "${pid}" ]; then
         log "Stopping Docker PID: ${pid} (and its containers: $(echo $(${DOCKER} ps -q 2>/dev/null)))"
@@ -414,9 +415,28 @@ docker_stop() {
         fi
     fi
 
-    for pid in $(pidof containerd); do
+    # Only Docker's own containerd: others (e.g. the k3s app's) aren't Docker's to stop
+    for pid in ${containerd_pids}; do
         wait_for_exit "${pid}" 10 || kill -9 "${pid}" 2>/dev/null
     done
+}
+
+# The containerd that dockerd started: from its pid file, or a containerd whose parent is dockerd (its PID is given)
+docker_containerd_pids() {
+    pid="$(cat /var/run/docker/containerd/containerd.pid 2>/dev/null)"
+
+    if [ -n "${pid}" ] && [ "$(cat "/proc/${pid}/comm" 2>/dev/null)" = containerd ]; then
+        echo "${pid}"
+    fi
+
+    if [ -n "$1" ]; then
+        for pid in $(pidof containerd); do
+            # Field 4 of /proc/<pid>/stat is the parent's PID (field 2, the name, has no spaces here)
+            if [ "$(awk '{print $4}' "/proc/${pid}/stat" 2>/dev/null)" = "$1" ]; then
+                echo "${pid}"
+            fi
+        done
+    fi
 }
 
 dm_cleanup() {
@@ -446,10 +466,9 @@ docker_cleanup() {
 
     dm_cleanup
 
-    # Remove cgroup stuff
-    if [ -x /usr/sbin/cgroupfs-umount ]; then
-        /usr/sbin/cgroupfs-umount
-    fi
+    # The cgroups are left mounted: WD's cgroupfs-umount would also try to unmount WD's own cgroup at /sys/fs/cgroup,
+    # where Docker ran in its own mount namespace (and where it didn't, nothing would put WD's back: the NAS and other
+    # apps, e.g. k3s, would be left without any). The next start finds them already set up
 }
 
 # The share of the NAS's memory that Docker and all its containers may use, in percent: the one chosen on the management
