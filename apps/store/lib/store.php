@@ -13,6 +13,22 @@ const STORE_UPLOAD_PATH   = '/usr/local/apps_upload';
 const STORE_APKG_XML      = '/var/www/xml/apkg_all.xml';
 const STORE_MODEL_FILE    = '/usr/local/modules/files/model';
 
+// The models the Store knows, with each one's CPU type (as store_nas() says it): the same models as the architecture in
+// apps/helpers.sh, with and without WD's prefix. A model the NAS reports is only trusted if it's one of these
+const STORE_MODEL_ARCH = [
+    'MyCloudPR4100'   => 'amd64', 'WDMyCloudPR4100'   => 'amd64',
+    'MyCloudPR2100'   => 'amd64', 'WDMyCloudPR2100'   => 'amd64',
+    'MyCloudDL4100'   => 'amd64', 'WDMyCloudDL4100'   => 'amd64',
+    'MyCloudDL2100'   => 'amd64', 'WDMyCloudDL2100'   => 'amd64',
+    'MyCloudEX4100'   => 'armhf', 'WDMyCloudEX4100'   => 'armhf',
+    'MyCloudEX2100'   => 'armhf', 'WDMyCloudEX2100'   => 'armhf',
+    'MyCloudEX2Ultra' => 'armhf', 'WDMyCloudEX2Ultra' => 'armhf',
+    'MyCloudMirror'   => 'armhf', 'WDMyCloudMirror'   => 'armhf',
+    'MyCloudMirrorG2' => 'armhf', 'WDMyCloudMirrorG2' => 'armhf',
+    'MyCloud'         => 'armhf', 'WDMyCloud'         => 'armhf',
+    'WDCloud'         => 'armhf',
+];
+
 // Safe relative paths: no empty, . or .. parts, nothing but letters, digits, . _ and -
 const STORE_PATH_PATTERN = '#^(?!(.*/)?\.\.?(/|$))[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$#';
 const STORE_CATEGORIES   = [
@@ -1006,6 +1022,26 @@ function store_icon_data(array $repo, array $entry): string
 // The NAS
 
 /**
+ * The NAS's model name. WD ships one firmware for the My Cloud Mirror Gen 2 and the EX2 Ultra, and its model file names
+ * the EX2 Ultra on both, while its installer goes by the hardware record (xmldbc -g /hw_ver), which names the Mirror. So
+ * that record is read first, and used if it is one of the models in STORE_MODEL_ARCH. Otherwise (no xmldbc, nothing
+ * printed, a name that isn't one of those) it is the model file's.
+ *
+ * @return string The model, or '' if it isn't known
+ */
+function store_model(): string
+{
+    list($code, $output) = store_run(['xmldbc', '-g', '/hw_ver']);
+    $hardware            = trim($output);
+
+    if ($code === 0 && isset(STORE_MODEL_ARCH[$hardware])) {
+        return $hardware;
+    }
+
+    return trim((string)@file_get_contents(STORE_MODEL_FILE));
+}
+
+/**
  * What the NAS is and has: its model, architecture, firmware, memory, free space, installed apps, host name, time zone
  * and IP address (read once per request).
  *
@@ -1038,7 +1074,7 @@ function store_nas(): array
 
     $free = @disk_free_space(store_volume());
     $nas  = [
-        'model'    => trim((string)@file_get_contents(STORE_MODEL_FILE)),
+        'model'    => store_model(),
         'arch'     => in_array($machine, ['x86_64', 'amd64'], true) ? 'amd64' : (strpos($machine, 'arm') === 0 ? 'armhf' : $machine),
         'firmware' => store_firmware(),
         'ram_mb'   => $mem,
