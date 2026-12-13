@@ -1003,6 +1003,16 @@ function job_installer_reason(string $result): string
         return 'it unpacked the package, but didn\'t finish installing it';
     }
 
+    if ($result === '101') {
+        // Seen when the file named wasn't in the upload folder
+        return 'it couldn\'t find or read the package file (status 101)';
+    }
+
+    if ($result === '102') {
+        // Seen for a package built for another model (the dashboard says "Incompatible app package file")
+        return 'it says the package isn\'t for this NAS\'s model (status 102)';
+    }
+
     if ($result === '3') {
         // Seen when the NAS's app service was stuck: after unpacking, nothing ran for 2 minutes - a restart cured it
         return 'it unpacked the package, then gave up without running its install steps (status 3) - if it happens again, restart the NAS before trying again';
