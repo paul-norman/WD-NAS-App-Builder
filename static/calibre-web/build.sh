@@ -17,8 +17,8 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=0.6.27
-CW_WHEEL_SHA256=c6d4173d31a4495e09c615857f30f0d03d9f7eabc7bb50558164f67083d4f72d
+VERSION=0.6.28
+CW_WHEEL_SHA256=7c56e9d5315ceda5f46fb106c29a5e946a596946a94cfdc15999ad294279e777
 CW_EXTRAS=comics,kobo
 # Its "metadata" feature's packages (as Calibre-Web lists them), without scholarly: Google Scholar as a source of book
 # details, which brings a browser automation framework and documentation tools along (over 100MB). Calibre-Web just
