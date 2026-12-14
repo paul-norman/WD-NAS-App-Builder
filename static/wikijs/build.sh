@@ -10,8 +10,8 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=3.9.0
-WIKIJS_SHA256=1c7288870710f6ee50f70030bace4bf4cd3c634fa1fd01aead2c2ff48dc688ef
+VERSION=3.10.0
+WIKIJS_SHA256=a1b5dbc60a6fa65528c3d8ff994de4a75c7165a0ec032a0d263c97602904ae97
 NODE_VERSION=26.13.0
 NODE_SHA256=d28a96af6c38596f6d9d97c0ee531c13d238d757742387d1928de822d959e997
 # The newest glibc / libstdc++ symbol versions the NAS has (OS5: glibc 2.31, GLIBCXX 3.4.28)
