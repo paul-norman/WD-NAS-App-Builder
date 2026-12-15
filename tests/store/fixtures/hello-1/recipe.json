@@ -18,7 +18,7 @@
         { "key": "COLOUR", "type": "choice", "label": "Colour", "default": "blue", "choices": [{ "value": "blue", "label": "Blue" }, { "value": "red", "label": "Red" }] },
         { "key": "TZ", "type": "timezone", "label": "Time zone", "default": "{nas:timezone}", "advanced": true },
         { "key": "ADMIN_PASSWORD", "type": "password", "label": "Admin password", "min_length": 8 },
-        { "key": "TOKEN", "type": "secret", "generate": { "length": 24, "charset": "hex" } },
+        { "key": "TOKEN", "type": "secret", "label": "Token", "show": true, "generate": { "length": 24, "charset": "hex" } },
         { "key": "DATA_DIR", "type": "hidden", "default": "{data}/state", "create": true }
     ],
     "hooks":     { "pre_install": "hooks/log.sh", "post_install": "hooks/log.sh", "pre_update": "hooks/log.sh", "post_update": "hooks/log.sh", "pre_uninstall": "hooks/log.sh" },

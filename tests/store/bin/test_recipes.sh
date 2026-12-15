@@ -32,6 +32,15 @@ echo "$PAGE" | grep -qF "Hi \$HOME 'q' #hash red loud=yes v1 extra=Public," && p
 [ "$(stat -c %a $D/.env)" = 600 ] && [ "$(stat -c %a $D)" = 700 ] && pass '.env 600, folder 700' || fail "perms $(stat -c %a $D/.env $D)"
 grep -q 'secret-pass-1' $D/.store/installed.json || grep -q 'TOKEN' $D/.store/installed.json && fail 'secrets in installed.json' || pass 'installed.json holds no password or secret'
 TOKEN1=$(sed -n 's/^TOKEN=//p' $D/.env); [ ${#TOKEN1} = 24 ] && pass "secret generated (24 hex: $TOKEN1)" || fail "token: $TOKEN1"
+get details "&kind=recipes&repo=$REPO&id=hello" >/dev/null
+[ "$(j '$d["secrets"]')" = '[{"key":"TOKEN","label":"Token","help":""}]' ] && ! grep -q "$TOKEN1" /tmp/body \
+    && pass "a secret it shows listed on its page (show), without its value" || fail "secrets: $(j '$d["secrets"]')"
+post secret -d id=hello -d key=TOKEN >/dev/null
+[ "$(j '$d["value"]')" = "\"$TOKEN1\"" ] && pass 'and given when asked for (its Show button)' || fail "secret: $(cat /tmp/body)"
+post secret -d id=hello -d key=COLOUR >/dev/null; R1=$(j '$d["ok"]')
+req -H "$ADMIN" -X POST -d id=hello -d key=TOKEN "$B/api.php?action=secret" >/dev/null
+[ "$R1" = false ] && [ "$(j '$d["ok"]')" = false ] && ! grep -q "$TOKEN1" /tmp/body \
+    && pass "only secrets it shows, and only with the page's token (CSRF)" || fail "secret refused: $R1 $(cat /tmp/body)"
 echo '  .env:'; sed 's/^/    /' $D/.env
 grep -c "pwd=$D token_length=24" $D/hooks.log | grep -q 2 && grep -q '^install version=1.0.0-1 previous= ' $D/hooks.log && pass "pre/post_install hooks ran in {data} with .env + STORE_* ($(head -1 $D/hooks.log | cut -c1-90))" || fail "hooks: $(cat $D/hooks.log)"
 docker inspect storehello-web-1 --format '{{range .Mounts}}{{.Destination}}={{.RW}} {{end}}' > /tmp/mounts; grep -q '/extra/Public/photos1=false' /tmp/mounts && grep -q "/extra/Public/Paul's Photos=false" /tmp/mounts && pass "extra folders mounted read only: $(cat /tmp/mounts)" || fail "mounts: $(cat /tmp/mounts)"

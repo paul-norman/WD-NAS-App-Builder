@@ -18,14 +18,14 @@ Two apps use it by themselves when they're installed too:
 
 ## Its admin page
 
-The Store's **Open** button *(Recipes → Stealth Browser)* opens it - sign in with the token *(over SSH: `grep API_TOKEN /mnt/HD/HD_a2/Nas_Prog/_stealth-browser/.env`)*:
+The Store's **Open** button *(Recipes → Stealth Browser)* opens it - sign in with the token: its **API token**, on the same page in the Store *(**Show**)*, or over SSH: `grep API_TOKEN /mnt/HD/HD_a2/Nas_Prog/_stealth-browser/.env`:
 
 - **With the [Nginx app](../../apps/nginx/README.md)**: at `https://browser.<your domain>/admin/`, over HTTPS. Nginx passes on only `/admin/` - the API itself stays where "Reachable from" puts it.
 - **Without it**: at `http://<NAS address>:3917/admin/`, only when "Reachable from" is the network too. On the NAS itself only, there's no Open button: install the Nginx app *(its site is added by itself)*, or choose the network too.
 
 ## Using it
 
-From the NAS, with its token *(over SSH: `grep API_TOKEN /mnt/HD/HD_a2/Nas_Prog/_stealth-browser/.env`)*:
+From the NAS, with its token *(its **API token** on its page in the Store, or over SSH: `grep API_TOKEN /mnt/HD/HD_a2/Nas_Prog/_stealth-browser/.env`)*:
 
 ```sh
 TOKEN=...

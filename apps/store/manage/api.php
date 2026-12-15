@@ -18,8 +18,9 @@ store_mkdir($jobs);
 $action = $_GET['action'] ?? 'job';
 
 /**
- * An installed recipe's part of its page: its settings, folders, address, and the folders that can be deleted with it
- * (those the Store created, outside its own folder, that the recipe doesn't keep).
+ * An installed recipe's part of its page: its settings, folders, address, the secrets it shows (without their values:
+ * the page asks for each one - see the secret action), and the folders that can be deleted with it (those the Store
+ * created, outside its own folder, that the recipe doesn't keep).
  *
  * @param array<string, mixed> $installed        The installed recipe, as store_installed_recipes() gives it
  * @param array<string, mixed> $installed_recipe The recipe it was installed from
@@ -29,6 +30,7 @@ $action = $_GET['action'] ?? 'job';
  *     settings:  list<array<string, mixed>>,
  *     mounts:    list<array{ 0: string, 1: string, 2: string }>,
  *     url:       string,
+ *     secrets:   list<array{ key: string, label: string, help: string }>,
  *     deletable: list<array{ key: string, label: string, folder: string }>,
  *     kept:      list<string>,
  * } ['installed', 'settings', 'mounts', 'url', 'deletable', 'kept']
@@ -67,6 +69,14 @@ function api_recipe_installed(array $installed, array $installed_recipe): array
     foreach ($installed_recipe['options'] as $option) {
         if ($option['type'] === 'folder' && in_array($option['key'], $keep, true) && isset($current[$option['key']])) {
             $out['kept'] = array_merge($out['kept'], (array)$current[$option['key']]);
+        }
+    }
+
+    $out['secrets'] = [];
+
+    foreach ($installed_recipe['options'] as $option) {
+        if ($option['type'] === 'secret' && !empty($option['show'])) {
+            $out['secrets'][] = ['key' => $option['key'], 'label' => $option['label'] ?? $option['key'], 'help' => $option['help'] ?? ''];
         }
     }
 
@@ -770,6 +780,35 @@ if ($action === 'recipe_switch') {
     }
 
     manage_json();
+}
+
+if ($action === 'secret') {
+    // A secret an installed recipe shows on its page (show: true), from its .env - only when asked for (POST, with the
+    // page's token), never in its details
+    $id        = isset($_POST['id']) ? (string)$_POST['id'] : '';
+    $key       = isset($_POST['key']) ? (string)$_POST['key'] : '';
+    $installed = store_installed_recipes();
+
+    if (!isset($installed[$id])) {
+        manage_fail(404, 'It isn\'t installed');
+    }
+
+    $recipe = store_read_json($installed[$id]['data'].'/.store/recipe/recipe.json');
+    $shown  = false;
+
+    foreach (is_array($recipe) && isset($recipe['options']) && is_array($recipe['options']) ? $recipe['options'] : [] as $option) {
+        if (is_array($option) && ($option['key'] ?? '') === $key && ($option['type'] ?? '') === 'secret' && !empty($option['show'])) {
+            $shown = true;
+        }
+    }
+
+    $env = $shown ? store_parse_env($installed[$id]['data'].'/.env') : [];
+
+    if (!isset($env[$key]) || $env[$key] === '') {
+        manage_fail(404, 'It has no such setting to show');
+    }
+
+    manage_json(['value' => $env[$key]]);
 }
 
 if ($action === 'clear_job') {

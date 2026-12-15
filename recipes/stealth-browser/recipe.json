@@ -2,7 +2,7 @@
     "recipe_version": 1,
     "id":             "stealth-browser",
     "name":           "Stealth Browser",
-    "version":        "1.1.3-1",
+    "version":        "1.1.3-2",
     "summary":        "Google Chrome behind a small web API, stealthed by Patchright: pages built by JavaScript as Markdown, text, HTML or screenshots, past most bot protection, with cookie banners rejected - for programs and AI agents, and used by the changedetection.io app",
     "description":    "description.md",
     "compose":        "compose.yaml",
@@ -81,7 +81,14 @@
             "pattern":  "^[a-z]{2,3}_[A-Z]{2}\\.UTF-8$",
             "advanced": true
         },
-        { "key": "API_TOKEN", "type": "secret", "generate": { "length": 40, "charset": "alnum" } }
+        {
+            "key":      "API_TOKEN",
+            "type":     "secret",
+            "label":    "API token",
+            "help":     "Every request needs it, and its admin page asks for it to sign in.",
+            "show":     true,
+            "generate": { "length": 40, "charset": "alnum" }
+        }
     ],
     "hooks": {
         "post_install":  "hooks/post_install.sh",

@@ -1635,6 +1635,11 @@ function store_check_option($option): string
         return "option {$key}: no label";
     }
 
+    // A secret shown on the installed recipe's page (e.g. the token its own web page asks for)
+    if (isset($option['show']) && (!is_bool($option['show']) || $option['type'] !== 'secret' || !isset($option['label']) || !is_string($option['label']))) {
+        return "option {$key}: show is only for secrets, with a label";
+    }
+
     if ($option['type'] === 'choice' && (empty($option['choices']) || !is_array($option['choices']))) {
         return "option {$key}: no choices";
     }

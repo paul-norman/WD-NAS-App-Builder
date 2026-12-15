@@ -851,6 +851,63 @@ header('Cache-Control: no-store');
         }
 
         /**
+         * A secret an installed recipe shows on its page (e.g. the token its own web page asks for): hidden, with a Show
+         * button that asks the Store for it the first time, then shows and hides it.
+         *
+         * @param {string} id     The recipe's id
+         * @param {Object} secret Its key, label and help
+         *
+         * @return {HTMLElement} The field
+         */
+        function secretField(id, secret) {
+            let input   = element('input', { type: 'password', value: '', readOnly: true, placeholder: '••••••••', spellcheck: false, autocomplete: 'off' });
+            let button  = element('button', { type: 'button', textContent: 'Show' });
+            let message = element('p', { className: 'mg-note' });
+
+            // Fetched the first time it's shown (it's never in the page's details), then toggled
+            button.addEventListener('click', function () {
+                if (input.type === 'text') {
+                    input.type         = 'password';
+                    button.textContent = 'Show';
+
+                    return;
+                }
+
+                if (input.value !== '') {
+                    input.type         = 'text';
+                    button.textContent = 'Hide';
+
+                    return;
+                }
+
+                button.disabled = true;
+
+                call('secret', { id: id, key: secret.key }).then(function (response) {
+                    button.disabled = false;
+
+                    if (!response.ok) {
+                        message.textContent = response.error;
+                        message.className   = 'mg-bad';
+
+                        return;
+                    }
+
+                    input.value         = response.value;
+                    input.type          = 'text';
+                    button.textContent  = 'Hide';
+                    message.textContent = secret.help;
+                    message.className   = 'mg-note';
+
+                    input.select();
+                });
+            });
+
+            message.textContent = secret.help;
+
+            return element('div', { className: 'st-field' }, [element('label', { textContent: secret.label }), input, ' ', button, message]);
+        }
+
+        /**
          * Adds a button to a page's row of actions.
          *
          * @param {Object}   page      The page's parts
@@ -1601,6 +1658,10 @@ header('Cache-Control: no-store');
 
                 page.notes.appendChild(mounts);
             }
+
+            (details.secrets || []).forEach(function (secret) {
+                page.notes.appendChild(secretField(item.id, secret));
+            });
 
             if (item.update) {
                 let update = function (answers) {
