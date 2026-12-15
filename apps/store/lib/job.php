@@ -903,15 +903,16 @@ function job_wait_web($web, string $hint): bool
 }
 
 /**
- * Waits for a recipe's web interface (see job_wait_web()).
+ * Waits for a recipe's web interface (see job_wait_web()), on the port its settings give it.
  *
  * @param array<string, mixed> $recipe The recipe
+ * @param array<string, mixed> $values The options' values
  *
  * @return bool Whether it answered
  */
-function job_wait_ready(array $recipe): bool
+function job_wait_ready(array $recipe, array $values): bool
 {
-    return job_wait_web($recipe['web'] ?? null, 'its logs: docker compose -p '.$recipe['project'].' logs');
+    return job_wait_web(store_recipe_web($recipe, $values), 'its logs: docker compose -p '.$recipe['project'].' logs');
 }
 
 /**
@@ -920,11 +921,12 @@ function job_wait_ready(array $recipe): bool
  * written, or removed. Older ones are given the site (add-app / remove-app).
  *
  * @param array<string, mixed> $recipe The recipe
+ * @param array<string, mixed> $values The options' values (its port can be one of them: web's port_key)
  * @param bool                 $remove Whether the recipe is being removed
  *
  * @return string The site's address, or ''
  */
-function job_nginx(array $recipe, bool $remove): string
+function job_nginx(array $recipe, array $values, bool $remove): string
 {
     $sites = store_apps_path().'/nginx/lib/sites.php';
     $data  = store_apps_path().'/_nginx';
@@ -951,7 +953,8 @@ function job_nginx(array $recipe, bool $remove): string
     } else {
         job_log('Adding its site to the Nginx app ('.$nginx['name'].')');
 
-        $command = ['php', $sites, 'add-app', $data, $nginx['name'], 'http://127.0.0.1:'.$recipe['web']['port'], $recipe['name']];
+        $web     = store_recipe_web($recipe, $values);
+        $command = ['php', $sites, 'add-app', $data, $nginx['name'], 'http://127.0.0.1:'.($web['port'] ?? $web['local_port']), $recipe['name']];
 
         if (!empty($nginx['uploads'])) {
             $command[] = '--uploads';
@@ -962,8 +965,9 @@ function job_nginx(array $recipe, bool $remove): string
         }
 
         if (!empty($recipe['web']['path']) && $recipe['web']['path'] !== '/') {
-            // Its start page: the app has the whole site, as its pages may use other paths - e.g. Pi-hole's /api
-            $command[] = '--start='.$recipe['web']['path'];
+            // Its start page: the app has the whole site, as its pages may use other paths - e.g. Pi-hole's /api -
+            // unless only that path is passed on (path_only: e.g. the Stealth Browser's admin page, not its API)
+            $command[] = (!empty($nginx['path_only']) ? '--path=' : '--start=').$recipe['web']['path'];
         }
 
         list($code, $output) = store_run($command);
@@ -1191,13 +1195,14 @@ function job_recipe_install(array $spec): string
         'values'    => store_public_values($recipe, $values)
     ]);
 
-    $url = job_nginx($recipe, false);
+    $url = job_nginx($recipe, $values, false);
 
     store_rmtree($staging);
 
-    $ready = job_wait_ready($recipe);
+    $ready = job_wait_ready($recipe, $values);
+    $web   = store_recipe_web($recipe, $values);
 
-    return $recipe['name'].($ready ? ' is installed and ready' : ' is installed but still starting').($url !== '' ? ' - '.$url : (isset($recipe['web']['port']) ? ' - http://'.store_nas()['ip'].':'.$recipe['web']['port'].'/' : ''));
+    return $recipe['name'].($ready ? ' is installed and ready' : ' is installed but still starting').($url !== '' ? ' - '.$url : (isset($web['port']) ? ' - http://'.store_nas()['ip'].':'.$web['port'].($web['path'] ?? '/') : ''));
 }
 
 /**
@@ -1302,7 +1307,7 @@ function job_recipe_update(array $spec): string
         job_log('Warning: its post_update step failed');
     }
 
-    job_nginx($recipe, false);
+    job_nginx($recipe, $values, false);
 
     $record['version'] = $recipe['version'];
     $record['name']    = $recipe['name'];
@@ -1314,7 +1319,7 @@ function job_recipe_update(array $spec): string
     store_write_json($data.'/.store/installed.json', $record);
     store_rmtree($staging);
 
-    return $recipe['name'].' was updated to '.$recipe['version'].(job_wait_ready($recipe) ? '' : ' (still starting)');
+    return $recipe['name'].' was updated to '.$recipe['version'].(job_wait_ready($recipe, $values) ? '' : ' (still starting)');
 }
 
 /**
@@ -1360,9 +1365,9 @@ function job_recipe_change(array $spec): string
     unset($record['data']);
 
     store_write_json($data.'/.store/installed.json', $record);
-    job_nginx($recipe, false); // Its sites in the Nginx app can depend on its settings - web.sites' if
+    job_nginx($recipe, $values, false); // Its sites in the Nginx app can depend on its settings - web.sites' if
 
-    return 'The settings of '.$recipe['name'].' were changed'.(job_wait_ready($recipe) ? '' : ' (still starting)');
+    return 'The settings of '.$recipe['name'].' were changed'.(job_wait_ready($recipe, $values) ? '' : ' (still starting)');
 }
 
 /**
@@ -1395,7 +1400,7 @@ function job_recipe_uninstall(array $spec): string
     }
 
     @unlink($data.'/.store/installed.json');
-    job_nginx($recipe, true);
+    job_nginx($recipe, $values, true);
 
     $kept = [];
 

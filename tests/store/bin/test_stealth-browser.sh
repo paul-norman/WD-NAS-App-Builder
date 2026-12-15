@@ -4,9 +4,10 @@
 # μTube's control scripts);
 # a local page that needs JavaScript loaded through it (rendered, not shown as automated: navigator.webdriver, a headless
 # user agent) as HTML (GET and POST JSON) and a screenshot, and by changedetection.io with the app's plugin (from the
-# app's package); a YouTube PO token minter opened and used (for μTube's SABR); a change of settings (the network too,
-# another port: post_change, the apps restarted for it); its profile volume kept across it; removal (the apps told
-# first: its pre_uninstall hook)
+# app's package); its admin page (signed in with its token; Open: its Nginx site passing on only /admin/, or without the
+# Nginx app its port - none while it's on the NAS itself only); a YouTube PO token minter opened and used (for μTube's
+# SABR); a change of settings (the network too, another port: post_change, the apps restarted for it, its Nginx site and
+# Open following the port); its profile volume kept across it; removal (the apps told first: its pre_uninstall hook)
 . /tbin/setup.sh
 REPO=https://repo.test:8443/store.json
 post remove_repo -d url="$(php -r 'require $argv[1]; echo STORE_DEFAULT_REPO;' $P/store/lib/store.php)" >/dev/null; post add_repo -d url=$REPO -d confirm=1 >/dev/null
@@ -64,6 +65,24 @@ TOKEN=$(sed -n 's/^API_TOKEN=//p' $D/.env | tr -d "\"'")
 [ "$(curl -s -o /dev/null -w '%{http_code}' "$API/?source=https://example.com/")" = 401 ] \
     && [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer wrong' "$API/?source=https://example.com/")" = 401 ] \
     && pass 'refused without its token, or with another' || fail 'no token needed'
+
+echo '== its admin page'
+[ "$(curl -s -o /dev/null -w '%{http_code}' $API/admin/)" = 200 ] && [ "$(curl -s -o /dev/null -w '%{http_code}' $API/admin/state)" = 401 ] \
+    && [ "$(curl -s -o /dev/null -w '%{http_code}' -d token=wrong $API/admin/login)" = 401 ] \
+    && pass 'its sign-in page answers; its state refused before signing in, and a wrong token' || fail "admin: $(curl -s $API/admin/state | head -c 200)"
+curl -s -o /dev/null -c /tmp/admin.cookies --data-urlencode "token=$TOKEN" $API/admin/login
+curl -s -b /tmp/admin.cookies $API/admin/state | php -r 'exit(is_array(json_decode(stream_get_contents(STDIN), true)) ? 0 : 1);' \
+    && pass 'signed in with its token: its state (as the page shows it)' || fail "admin state: $(curl -s -b /tmp/admin.cookies $API/admin/state | head -c 200)"
+SITE=$P/_nginx/sites/60-app-browser.conf
+get details "&kind=recipes&repo=$REPO&id=stealth-browser" >/dev/null
+[ "$(j '$d["url"]')" = '"https://browser.nas.example.test/admin/"' ] && grep -q '^    location /admin/ {' $SITE \
+    && ! grep -q '^    location / {' $SITE && grep -q 'proxy_pass       http://127.0.0.1:3917' $SITE && echo "$LOG" | grep -q 'answered after' \
+    && pass 'Open: its Nginx site (browser), passing on only /admin/ - not the API' || fail "url: $(j '$d["url"]') $(cat $SITE 2>&1)"
+# Without the Nginx app, on the NAS itself only: no Open link to its port
+mv $P/nginx/lib/sites.php /tmp/sites.php
+get details "&kind=recipes&repo=$REPO&id=stealth-browser" >/dev/null
+[ "$(j '$d["url"]')" = '""' ] && pass 'without the Nginx app, on the NAS itself only: no Open link to its port' || fail "url: $(j '$d["url"]')"
+mv /tmp/sites.php $P/nginx/lib/sites.php
 
 echo '== a page through it'
 mkdir -p /tmp/www && cat > /tmp/www/page.html <<'EOF'
@@ -137,6 +156,13 @@ get job >/dev/null; LOG=$(j '$d["log"]')
 [ "$(sed -n 's/^API_TOKEN=//p' $D/.env | tr -d "\"'")" = "$TOKEN" ] \
     && curl -s -m 90 -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:13917/?wait=1500&source=http://127.0.0.1:8996/page.html" | grep -q 'rendered by javascript' \
     && pass 'its token kept, and pages loaded there' || fail 'token / page after the change'
+grep -q 'proxy_pass       http://127.0.0.1:13917' $SITE && echo "$LOG" | grep -q 'answered after' \
+    && pass 'its Nginx site follows its new port' || fail "site: $(grep proxy_pass $SITE 2>&1)"
+mv $P/nginx/lib/sites.php /tmp/sites.php
+get details "&kind=recipes&repo=$REPO&id=stealth-browser" >/dev/null
+j '$d["url"]' | grep -q '^"http://[^"/]*:13917/admin/"$' \
+    && pass "without the Nginx app, the network too: Open goes to its port ($(j '$d["url"]'))" || fail "url: $(j '$d["url"]')"
+mv /tmp/sites.php $P/nginx/lib/sites.php
 [ "$(tail -n 1 /tmp/ctl.log)" = 'browser on' ] && [ "$(wc -l < /tmp/ctl.log)" = 2 ] \
     && [ "$(tail -n 1 /tmp/utube.log)" = 'potoken on' ] && [ "$(wc -l < /tmp/utube.log)" = 2 ] \
     && pass 'the apps restarted for the change (they use it)' || fail "change hook: $(cat /tmp/ctl.log /tmp/utube.log)"

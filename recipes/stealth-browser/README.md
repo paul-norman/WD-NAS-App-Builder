@@ -13,7 +13,15 @@ Two apps use it by themselves when they're installed too:
 - **Its API is on port 3917** *(the wizard's "Port")*, on the NAS itself only *(127.0.0.1)*, or on the network too if you choose so *("Reachable from")* - host networking, so the address it listens on is the NAS's own.
 - **Every request needs its token** *(`API_TOKEN`, generated at install)*: `Authorization: Bearer <token>`, or `?token=<token>`. Whoever has it can have the browser load any page the NAS can reach - including others on your network.
 - **Its Chrome profile is kept** *(a Docker volume, `stealth-browser_profile`)*: cookies, such as a cleared bot challenge's, survive restarts and updates. Chrome itself restarts once a day *(it leaks memory)*.
+- **Its admin page** *(`/admin/`)*: what it's doing - pages open and waiting, sessions, its browsers, the cache, memory, YouTube's minters and attestations, the recent log - and buttons to restart a browser, close the sessions, clear the cache or test and reset YouTube's minter. You sign in with its token; your browser stays signed in for 30 days.
 - Up to 4 pages load at once *(the wizard's "Pages at once")*; others wait their turn. It's capped at 2GB of memory.
+
+## Its admin page
+
+The Store's **Open** button *(Recipes → Stealth Browser)* opens it - sign in with the token *(over SSH: `grep API_TOKEN /mnt/HD/HD_a2/Nas_Prog/_stealth-browser/.env`)*:
+
+- **With the [Nginx app](../../apps/nginx/README.md)**: at `https://browser.<your domain>/admin/`, over HTTPS. Nginx passes on only `/admin/` - the API itself stays where "Reachable from" puts it.
+- **Without it**: at `http://<NAS address>:3917/admin/`, only when "Reachable from" is the network too. On the NAS itself only, there's no Open button: install the Nginx app *(its site is added by itself)*, or choose the network too.
 
 ## Using it
 
@@ -57,6 +65,6 @@ sh /mnt/HD/HD_a2/Public/stealth-browser/setup.sh
 
 ## Good to know
 
-- **Its log**: `docker logs stealth-browser`; its state *(pages open, the queue, the browsers)*: `curl -s http://127.0.0.1:3917/health` *(no token needed)*.
+- **Its log**: on its admin page, or `docker logs stealth-browser`; its state *(pages open, the queue, the browsers)*: `curl -s http://127.0.0.1:3917/health` *(no token needed)*.
 - **Removing it**: the Store's uninstall first has the apps stop using it *(changedetection.io's watches go back to plain requests; μTube goes back to its built-in PO token minter)*. By hand: choose "None" on changedetection.io's page and "μTube's built-in minter" on μTube's, then `docker compose down` in `/mnt/HD/HD_a2/Nas_Prog/_stealth-browser`. The profile volume stays; `docker volume rm stealth-browser_profile` removes it.
 - **Updating**: a newer image means a new version of the recipe *(the Store updates it)*; by hand, change the image in `compose.yaml` and run `docker compose pull && docker compose up -d` in its folder.

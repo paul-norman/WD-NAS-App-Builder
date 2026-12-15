@@ -59,7 +59,7 @@ Each app declares its site, and the Nginx app reads the declarations every time 
   }
   ```
 
-- **A [Docker recipe](../../recipes/README.md)** installed by the Store: its `recipe.json`'s `web` block *(`port`, `path` as its start page, and `nginx`: `name`, `uploads`, `stream`)*, read from the recipe's folder.
+- **A [Docker recipe](../../recipes/README.md)** installed by the Store: its `recipe.json`'s `web` block *(`port` - or the setting `port_key` names - `path` as its start page, and `nginx`: `name`, `uploads`, `stream`, and `path_only` to pass on only `path`)*, read from the recipe's folder.
 - **The NAS's dashboard and Plex** *(packaged by Plex)* are built in, as are this project's apps installed before they shipped `nginx.json` *(only while their folder has none)*.
 
 Only whether each is on, its name and its label are the user's *(on the page)*. When an app's needs change, its update changes its site. When it's removed, its site goes *(its name and label are kept for a reinstall)*. An app whose name is already taken is offered as `<name>-2`. A declaration that isn't valid is ignored. An app should run `php <Nginx app>/lib/sites.php generate <its data>` and reload Nginx when it's installed or removed, so that its site comes or goes straight away.

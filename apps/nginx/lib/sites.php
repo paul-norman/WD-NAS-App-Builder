@@ -121,9 +121,10 @@ function sites_declaration($declared, string $apps_path = ''): ?array
 }
 
 /**
- * A recipe's declarations, from its recipe.json. Its web block's site (port, path - where it opens - and nginx: name,
- * uploads, stream) has the folder's id; each of web.sites (name, label, port, path, uploads, stream, and if: the
- * boolean setting that switches its app on - read from its install record) has <folder>:<name>.
+ * A recipe's declarations, from its recipe.json. Its web block's site (port - or port_key's setting - path - where it
+ * opens, or with nginx.path_only the only path passed on - and nginx: name, uploads, stream) has the folder's id; each
+ * of web.sites (name, label, port, path, uploads, stream, and if: the boolean setting that switches its app on - read
+ * from its install record) has <folder>:<name>.
  *
  * @param string $folder The recipe's folder in Nas_Prog
  *
@@ -144,12 +145,25 @@ function sites_recipe_declarations(string $folder): array
     $declared = [];
 
     if (isset($web['nginx']['name'], $web['port']) && is_int($web['port'])) {
-        $path          = isset($web['path']) && is_string($web['path']) ? $web['path'] : '';
+        $port = $web['port'];
+
+        // Its port can be one of its settings (port_key)
+        if (isset($web['port_key']) && is_string($web['port_key']) && isset($values[$web['port_key']])
+            && preg_match('/^[0-9]{1,5}$/', (string)$values[$web['port_key']]) && (int)$values[$web['port_key']] >= 1
+            && (int)$values[$web['port_key']] <= 65535) {
+            $port = (int)$values[$web['port_key']];
+        }
+
+        // Its path is where it opens, with every path passed on - or, with path_only, the only one passed on (e.g. the
+        // Stealth Browser's admin page, not its API)
+        $path          = isset($web['path']) && is_string($web['path']) && $web['path'] !== '/' ? $web['path'] : '';
+        $only          = $path !== '' && !empty($web['nginx']['path_only']);
         $declared[$id] = sites_declaration([
             'name'    => $web['nginx']['name'],
             'label'   => isset($recipe['name']) && is_string($recipe['name']) ? $recipe['name'] : '',
-            'target'  => 'http://127.0.0.1:'.$web['port'],
-            'start'   => $path !== '/' ? $path : '',
+            'target'  => 'http://127.0.0.1:'.$port,
+            'path'    => $only ? $path : '',
+            'start'   => $only ? '' : $path,
             'stream'  => !empty($web['nginx']['stream']),
             'uploads' => !empty($web['nginx']['uploads']),
         ]);

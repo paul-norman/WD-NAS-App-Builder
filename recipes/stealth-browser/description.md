@@ -12,5 +12,7 @@ has run - as Markdown, text, HTML or a screenshot - or a report of why it failed
   Chrome tab - YouTube rejects those made without one.
 - **For AI agents too**: an MCP server, so an agent such as Claude can browse through it.
 - **A token on every request**, generated at install. It's on the NAS itself only unless you choose the network too.
+- **An admin page**, opened from the Store (over HTTPS with the Nginx app): what it's doing, its recent log, and
+  buttons to restart its browsers, clear its cache or reset YouTube's minter. You sign in with its token.
 
 It needs the Docker app, and about 2GB of memory while it runs (it's capped there).

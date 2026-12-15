@@ -45,7 +45,7 @@ function api_recipe_installed(array $installed, array $installed_recipe): array
     ];
     $out['settings']  = store_wizard($installed_recipe, $current, 'change');
     $out['mounts']    = store_mounts($installed_recipe, $current);
-    $out['url']       = api_web_url($installed_recipe['web'] ?? null);
+    $out['url']       = api_web_url(store_recipe_web($installed_recipe, $current));
 
     // The folders that can be deleted along with it
     $keep = isset($installed_recipe['uninstall']['keep']) && is_array($installed_recipe['uninstall']['keep']) ? $installed_recipe['uninstall']['keep'] : [];

@@ -2,7 +2,8 @@
 # display (Xvfb) behind a small HTTP API and an MCP server - https://github.com/paul-norman/stealth-browser-api
 #  - its API on the NAS's port PORT (3917), on the NAS itself only (HOST=127.0.0.1) or on the network too (HOST=0.0.0.0) -
 #    host networking, so the address it listens on is the NAS's own
-#  - a token always required (API_TOKEN, generated): "Authorization: Bearer <token>" or ?token=<token>
+#  - a token always required (API_TOKEN, generated): "Authorization: Bearer <token>" or ?token=<token> - and its admin
+#    page (/admin/) signed in with it
 #  - its Chrome profile (cookies, e.g. a cleared bot challenge's) kept in a Docker volume, across restarts and updates
 #  - its memory capped, and its logs
 #  - the image pinned (version and digest)
@@ -15,7 +16,7 @@ name: stealth-browser
 services:
   browser:
     container_name: stealth-browser
-    image: ghcr.io/paul-norman/stealth-browser-api:1.0.0@sha256:e4babcf4315b5b0de603240f2c58e4a1a8f7b69251630b597b08c3fd57a1192c
+    image: ghcr.io/paul-norman/stealth-browser-api:1.1.2@sha256:95371351778370b01f9372e599ac0912b4589e30d80315a78cda6cd6f306a0b3
     network_mode: host
     environment:
       HOST: ${HOST}

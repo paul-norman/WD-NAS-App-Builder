@@ -1570,8 +1570,11 @@ function store_load_recipe(string $dir, array $entry): array
         if (!is_array($web) || !isset($web['port']) || !is_int($web['port']) || $web['port'] < 1 || $web['port'] > 65535
             || (isset($web['path']) && (!is_string($web['path']) || !preg_match('#^/[A-Za-z0-9._~/-]*$#', $web['path'])))
             || (isset($web['ready_timeout']) && (!is_int($web['ready_timeout']) || $web['ready_timeout'] < 10 || $web['ready_timeout'] > 3600))
+            || (isset($web['port_key']) && (!is_string($web['port_key']) || !preg_match('/^[A-Z][A-Z0-9_]*$/', $web['port_key'])))
+            || (isset($web['host_key']) && (!is_string($web['host_key']) || !preg_match('/^[A-Z][A-Z0-9_]*$/', $web['host_key'])))
             || (isset($web['nginx']) && (!is_array($web['nginx']) || !isset($web['nginx']['name']) || !is_string($web['nginx']['name'])
-                || !preg_match('/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/', $web['nginx']['name'])))) {
+                || !preg_match('/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/', $web['nginx']['name'])
+                || (isset($web['nginx']['path_only']) && !is_bool($web['nginx']['path_only']))))) {
             $errors[] = 'web isn\'t valid';
         }
 
@@ -2271,6 +2274,40 @@ function store_public_values(array $recipe, array $values): array
     }
 
     return $public;
+}
+
+/**
+ * A recipe's web details with its settings applied: port_key's value as its port, and - where host_key's value is an
+ * address on the NAS itself (e.g. 127.0.0.1) - that port as local_port, so that it's waited for and given its Nginx site
+ * but never linked to directly.
+ *
+ * @param array<string, mixed> $recipe The recipe
+ * @param array<string, mixed> $values The options' values
+ *
+ * @return array<string, mixed>|null Its web details, or null if it has none
+ */
+function store_recipe_web(array $recipe, array $values): ?array
+{
+    if (!isset($recipe['web']) || !is_array($recipe['web'])) {
+        return null;
+    }
+
+    $web = $recipe['web'];
+
+    if (isset($web['port_key'], $values[$web['port_key']]) && is_string($web['port_key'])
+        && preg_match('/^[0-9]{1,5}$/', (string)$values[$web['port_key']]) && (int)$values[$web['port_key']] >= 1
+        && (int)$values[$web['port_key']] <= 65535) {
+        $web['port'] = (int)$values[$web['port_key']];
+    }
+
+    if (isset($web['host_key'], $web['port'], $values[$web['host_key']]) && is_string($web['host_key'])
+        && in_array($values[$web['host_key']], ['127.0.0.1', 'localhost', '::1'], true)) {
+        $web['local_port'] = $web['port'];
+
+        unset($web['port']);
+    }
+
+    return $web;
 }
 
 /**

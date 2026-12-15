@@ -132,6 +132,18 @@ php $P/nginx/lib/sites.php generate $D > /dev/null 2>&1 && sh $P/nginx/nginx_ctl
     || fail "declared: $(ls $D/sites | tr '\n' ' ') $(site_path rcp.$DOMAIN /api/auth | head -c 200)"
 echo '{"id": "my-recipe", "values": {"OPTIONAL": true}}' > $P/_recipe/.store/installed.json; php $P/nginx/lib/sites.php generate $D > /dev/null 2>&1 && sh $P/nginx/nginx_ctl.sh reload > /dev/null 2>&1
 [ "$(site rcp-opt.$DOMAIN | j '$d["app"]')" = '"hello"' ] && pass 'the optional one once its setting is on' || fail "optional recipe site: $(ls $D/sites | tr '\n' ' ')"
+# A recipe passing on only its path (path_only: e.g. the Stealth Browser's admin page, not its API), on the port its
+# settings give it (port_key)
+mkdir -p $P/_recipe2/.store/recipe
+printf '{"name": "Admin only", "web": {"port": 9, "port_key": "PORT", "path": "/admin/", "nginx": {"name": "rcp-admin", "path_only": true}}}\n' > $P/_recipe2/.store/recipe/recipe.json
+echo '{"id": "admin-only", "values": {"PORT": "18081"}}' > $P/_recipe2/.store/installed.json
+php $P/nginx/lib/sites.php generate $D > /dev/null 2>&1 && sh $P/nginx/nginx_ctl.sh reload > /dev/null 2>&1
+[ "$(site_path rcp-admin.$DOMAIN /admin/state | j '$d["path"]')" = '"/admin/state"' ] && ! site_path rcp-admin.$DOMAIN /api/auth | grep -q '"app"' \
+    && ! site_path rcp-admin.$DOMAIN '/?markdown=x' | grep -q '"app"' && [ "$(site rcp-admin.$DOMAIN -o /dev/null -w '%{http_code} %{redirect_url}')" = "302 https://rcp-admin.$DOMAIN/admin/" ] \
+    && [ "$(php $P/nginx/lib/sites.php url $D rcp-admin)" = "https://rcp-admin.$DOMAIN/admin/" ] \
+    && pass "a recipe's path_only site: only its path passed on (/ goes there, nothing else reaches it), on the port its settings give it (port_key)" \
+    || fail "path_only: $(ls $D/sites | tr '\n' ' ') $(site_path rcp-admin.$DOMAIN /admin/state | head -c 200) $(site_path rcp-admin.$DOMAIN /api/auth | head -c 200)"
+rm -rf $P/_recipe2; php $P/nginx/lib/sites.php generate $D > /dev/null 2>&1 && sh $P/nginx/nginx_ctl.sh reload > /dev/null 2>&1
 S=$(site apps.$DOMAIN)
 echo "$S" | grep -q "<h2>Recipe <a class=\"configure\" href=\"https://$DOMAIN/#recipe=my-recipe\"" && [ "$(echo "$S" | grep -c '#recipe=')" = 1 ] \
     && echo "$S" | grep -q '<strong>Rcp</strong>' && echo "$S" | grep -q '<strong>Its second app</strong>' \
