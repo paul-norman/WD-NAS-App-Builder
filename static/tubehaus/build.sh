@@ -20,9 +20,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=2.8.0
+VERSION=2.10.0
 # TubeHaus's release has no source archive of its own: GitHub's archive of its tag, pinned here
-TUBEHAUS_SHA256=dede518161b9edba99fb8c43b8d037df020e37f44c6f494c6431e422c6e856ec
+TUBEHAUS_SHA256=d900f24968a74b23ac66c98a031436735667e8255ba1e444b48e0c7aac141a9d
 PYTHON_VERSION=3.14.10
 PYTHON_RELEASE=20261026
 PYTHON_SHA256=4d3c16c59ed0802a3d1d34d8bce504b15ceeaff39d62dadecc6a9fa803412aed
@@ -124,19 +124,20 @@ ENGINE = "server/parts/engine.py"
 LIVE_PULL = "server/parts/live_pull.py"
 WARP = "server/parts/warp.py"
 
-# InnerTube's connections: kept with the time they were last used, dropped
-# when idle too long, and a retry always on a new one
+# InnerTube's connections: kept with the time they were last used, and dropped when idle too long (since 2.10.0 a
+# retry is on a new one upstream too)
 patch(
     ENGINE,
-    """def _it_conn(timeout):
-    try:
-        c = _it_idle.get_nowait()
-        c.timeout = timeout
-        if c.sock:
-            c.sock.settimeout(timeout)
-        return c, True
-    except queue.Empty:
-        pass
+    """def _it_conn(timeout, fresh=False):
+    if not fresh:
+        try:
+            c = _it_idle.get_nowait()
+            c.timeout = timeout
+            if c.sock:
+                c.sock.settimeout(timeout)
+            return c, True
+        except queue.Empty:
+            pass
 """,
     """def _it_conn(timeout, fresh=False):
     now = time.time()
@@ -151,11 +152,6 @@ patch(
             return c, True
         c.close()
 """,
-)
-patch(
-    ENGINE,
-    "        c, reused = _it_conn(timeout)\n",
-    "        c, reused = _it_conn(timeout, fresh=attempt > 0)\n",
 )
 patch(
     ENGINE,
