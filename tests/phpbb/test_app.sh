@@ -56,9 +56,9 @@ php -r '$f=$argv[1]; $s=json_decode(@file_get_contents($f),true) ?: []; $s["doma
 echo '== first start: the board installed'
 install_app
 wait_port 8089 120 && pass 'answering on 8089' || { fail "not answering: $(tail -n 10 /tmp/start.log; tail -n 15 /tmp/debug_apkg; tail -n 10 $D/server.log)"; exit 1; }
-[ "$(setting_of version)" = 3.3.19 ] && [ "$(q "SELECT username FROM phpbb.phpbb_users WHERE user_id = $(cat $D/admin_id)")" = admin ] \
+[ "$(setting_of version)" = 3.3.20 ] && [ "$(q "SELECT username FROM phpbb.phpbb_users WHERE user_id = $(cat $D/admin_id)")" = admin ] \
     && [ "$(q "SELECT user_email FROM phpbb.phpbb_users WHERE user_id = $(cat $D/admin_id)")" = admin@nas.local ] \
-    && pass "the board installed by phpBB's installer: 3.3.19, its administrator admin (admin@nas.local)" || fail "installed: $(grep phpbb /tmp/debug_apkg | tail -n 8)"
+    && pass "the board installed by phpBB's installer: 3.3.20, its administrator admin (admin@nas.local)" || fail "installed: $(grep phpbb /tmp/debug_apkg | tail -n 8)"
 [ -d $BB/install.dist ] && [ ! -e $BB/install ] && ! grep -q 'install directory' /tmp/index.html 2>/dev/null \
     && [ ! -f $D/conf/install.yml ] && pass 'its installer put back aside (the board shows), its answers file gone' || fail "installer: $(ls -d $BB/install* $D/conf/*)"
 PID=$(cat /var/run/phpbb.pid)
@@ -104,9 +104,9 @@ logged_in "$R" && fail 'a wrong password worked' || pass 'a wrong password refus
 echo '== its page'
 page_up phpbb
 ST=$(get status)
-[ "$(echo "$ST" | j '$d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"3.3.19"' ] && [ "$(echo "$ST" | j '$d["db"]["state"]')" = '"ok"' ] \
+[ "$(echo "$ST" | j '$d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"3.3.20"' ] && [ "$(echo "$ST" | j '$d["db"]["state"]')" = '"ok"' ] \
     && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://phpbb.$DOMAIN/\"" ] \
-    && pass "the page: phpBB 3.3.19 answering, its database set up, its address https://phpbb.$DOMAIN/" || fail "status: $(echo "$ST" | head -c 400)"
+    && pass "the page: phpBB 3.3.20 answering, its database set up, its address https://phpbb.$DOMAIN/" || fail "status: $(echo "$ST" | head -c 400)"
 [ "$(post password | j '$d["password"]')" = "\"$PW\"" ] && pass 'the page shows the password' || fail 'password not shown'
 R=$(post set_password --data-urlencode "password=$XPW")
 [ "$(echo "$R" | j '$d["ok"]')" = true ] && logged_in "$(login admin "$XPW")" && ! logged_in "$(login admin "$PW")" \
