@@ -67,7 +67,22 @@ function pma_site(string $apps_path): array
  */
 function pma_sql(string $sql): array
 {
-    return manage_run(['mysql', '--user=root', '--password=', '--batch', '--skip-column-names'], [], $sql);
+    return manage_run([pma_client(), '--user=root', '--password=', '--batch', '--skip-column-names'], [], $sql);
+}
+
+/**
+ * The client that matches the MariaDB server running: the MariaDB app's when its server runs (WD's 10.5 client warns
+ * about the 11.x server's renamed character sets on every connection), otherwise WD's.
+ *
+ * @return string The client, by path or name
+ */
+function pma_client(): string
+{
+    // /usr/libexec/mariadbd leads (through /usr/local/mysql) into the MariaDB app when its server runs
+    $mariadb_app = dirname(__DIR__, 2).'/mariadb/';
+    $client      = '/usr/local/mysql/bin/mariadb';
+
+    return strpos((string)realpath('/usr/libexec/mariadbd'), $mariadb_app) === 0 && is_file($client) ? $client : 'mysql';
 }
 
 /**
@@ -88,7 +103,8 @@ $action = $_GET['action'] ?? 'status';
 if ($action === 'status') {
     list($code, $output) = pma_sql("SELECT VERSION(), @@bind_address, @@port, (SELECT COUNT(*) FROM mysql.user WHERE User = 'admin' AND Host = 'localhost');\n");
 
-    $fields = $code === 0 ? explode("\t", $output) : [];
+    // (its answer is the first line: a client's warnings follow it)
+    $fields = $code === 0 ? explode("\t", explode("\n", $output)[0]) : [];
     $rc     = (string)@file_get_contents($app_path.'/apkg.rc');
 
     manage_json([
