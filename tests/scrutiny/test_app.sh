@@ -66,10 +66,10 @@ unset SYS_BLOCK
 echo '== its page'
 page_up scrutiny
 ST=$(get status)
-[ "$(echo "$ST" | j '$d["running"] && $d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"0.10.0"' ] \
+[ "$(echo "$ST" | j '$d["running"] && $d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"0.11.0"' ] \
     && [ "$(echo "$ST" | j '$d["disks"][0]["model"]')" = '"WDC WD140EDFZ-11A0VA0"' ] && [ "$(echo "$ST" | j '$d["disks"][0]["status"]')" = '"passed"' ] \
     && [ "$(echo "$ST" | j '$d["disks"][0]["temperature"] > 0')" = true ] && [ "$(echo "$ST" | j '$d["collect_ok"]')" = true ] \
-    && pass "status: running, 0.10.0, the disk ($(echo "$ST" | j '$d["disks"][0]["name"]'), healthy, $(echo "$ST" | j '$d["disks"][0]["temperature"]') °C)" \
+    && pass "status: running, 0.11.0, the disk ($(echo "$ST" | j '$d["disks"][0]["name"]'), healthy, $(echo "$ST" | j '$d["disks"][0]["temperature"]') °C)" \
     || fail "status: $(echo "$ST" | head -c 600)"
 [ "$(post password -d show=1 | j '$d["password"]')" = "\"$(cat $D/password)\"" ] && pass 'the password shown' || fail 'password'
 R=$(post collect -d confirm=1); sleep 1
