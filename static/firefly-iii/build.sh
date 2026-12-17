@@ -14,8 +14,8 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=6.7.18
-FIREFLY_SHA256=7fe95dec6fdc8f05387c908567270f8dd08d8fa000674c10c92a1c345ad59dca
+VERSION=6.7.21
+FIREFLY_SHA256=5d8bdd452134d72d2218513d4386582d2c153e0906b524c73bd236d5d1426d71
 
 # The architectures built (each into packages/static/firefly-iii/<version>/<arch>)
 ARCHES='amd64 armhf'
