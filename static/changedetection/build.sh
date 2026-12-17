@@ -18,9 +18,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=0.71.3
+VERSION=0.71.4
 # changedetection.io's own wheel, as PyPI publishes it
-CHANGEDETECTION_WHEEL_SHA256=115334e99ac8f4f80367a80a1dac7374d309191e85c55920a8491c870a0addc0
+CHANGEDETECTION_WHEEL_SHA256=1663274104476ba45a75e79d6d5b9cc70226a879b8a3ba06033735afb47543b5
 # Patchright (Python), for a Chrome on another machine (the Stealth Browser recipe needs none: the app's plugin uses
 # its HTTP API - see apps/changedetection/lib/plugins)
 PATCHRIGHT_VERSION=1.64.4
