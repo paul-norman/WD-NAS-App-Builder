@@ -23,8 +23,8 @@ install_app
 wait_port 8095 240 && pass 'answering on 8095' || { fail "not answering: $(tail -n 10 /tmp/start.log; tail -n 10 $D/console.log)"; exit 1; }
 page_up
 ST=$(get status)
-[ "$(echo "$ST" | j '$d["version"]')" = '"2.10.16"' ] && [ "$(echo "$ST" | j '$d["has_admin"]')" = true ] && [ "$(echo "$ST" | j 'is_array($d["players"])')" = true ] \
-    && pass 'the page: Music Assistant 2.10.16, its admin account, the players (with its own token)' || fail "status: $(echo "$ST" | head -c 300)"
+[ "$(echo "$ST" | j '$d["version"]')" = '"2.11.0"' ] && [ "$(echo "$ST" | j '$d["has_admin"]')" = true ] && [ "$(echo "$ST" | j 'is_array($d["players"])')" = true ] \
+    && pass 'the page: Music Assistant 2.11.0, its admin account, the players (with its own token)' || fail "status: $(echo "$ST" | head -c 300)"
 [ "$(awk '/^Uid:/ { print $2 }' /proc/$(cat /var/run/music-assistant.pid)/status)" = 79 ] && [ "$(stat -c '%u %a' $D/data)" = '79 700' ] \
     && [ "$(stat -c '%u %a' $D/admin_password)" = '0 600' ] && [ "$(stat -c '%u %a' $D/page_token)" = '0 600' ] \
     && pass "runs as its own user (79); the admin password and page token root's only" || fail "users: $(stat -c '%n %u %a' $D/data $D/admin_password $D/page_token)"
@@ -54,6 +54,8 @@ NP=$(post new_password --data-urlencode "password=$XPW" | jpw)
     && pass "a new one works, the old one doesn't; the page still has a working token" || fail "new password: $NP $(login "$NP")"
 
 echo '== a music folder'
+# Since 2.11 a folder must lie in a storage location (a mount, as /mnt/HD/HD_a2 is on the NAS): docker-options mounts a
+# volume there
 mkdir -p $V/Music/Testers && chmod 755 $V/Music $V/Music/Testers
 # 5 seconds of a 440 Hz tone, encoded and tagged with the app's ffmpeg - it has no lavfi to make one itself
 php -r '$n = 44100 * 5; $d = ""; for ($i = 0; $i < $n; $i++) { $d .= pack("v", (int)(8000 * sin(2 * M_PI * 440 * $i / 44100)) & 0xffff); }
