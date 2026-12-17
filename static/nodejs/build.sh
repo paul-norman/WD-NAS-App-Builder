@@ -19,10 +19,10 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=26.15.0
+VERSION=26.15.1
 # As Node.js's SHASUMS256.txt (signed by its releasers) publishes them: its Intel build, and its source
-NODE_SHA256=8cca2e7a67e8e7d21ba7929638b18c5ad1c77a3229c1105b687dd1522b7c3fc6
-NODE_SOURCE_SHA256=b41e7fba2d7ecb25d3a6155bb6a4308023ac1df783e05ae078d3e24340235f4b
+NODE_SHA256=382e7f8a496c242fcfa2063d23d7904cb5b0629a6cb059e26548f047511e41ae
+NODE_SOURCE_SHA256=d8c56403ffefb6540335541eb03261a3bb107ada6f4f5798b39890f35556e1f7
 # The architectures built (each into packages/static/nodejs/<version>/<arch>)
 ARCHES='amd64 armhf'
 
