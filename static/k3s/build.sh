@@ -14,9 +14,9 @@ set -o pipefail
 set -x
 
 # k3s's version (its release is v<VERSION>+<K3S_RELEASE>), and the SHA256 of its amd64 program (sha256sum-amd64.txt)
-VERSION=1.37.3
+VERSION=1.37.4
 K3S_RELEASE=k3s1
-K3S_SHA256=08ff1663d3e1aa392785c3d8928a33b296ccb6753037e00b490ce35a9810ec3c
+K3S_SHA256=ad6b0a993104a25431e33689048daa021c446e0dbe084da22ab3efe4cea65107
 # The k3s-root release this k3s bundles (busybox, iptables... - VERSION_ROOT in k3s's scripts/version.sh): its source
 # is listed for the releases (ci/sources/k3s.conf)
 K3S_ROOT_VERSION=v0.15.3
