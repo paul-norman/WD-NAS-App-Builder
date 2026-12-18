@@ -10,11 +10,11 @@ set -o pipefail
 set -x
 
 NCURSES_VERSION=6.6
-VERSION=9.3
+VERSION=9.4
 # Each checked against its maker's signature (Thomas Dickey's 19882D92DDA4C400C22C0D56CC2AF4472167BE03; nano's Benno
 # Schulenberg 168E6F4297BFD7A79AFD4496514BBE2EB8E1961F, also in GNU's keyring)
 NCURSES_SHA256=355b4cbbed880b0381a04c46617b7656e362585d52e9cf84a67e2009b749ff11
-NANO_SHA256=a9affc52c9596ee0682bcdd4ceb3c0b235eb221d83d733dfd9b0dff45897cb0d
+NANO_SHA256=f3b688f50d7458cd6cfcea1200a8dad7405fe92da7036200eb7ecf42480c99be
 # The architectures built (each into packages/static/nano/<version>/<arch>)
 ARCHES='amd64 armhf'
 
