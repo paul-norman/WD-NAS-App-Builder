@@ -10,7 +10,7 @@
 #  - Meilisearch's anonymous usage statistics are off
 #  - container logs are capped (Docker keeps them on the NAS's disk, forever otherwise)
 #
-# Its images are Linkwarden's (version pinned: LINKWARDEN_VERSION in .env), PostgreSQL 16's and Meilisearch's. Run it
+# Its images are Linkwarden's (pinned: version and digest), PostgreSQL 16's and Meilisearch's. Run it
 # from the folder holding this file and its .env (setup.sh puts both in /mnt/HD/HD_a2/Nas_Prog/_linkwarden).
 
 name: linkwarden
@@ -35,7 +35,7 @@ services:
 
   linkwarden:
     container_name: linkwarden
-    image: ghcr.io/linkwarden/linkwarden:${LINKWARDEN_VERSION}
+    image: ghcr.io/linkwarden/linkwarden:v2.17.0@sha256:7c11fde57d1a0c819b6de0079966eba3a33584d718464af7dacde22bd470ae46
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/postgres
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}

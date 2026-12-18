@@ -17,7 +17,7 @@ configure() {
 
     RESULT=0
     output="$(docker compose run --rm --no-deps -T --entrypoint python3 -v "${HOOKS}:/hooks:ro" \
-        -e DETECTOR -e REMOTE_DETECTOR -e ADMIN_PASSWORD -e FRIGATE_VERSION \
+        -e DETECTOR -e REMOTE_DETECTOR -e ADMIN_PASSWORD \
         frigate /hooks/configure.py "$1" 2>&1)" || RESULT=$?
     printf '%s\n' "${output}" | grep -v -e '^ *Container ' -e '^time=' -e '^\[+\]'
 }

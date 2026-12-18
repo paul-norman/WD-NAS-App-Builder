@@ -28,13 +28,13 @@ You need Docker with Docker Compose on the machine *(on a Pi: Raspberry Pi OS 64
    ```sh
    docker logs frigate-detector
    ```
-   It should end with `Frigate 0.18.2-... remote detector: hailo8l, 320x320, listening on port 5555`.
+   It should end with `Frigate 0.18.4-... remote detector: hailo8l, 320x320, listening on port 5555`.
 4. On the NAS, in the Store: **Frigate → Settings** *(or when installing)* - **Object detection: Another machine**, and **Remote detector address**: the machine's address and port, e.g. `192.168.1.50:5555`. Save: the recipe asks the server which model it runs, writes the matching settings into Frigate and restarts it - the Store's log shows `The remote detector at 192.168.1.50:5555: hailo8l`. *(By hand: set `DETECTOR=remote` and `REMOTE_DETECTOR=192.168.1.50:5555` in the NAS's `.env`, and run `setup.sh` again.)*
 5. In Frigate's **System metrics**, the detector `remote` shows its inference speed. The server's log says `Described the model to a Frigate` each time the NAS's settings are saved.
 
 ## Good to know
 
-- **The same Frigate version on both**: the server answers Frigate's `zmq` detector, which is recent and may change between versions. `compose.yaml` follows `FRIGATE_VERSION` *(0.18.2 by default)* - update the server when the NAS's recipe updates: set it in a `.env` next to `compose.yaml`, then `docker compose --profile hailo pull && docker compose --profile hailo up -d`.
+- **The same Frigate version on both**: the server answers Frigate's `zmq` detector, which is recent and may change between versions. `compose.yaml` follows `FRIGATE_VERSION` *(0.18.4 by default)* - update the server when the NAS's recipe updates: set it in a `.env` next to `compose.yaml`, then `docker compose --profile hailo pull && docker compose --profile hailo up -d`.
 - **If the server stops** *(or the machine is off)*, Frigate on the NAS carries on recording, but detects nothing - its log says the `zmq` requests time out - until the server's back. For a long outage, switch the recipe's Object detection to the NAS's processor.
 - **The port** *(5555)* is changed with `PORT` in the `.env` next to `compose.yaml`. It answers anything on your network that speaks Frigate's protocol, with no login - keep it on your home network, not forwarded from the internet. It only ever runs detections: frames in, boxes out.
 - **A model of your own** *(e.g. a YOLO model for the Hailo-8 or a PC's GPU)*: put it in `model_cache/`, and set `MODEL_JSON` to its model section, as JSON - e.g. `MODEL_JSON={"path": "/config/model_cache/yolov8s.hef", "width": 640, "height": 640, "input_tensor": "nhwc", "input_pixel_format": "rgb", "input_dtype": "int", "model_type": "yolo-generic", "labelmap_path": "/labelmap/coco-80.txt"}` in the `.env`, then save the NAS's recipe settings again so Frigate there matches.

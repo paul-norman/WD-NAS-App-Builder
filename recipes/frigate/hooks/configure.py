@@ -83,6 +83,22 @@ def describe_remote(address):
     return reply
 
 
+def frigate_version():
+    """
+    The version of the Frigate this runs in (its image).
+
+    :return: The version (e.g. 0.18.4), or "" if it can't be told
+    """
+    sys.path.insert(0, "/opt/frigate")
+
+    try:
+        from frigate.version import VERSION
+    except ImportError:
+        return ""
+
+    return VERSION.split("-")[0]
+
+
 def wanted_sections(detector, address):
     """
     The detectors and model sections Frigate's settings should have.
@@ -108,7 +124,7 @@ def wanted_sections(detector, address):
         f"The remote detector at {address}: {reply.get('detector', '?')}"
         f" (Frigate {reply.get('frigate', '?')})"
     )
-    mine = os.environ.get("FRIGATE_VERSION", "")
+    mine = frigate_version()
 
     if mine and reply.get("frigate", "").split("-")[0] != mine:
         print(

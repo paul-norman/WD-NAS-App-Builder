@@ -2,7 +2,7 @@
     "recipe_version": 1,
     "id":             "linkwarden",
     "name":           "Linkwarden",
-    "version":        "2.17.0-1",
+    "version":        "2.17.0-2",
     "summary":        "Bookmarks kept for good: each saved page archived as a screenshot, a PDF and a readable copy - with collections, tags, highlights and sharing",
     "description":    "description.md",
     "compose":        "compose.yaml",
@@ -38,8 +38,7 @@
         { "key": "MEILI_MASTER_KEY", "type": "secret", "generate": { "length": 32, "charset": "alnum" } },
         { "key": "DATA_LOCATION", "type": "hidden", "default": "{data}/data", "create": true },
         { "key": "PG_LOCATION", "type": "hidden", "default": "{data}/pgdata", "create": true },
-        { "key": "MEILI_LOCATION", "type": "hidden", "default": "{data}/meili_data", "create": true },
-        { "key": "LINKWARDEN_VERSION", "type": "hidden", "default": "v2.17.0" }
+        { "key": "MEILI_LOCATION", "type": "hidden", "default": "{data}/meili_data", "create": true }
     ],
     "hooks":     {
         "post_install": "hooks/post_install.sh",

@@ -8,7 +8,7 @@ It's a Docker recipe *(through the [Docker app](../../apps/docker/README.md); In
 
 | Container | What it is |
 |-----------|------------|
-| `linkwarden` | Linkwarden (`ghcr.io/linkwarden/linkwarden`, its version pinned in `.env`): its web interface, API and the worker that archives pages - published on the NAS itself only, `127.0.0.1:3003` *(port 3000 is the Grafana app's)* |
+| `linkwarden` | Linkwarden (`ghcr.io/linkwarden/linkwarden`, pinned by version and digest): its web interface, API and the worker that archives pages - published on the NAS itself only, `127.0.0.1:3003` *(port 3000 is the Grafana app's)* |
 | `linkwarden_postgres` | PostgreSQL 16 *(its own, not the PostgreSQL app's)* |
 | `linkwarden_meilisearch` | Meilisearch, its search *(its anonymous usage statistics off)* |
 
@@ -36,4 +36,4 @@ Linkwarden sends no analytics from a self-hosted install *(they need a PostHog k
 
 ## Updating
 
-The Store updates the recipe *(and so `LINKWARDEN_VERSION`)* with new Linkwarden releases. By hand: change `LINKWARDEN_VERSION` in `.env`, then `docker compose pull && docker compose up -d` in `Nas_Prog/_linkwarden`. Linkwarden updates its database itself when it starts.
+The Store updates the recipe with new Linkwarden releases. By hand: change the image in `compose.yaml`, then `docker compose pull && docker compose up -d` in `Nas_Prog/_linkwarden`. Linkwarden updates its database itself when it starts.

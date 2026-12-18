@@ -7,12 +7,12 @@
 #     docker compose --profile coral up -d       # A Coral USB accelerator plugged into this machine
 #
 # Then set the NAS's Frigate recipe to "Another machine", at this machine's address and port 5555.
-# Use the same Frigate version as the NAS (FRIGATE_VERSION).
+# Use the same Frigate version as the NAS (FRIGATE_VERSION, in a .env next to this file).
 
 name: frigate-detector
 
 x-detector: &detector
-  image: ghcr.io/blakeblackshear/frigate:${FRIGATE_VERSION:-0.18.2}
+  image: ghcr.io/blakeblackshear/frigate:${FRIGATE_VERSION:-0.18.4}
   restart: unless-stopped
   entrypoint: ['python3', '-u', '/server/detector_server.py']
   working_dir: /opt/frigate

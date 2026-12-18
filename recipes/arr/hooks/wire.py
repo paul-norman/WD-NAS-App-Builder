@@ -1799,6 +1799,20 @@ def recyclarr_config():
     return "\n".join(lines) + "\n"
 
 
+def recyclarr_ready():
+    """
+    Whether Recyclarr's server answers (its commands are run by it).
+
+    :return: Whether it does
+    """
+    code, _ = docker(
+        "exec", "recyclarr", "wget", "-q", "--spider",
+        "http://127.0.0.1:7983/livez",
+    )
+
+    return code == 0
+
+
 def recyclarr():
     """
     The quality profiles, synced now (Recyclarr then syncs them daily).
@@ -1833,7 +1847,11 @@ def recyclarr():
 
         return False
 
-    if not wait_for("Recyclarr", lambda: container_running("recyclarr")):
+    # Its server reads its settings when it starts, and it started before they
+    # were written (a first install)
+    docker("restart", "recyclarr")
+
+    if not wait_for("Recyclarr", recyclarr_ready):
         return False
 
     # The first time, it downloads the guides: a minute or two

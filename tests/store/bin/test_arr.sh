@@ -53,12 +53,13 @@ for a in "Sonarr 8989 v3 $SONARR_API_KEY tv" "Radarr 7878 v3 $RADARR_API_KEY mov
 
     for i in 0 1; do
         php -r '$d=json_decode(file_get_contents("/tmp/clients"),true); echo json_encode($d['$i']);' > /tmp/client
-        [ "$(arr $2 $3 $4 /downloadclient/test -X POST -d @/tmp/client -o /dev/null -w '%{http_code}')" = 200 ] || { ok=0; echo "  $1 client $i: $(arr $2 $3 $4 /downloadclient/test -X POST -d @/tmp/client | head -c 300)"; }
+        # (200, or 204 from Radarr 7; a connection that fails is 400)
+        arr $2 $3 $4 /downloadclient/test -X POST -d @/tmp/client -o /dev/null -w '%{http_code}' | grep -qE '^20[04]$' || { ok=0; echo "  $1 client $i: $(arr $2 $3 $4 /downloadclient/test -X POST -d @/tmp/client | head -c 300)"; }
     done
 
     clients=$(php -r 'echo implode("+", array_map(function($c){return $c["implementation"];}, json_decode(file_get_contents("/tmp/clients"),true)));')
     root=$(arr $2 $3 $4 /rootfolder | php -r '$d=json_decode(stream_get_contents(STDIN),true); echo $d[0]["path"]." ".json_encode($d[0]["accessible"]);')
-    login=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --data 'username=admin&password=Test-pass-123&rememberMe=on' "http://127.0.0.1:$2/login")
+    login=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --data 'username=admin&password=Test-pass-123' "http://127.0.0.1:$2/login")
     [ $ok = 1 ] && [ "$clients" = 'QBittorrent+Sabnzbd' ] && [ "$root" = "/data/media/$5 true" ] && [ "${login%% *}" = 302 ] && ! echo "$login" | grep -q loginFailed \
         && pass "$1: qBittorrent and SABnzbd connect, library /data/media/$5, its login page takes the password" || fail "$1: clients=$clients root=$root login=$login"
 done

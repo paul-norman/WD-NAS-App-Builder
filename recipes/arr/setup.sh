@@ -43,13 +43,15 @@ if [ ! -f "${PROJECT}/.env" ]; then
     password="$(random 'A-Za-z0-9' 16)"
     ( umask 077; sed -e "s/^ADMIN_PASSWORD=.*/ADMIN_PASSWORD=${password}/" "${RECIPE_PATH}/example.env" > "${PROJECT}/.env" )
 
-    for app in PROWLARR SONARR RADARR LIDARR BOOKSHELF; do
-        sed -i "s/^${app}_API_KEY=$/${app}_API_KEY=$(random 'a-f0-9' 32)/" "${PROJECT}/.env"
-    done
-
     echo "Created ${PROJECT}/.env - the password for every app is: ${password} (user admin)"
     new=1
 fi
+
+# The API keys: those not there yet (an .env made by an older version may lack a newer app's)
+for app in PROWLARR SONARR RADARR LIDARR BOOKSHELF RECYCLARR; do
+    grep -q "^${app}_API_KEY=" "${PROJECT}/.env" || echo "${app}_API_KEY=" >> "${PROJECT}/.env"
+    sed -i "s/^${app}_API_KEY=$/${app}_API_KEY=$(random 'a-f0-9' 32)/" "${PROJECT}/.env"
+done
 
 chmod 600 "${PROJECT}/.env"
 

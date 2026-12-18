@@ -2,7 +2,7 @@
     "recipe_version": 1,
     "id":             "frigate",
     "name":           "Frigate",
-    "version":        "0.18.2-1",
+    "version":        "0.18.4-1",
     "summary":        "Security cameras: records your IP cameras and spots people, cars and animals in them, all on the NAS",
     "description":    "description.md",
     "compose":        "compose.yaml",
@@ -61,15 +61,6 @@
             "type":     "timezone",
             "label":    "Time zone",
             "default":  "{nas:timezone}",
-            "advanced": true
-        },
-        {
-            "key":      "FRIGATE_VERSION",
-            "type":     "choice",
-            "label":    "Frigate version",
-            "help":     "The Frigate release to run. A remote detector should run the same version.",
-            "default":  "0.18.2",
-            "choices":  [{ "value": "0.18.2", "label": "Frigate 0.18.2" }],
             "advanced": true
         },
         { "key": "CONFIG_LOCATION", "type": "hidden", "default": "{data}/config", "create": true }

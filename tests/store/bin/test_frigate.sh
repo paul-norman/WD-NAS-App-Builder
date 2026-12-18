@@ -4,7 +4,7 @@
 # it runs, and used by Frigate over the network - and removal, keeping the recordings
 . /tbin/setup.sh
 REPO=https://repo.test:8443/store.json
-IMAGE=ghcr.io/blakeblackshear/frigate:0.18.2
+IMAGE=ghcr.io/blakeblackshear/frigate:0.18.4
 post add_repo -d url=$REPO -d confirm=1 >/dev/null
 mkdir -p $P/docker; printf 'Package:\t\t\tdocker\nVersion:\t\t\t29.9.3\nAddonShowName:\t\tDocker\n' > $P/docker/apkg.rc; sh /tbin/apkg_xml.sh
 mkdir -p $V/Cameras
@@ -12,7 +12,7 @@ python3 /tbin/repotool.py add-recipe /www/repo /tfix/frigate-small; post refresh
 D=$P/_frigate; R=$V/Cameras/Frigate; F=http://127.0.0.1:8971
 get details "&kind=recipes&repo=$REPO&id=frigate" >/dev/null
 echo "  problems: $(j '$d["problems"]')"; echo "  wizard: $(j 'implode(", ", array_map(function($f){return $f["key"].(empty($f["advanced"])?"":"(adv)")."=".json_encode($f["value"]);}, $d["wizard"]))' | cut -c1-400)"
-ANS='{"RECORDINGS":"'$R'","DETECTOR":"cpu","REMOTE_DETECTOR":"","ADMIN_PASSWORD":"Test-pass-123","TZ":"Europe/London","FRIGATE_VERSION":"0.18.2"}'
+ANS='{"RECORDINGS":"'$R'","DETECTOR":"cpu","REMOTE_DETECTOR":"","ADMIN_PASSWORD":"Test-pass-123","TZ":"Europe/London"}'
 post start -d job=recipe_install -d repo=$REPO -d id=frigate --data-urlencode "answers=$ANS" >/dev/null; job_wait
 get job >/dev/null; j '$d["log"]' | tr '\\' '\n' | grep -E "^n?(Ports|Wrote|Object|Restarting|Setting|Frigate's)" | sed 's/^n//; s/^/  /' | cut -c1-160
 [ "$JOB_STATE" = '"done"' ] && pass "Frigate installed through the Store: $JOB_MSG" || { fail "install: $JOB_STATE $JOB_MSG"; j '$d["log"]' | tr '\\' '\n' | tail -30; }
@@ -60,11 +60,11 @@ docker run -d --name frigate-detector-test -p 15555:5555 -e DETECTOR=cpu -w /opt
     -v $PROJ/recipes/frigate/remote-detector/detector_server.py:/server/detector_server.py:ro $IMAGE -u /server/detector_server.py >/dev/null
 HOST=$(python3 -c 'import socket; s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.connect(("1.1.1.1", 53)); print(s.getsockname()[0])')
 sleep 5
-CHG='{"RECORDINGS":"'$R'","DETECTOR":"remote","REMOTE_DETECTOR":"'$HOST':15999","TZ":"Europe/London","FRIGATE_VERSION":"0.18.2"}'
+CHG='{"RECORDINGS":"'$R'","DETECTOR":"remote","REMOTE_DETECTOR":"'$HOST':15999","TZ":"Europe/London"}'
 post start -d job=recipe_change -d id=frigate --data-urlencode "answers=$CHG" >/dev/null; job_wait
 get job >/dev/null; j '$d["log"]' | grep -q "didn't answer" && grep -q '^    type: cpu' $D/config/config.yml \
     && pass "a detector that doesn't answer (port 15999): said so, settings left as they were ($JOB_STATE)" || fail "no answer: $JOB_STATE $(j '$d["log"]' | tr '\\' '\n' | tail -8)"
-CHG='{"RECORDINGS":"'$R'","DETECTOR":"remote","REMOTE_DETECTOR":"'$HOST':15555","TZ":"Europe/London","FRIGATE_VERSION":"0.18.2"}'
+CHG='{"RECORDINGS":"'$R'","DETECTOR":"remote","REMOTE_DETECTOR":"'$HOST':15555","TZ":"Europe/London"}'
 post start -d job=recipe_change -d id=frigate --data-urlencode "answers=$CHG" >/dev/null; job_wait
 get job >/dev/null; j '$d["log"]' | tr '\\' '\n' | grep -E '^n?(The remote|Object|Restarting|Note)' | sed 's/^n//; s/^/  /' | cut -c1-160
 [ "$JOB_STATE" = '"done"' ] && grep -q "endpoint: tcp://$HOST:15555" $D/config/config.yml && grep -q '^    type: zmq' $D/config/config.yml \
