@@ -472,6 +472,42 @@ function store_repo_json_url(string $url): string
 }
 
 /**
+ * A GitHub raw file's address at its branch's newest commit. GitHub serves a branch's raw files from a cache for up to 5
+ * minutes after they change (whatever the request says), so a new release would be missed until then; a commit's files
+ * never change, and which commit is the newest (as git itself asks) isn't cached.
+ *
+ * @param string $json_url The file's address, from store_repo_json_url()
+ * @param string $dir      A folder for the download
+ *
+ * @return string The address at the commit - or as it was, if it isn't on GitHub or the commit can't be told
+ */
+function store_newest_url(string $json_url, string $dir): string
+{
+    if (!preg_match('#^https://raw\.githubusercontent\.com/([^/]+/[^/]+)/(.+)/store\.json$#', $json_url, $m)) {
+        return $json_url;
+    }
+
+    $file  = $dir.'/refs';
+    $error = store_download("https://github.com/{$m[1]}.git/info/refs?service=git-upload-pack", $file, 8 << 20, 20);
+
+    if ($error !== '') {
+        return $json_url;
+    }
+
+    $refs = (string)file_get_contents($file);
+    $name = $m[2] === 'HEAD' ? 'HEAD' : 'refs/heads/'.$m[2];
+
+    unlink($file);
+
+    // Each line: its length (4 hex digits), the commit, a space and the name (the first one's followed by a NUL)
+    if (!preg_match('#[0-9a-f]{4}([0-9a-f]{40}) '.preg_quote($name, '#').'[\x00\n]#', $refs, $commit)) {
+        return $json_url;
+    }
+
+    return "https://raw.githubusercontent.com/{$m[1]}/{$commit[1]}/store.json";
+}
+
+/**
  * The repositories added - the default one first, unless it was removed.
  *
  * @return list<array{ url: string, key: string|null, added: string }> The repositories, each with its signing key (null
@@ -549,7 +585,12 @@ function store_fetch_repo(string $url, ?string $pinned_key): array
 
     store_mkdir($temp);
 
-    $result = store_fetch_repo_into($json_url, $pinned_key, $temp);
+    $newest = store_newest_url($json_url, $temp);
+    $result = store_fetch_repo_into($newest, $pinned_key, $temp);
+
+    if (!$result['ok'] && $newest !== $json_url && strpos($result['error'], 'Download failed') === 0) {
+        $result = store_fetch_repo_into($json_url, $pinned_key, $temp);
+    }
 
     if ($result['ok']) {
         $cache = store_repo_cache($url);

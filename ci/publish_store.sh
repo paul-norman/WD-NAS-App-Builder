@@ -1,6 +1,6 @@
 #!/bin/bash
-# Builds store.json for the commit CI is on (see README.md), signs it and commits it (with store.json.sig) to main, if
-# anything in it changed besides the commit it points to:
+# Builds store.json for the commit CI is on (see README.md) - or for a newer one already published - signs it and commits
+# it (with store.json.sig) to main, if anything in it changed besides the commit it points to:
 #
 #     ci/publish_store.sh <signing key>
 #
@@ -21,6 +21,17 @@ mkdir -p "${TEMP}"
 # The store.json on main now (not this commit's: a later run may have published since)
 git fetch -q origin main || exit 1
 git show origin/main:store.json > "${TEMP}/previous.json" 2>/dev/null || rm -f "${TEMP}/previous.json"
+
+# A run on a newer commit may have published first (e.g. two pushes close together, the first one's tests the slower):
+# store.json is then built from that commit - from this one, it would offer the older versions again. What this run
+# released is still picked up (the newer run couldn't list it yet)
+PUBLISHED="$(sed -n 's#^ *"base_url": *"https://.*/\([0-9a-f]\{40\}\)/".*#\1#p' "${TEMP}/previous.json" 2>/dev/null | head -n 1)"
+
+if [ -n "${PUBLISHED}" ] && [ "${PUBLISHED}" != "${SHA}" ] && git merge-base --is-ancestor "${SHA}" "${PUBLISHED}" 2>/dev/null; then
+    echo "store.json: ${PUBLISHED:0:12} is newer than ${SHA:0:12}, and published already - built from it"
+    git checkout -q --detach "${PUBLISHED}" || exit 1
+    SHA="${PUBLISHED}"
+fi
 
 python3 ci/release.py index --output "${TEMP}/released.json" || exit 1
 python3 store/tools/build_store.py --output "${TEMP}/store.json" \
