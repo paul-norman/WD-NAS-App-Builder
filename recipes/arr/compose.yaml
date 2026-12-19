@@ -70,7 +70,7 @@ services:
   sonarr:
     <<: [*common, *nas]
     container_name: sonarr
-    image: lscr.io/linuxserver/sonarr:4.0.20@sha256:b1741c12b620ed9345bafd5b0266c28ac8c44b46a3ee8548ab0f15c501d54156
+    image: lscr.io/linuxserver/sonarr:4.0.20@sha256:cc6192b35a9e29b784f7ea5f5d0aed048efbecc31289283c502814c51cb56ec7
     environment:
       <<: *linuxserver
       SONARR__AUTH__APIKEY: ${SONARR_API_KEY}
@@ -179,7 +179,7 @@ services:
     <<: *common
     container_name: recyclarr
     profiles: ['${RECYCLARR:-off}']
-    image: ghcr.io/recyclarr/recyclarr:9.1.0@sha256:65ddc1e37d3c85c19ac2fc0aacffe02595c805264014754060c418c1bf431691
+    image: ghcr.io/recyclarr/recyclarr:9.2.0@sha256:943f593c32a28ef808a29e376adee475ec3fd17bfa85289285e3c5c18a4a1d9b
     user: '${PUID}:${PGID}'
     environment:
       TZ: ${TZ}
