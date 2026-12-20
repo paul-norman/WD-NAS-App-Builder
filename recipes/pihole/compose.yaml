@@ -16,7 +16,7 @@ name: pihole
 services:
   pihole:
     container_name: pihole
-    image: pihole/pihole:2026.11.0@sha256:66c798d79a95c2691f280329c3611dba1746117c61c9f331907ca35a06a52778
+    image: pihole/pihole:2026.12.0@sha256:dfc42061ef48df869b8ac128ff7a5d4af021d113419ac1458995f100f870d026
     ports:
       # DNS, for the home network's devices (the Docker app passes them on with their own addresses, which Pi-hole shows)
       - '53:53/tcp'
