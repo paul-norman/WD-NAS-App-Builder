@@ -99,6 +99,10 @@ setup() {
     chown -R "$1:$2" "${CONFIG_DIR}" "${METADATA_DIR}"
     chmod 700 "${CONFIG_DIR}" "${METADATA_DIR}"
 
+    # Its web interface rewrites its own files at every start (the address path it's served at) and keeps its cache
+    # there: they're its user's (the app's folder is replaced at each update, so this is redone then)
+    [ -d "${BIN}/app/client-react" ] && chown -R "$1:$2" "${BIN}/app/client-react"
+
     if [ ! -f "${SETTINGS_FILE}" ]; then
         printf 'LISTEN=all\n' > "${SETTINGS_FILE}"
     fi
@@ -120,7 +124,8 @@ launch() {
 
     # Its binaries are the app's: no checks for, or downloads of, its own
     ( exec env NODE_ENV=production PORT=${PORT} HOST="$3" CONFIG_PATH="${CONFIG_DIR}" METADATA_PATH="${METADATA_DIR}" \
-        SOURCE=debian SKIP_BINARIES_CHECK=1 FFMPEG_PATH="${BIN}/ffmpeg" FFPROBE_PATH="${BIN}/ffprobe" \
+        SOURCE=debian REACT_CLIENT_PATH="${BIN}/app/client-react" NEXT_TELEMETRY_DISABLED=1 SKIP_BINARIES_CHECK=1 \
+        FFMPEG_PATH="${BIN}/ffmpeg" FFPROBE_PATH="${BIN}/ffprobe" \
         NUSQLITE3_PATH="${BIN}/libnusqlite3.so" TZ="$(cat /etc/TZ 2>/dev/null)" SSRF_REQUEST_FILTER_WHITELIST="${allowed}" \
         "${BIN}/abs_runas" "$1" "$2" "${BIN}/node/bin/node" dist-server/index.js ) >> "${ABS_LOG}" 2>&1 &
     echo $! > "${PID_FILE}"

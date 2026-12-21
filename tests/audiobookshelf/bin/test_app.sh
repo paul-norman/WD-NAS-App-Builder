@@ -29,6 +29,15 @@ TOKEN=$(login "$PW" | j '$d["user"]["accessToken"]' | tr -d '"')
 [ -n "$TOKEN" ] && [ "$TOKEN" != null ] && pass 'root logs in with it' || fail 'login'
 [ "$(code -X POST -H 'Content-Type: application/json' -d '{"username":"root","password":""}' $U/login)" = 401 ] && pass 'an empty password refused' || fail 'empty password'
 
+echo '== its web interface (the React client)'
+[ "$(stat -c '%U' $A/binaries/app/client-react/.next/BUILD_ID)" = audiobookshelf ] && pass "the client's files its user's (it rewrites them at start)" \
+    || fail "client owner: $(ls -la $A/binaries/app/client-react/.next | head -5)"
+PAGE=$(curl -sL $U/audiobookshelf/login)
+echo "$PAGE" | grep -q '/audiobookshelf/_next/' && ! echo "$PAGE" | grep -q '__ABS_BASE_PATH__' \
+    && pass 'the login page served, at /audiobookshelf' || fail "page: $(echo "$PAGE" | cut -c1-300)"
+ASSET=$(echo "$PAGE" | grep -o '/audiobookshelf/_next/static/[^"]*\.js' | head -n 1)
+[ -n "$ASSET" ] && [ "$(code $U$ASSET)" = 200 ] && pass "its scripts load ($ASSET)" || fail "asset: '$ASSET' $(code $U$ASSET)"
+
 echo '== a library'
 L=$(api POST /api/libraries -d "{\"name\":\"Audiobooks\",\"folders\":[{\"fullPath\":\"$P/Audiobooks\"}],\"mediaType\":\"book\"}" | j '$d["id"]' | tr -d '"')
 api POST /api/libraries/$L/scan > /dev/null

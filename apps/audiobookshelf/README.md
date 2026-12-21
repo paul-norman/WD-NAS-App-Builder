@@ -9,7 +9,8 @@
 - **ffmpeg** *(static, built for the app: every audio format, AAC for its streams and M4B files, WebP for its covers, HTTPS for podcast episodes)* and SQLite's Unicode extension *(nunicode: searches ignore accents, e.g. "cafe" finds "Café")* come with the app. Audiobookshelf's own check for (and download of) these is turned off.
 - **Podcast feeds** on your own network *(e.g. a podcast server of your own)* must be listed on the management page: Audiobookshelf refuses private addresses otherwise, so that a feed can't reach the NAS's own services. Feeds on the internet always work.
 - Its data is kept next to the app, e.g. `/mnt/HD/HD_a2/Nas_Prog/_audiobookshelf`, and survives reinstalls and removal: `config/` *(its database)*, `metadata/` *(covers, cache, its own logs and the database backups it makes every night)*, the root password and the page's settings *(root only)*, and `audiobookshelf.log` *(kept under 5MB)*. The audiobooks and podcasts stay where they are.
-- It's built from Audiobookshelf's source release *(prepared by `static/audiobookshelf`, with its own Node.js - its SQLite module is compiled for one Node version)*. Audiobookshelf doesn't update itself: updates come with new versions of the app, and the NAS shows an alert when a new release is out, checked weekly.
+- Its server is built from Audiobookshelf's source release *(prepared by `static/audiobookshelf`, with its own Node.js - its SQLite module is compiled for one Node version)*; its web interface is the ready-built [React client](https://github.com/audiobookshelf/audiobookshelf-client-react) release that server version pins. The web interface rewrites its own files when it starts, so they belong to the `audiobookshelf` user. Audiobookshelf doesn't update itself: updates come with new versions of the app, and the NAS shows an alert when a new release is out, checked weekly.
+- Since Audiobookshelf 3.0, the old API tokens that never expired no longer work: other apps or scripts that used one need to log in again, or use an API key made in Audiobookshelf's settings.
 
 ## Management page
 
@@ -23,6 +24,6 @@ From the project root directory:
 ./build.sh audiobookshelf
 ```
 
-This first runs `static/audiobookshelf` *(once per version)*, which builds Audiobookshelf's web interface and server from its source, installs its packages on the NAS's Debian version, and builds ffmpeg. The WD bin files will be created in `packages/audiobookshelf/`. To update, change the version in `apkg.rc` and `static/audiobookshelf/build.sh` *(with the new source's checksum)*. Tests: [`tests/audiobookshelf`](../../tests/audiobookshelf/README.md).
+This first runs `static/audiobookshelf` *(once per version)*, which builds Audiobookshelf's server from its source, downloads its web interface (the React client release it pins), installs its packages on the NAS's Debian version, and builds ffmpeg. The WD bin files will be created in `packages/audiobookshelf/`. To update, change the version in `apkg.rc` and `static/audiobookshelf/build.sh` *(with the new source's checksum - and, if the new version pins another React client release in its `package.json`'s `clientReactRelease`, `CLIENT_VERSION` and `CLIENT_SHA256`: the build stops until they match)*. Tests: [`tests/audiobookshelf`](../../tests/audiobookshelf/README.md).
 
 If you don't have docker installed, see the [guide](../../docker/README.md) in the `docker` directory. If you're on Windows 10 or 11, see the [Windows guide](../../docker/WINDOWS.md) for WSL / docker installation.

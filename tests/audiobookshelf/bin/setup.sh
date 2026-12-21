@@ -1,6 +1,6 @@
 #!/bin/sh
 # Shared by the tests: a stand-in for the NAS - the app's files where the NAS installs it (when given in /app; its
-# binaries are mounted at binaries/), BusyBox's user tools (the image's own BusyBox has no adduser), WD's shares (0777,
+# binaries, mounted at /static, copied to binaries/ - its web interface writes into its own files, as on the NAS), BusyBox's user tools (the image's own BusyBox has no adduser), WD's shares (0777,
 # root's, and the share group every NAS user is in), and something to listen to, made with the app's own ffmpeg: an
 # audiobook (two tagged MP3 chapters with a cover), another with an accented title, and a podcast feed with one episode,
 # served on port 8099
@@ -15,6 +15,7 @@ mkdir -p /mnt/HD/HD_a2/Nas_Prog "$BOOK" "$P/Audiobooks/Test Author/Café Stories
 chmod 777 /mnt/HD/HD_a2/Nas_Prog $P
 [ -d /app ] && mkdir -p /mnt/HD/HD_a2/Nas_Prog/audiobookshelf && cp -r /app/. /mnt/HD/HD_a2/Nas_Prog/audiobookshelf/
 B=/mnt/HD/HD_a2/Nas_Prog/audiobookshelf/binaries
+[ -d /static ] && mkdir -p $B && cp -a /static/. $B/
 
 if [ -x $B/ffmpeg ]; then
     python3 - <<'PY'
