@@ -16,7 +16,7 @@ set -o pipefail
 set -x
 
 # Must match the image tag (and the ARM build's version) in amd64.Dockerfile
-VERSION=1.37.5
+VERSION=1.38.0
 # The web vault in that image (vault_version in Vaultwarden's docker/DockerSettings.yaml at its tag): checked below, and
 # used for its source (ci/sources/vaultwarden.conf). The same for both architectures
 WEB_VAULT_VERSION=2026.10.1
