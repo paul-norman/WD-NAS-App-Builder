@@ -20,11 +20,13 @@
 # ----------------------------------------------------------------------------
 # Removes all the app completely.
 #  - Audiobookshelf's database, covers, its own backups, settings and root password are kept in the persistent path
-#    (Nas_Prog/_audiobookshelf)
+#    (Nas_Prog/_audiobookshelf); the copy of its web interface there is removed
 # ----------------------------------------------------------------------------
 
 log "Removing all files from: ${APP_PATH}"
 rm -rf "${APP_PATH}"
+# Its web interface's copy in the data folder is the app's own (copied again at the next start)
+rm -rf "${APP_PERSISTENT_DATA_PATH}/client-react"
 
 # Without the app's folder, the Nginx app no longer offers Audiobookshelf's site: rewrite its sites (back by itself on a
 # reinstall)

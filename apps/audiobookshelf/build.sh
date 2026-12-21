@@ -13,7 +13,8 @@ for ARCH in "${!MODELS[@]}"; do
     # Prepared for exactly this app's version
     STATIC_PATH="${REPO_PATH}/packages/static/${APP_NAME}/${APP_UPSTREAM_VERSION}/${ARCH}"
 
-    for file in node/bin/node app/dist-server/index.js ffmpeg ffprobe libnusqlite3.so abs_runas; do
+    for file in node/bin/node app/dist-server/index.js app/client-react/.next/BUILD_ID ffmpeg ffprobe libnusqlite3.so \
+        abs_runas; do
         if [ ! -e "${STATIC_PATH}/${file}" ]; then
             abort "${file} not found in: ${STATIC_PATH} (set VERSION=${APP_UPSTREAM_VERSION} in static/${APP_NAME}/build.sh and run: ./build_static.sh ${APP_NAME} ${ARCH})"
         fi

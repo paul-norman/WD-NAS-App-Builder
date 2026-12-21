@@ -25,6 +25,7 @@ PATH="${PATH}:/usr/bin:/usr/local/bin"
 BIN="${APP_PATH}/binaries"
 CONFIG_DIR="${DATA_PATH}/config"
 METADATA_DIR="${DATA_PATH}/metadata"
+CLIENT_DIR="${DATA_PATH}/client-react"
 SETTINGS_FILE="${DATA_PATH}/settings"
 PASSWORD_FILE="${DATA_PATH}/root_password"
 ABS_LOG="${DATA_PATH}/audiobookshelf.log"
@@ -99,6 +100,16 @@ setup() {
     chown -R "$1:$2" "${CONFIG_DIR}" "${METADATA_DIR}"
     chmod 700 "${CONFIG_DIR}" "${METADATA_DIR}"
 
+    # Its web interface rewrites its own files at every start (the address path it's served at) and keeps its cache
+    # there: it runs from its user's copy in the data folder, so the app's own files stay root's. Copied afresh when the
+    # app brings another build of it (an update)
+    if [ -f "${BIN}/app/client-react/.next/BUILD_ID" ] \
+        && ! cmp -s "${BIN}/app/client-react/.next/BUILD_ID" "${CLIENT_DIR}/.next/BUILD_ID"; then
+        rm -rf "${CLIENT_DIR}"
+        cp -a "${BIN}/app/client-react" "${CLIENT_DIR}"
+        chown -R "$1:$2" "${CLIENT_DIR}"
+    fi
+
     if [ ! -f "${SETTINGS_FILE}" ]; then
         printf 'LISTEN=all\n' > "${SETTINGS_FILE}"
     fi
@@ -120,7 +131,8 @@ launch() {
 
     # Its binaries are the app's: no checks for, or downloads of, its own
     ( exec env NODE_ENV=production PORT=${PORT} HOST="$3" CONFIG_PATH="${CONFIG_DIR}" METADATA_PATH="${METADATA_DIR}" \
-        SOURCE=debian SKIP_BINARIES_CHECK=1 FFMPEG_PATH="${BIN}/ffmpeg" FFPROBE_PATH="${BIN}/ffprobe" \
+        SOURCE=debian REACT_CLIENT_PATH="${CLIENT_DIR}" NEXT_TELEMETRY_DISABLED=1 SKIP_BINARIES_CHECK=1 \
+        FFMPEG_PATH="${BIN}/ffmpeg" FFPROBE_PATH="${BIN}/ffprobe" \
         NUSQLITE3_PATH="${BIN}/libnusqlite3.so" TZ="$(cat /etc/TZ 2>/dev/null)" SSRF_REQUEST_FILTER_WHITELIST="${allowed}" \
         "${BIN}/abs_runas" "$1" "$2" "${BIN}/node/bin/node" dist-server/index.js ) >> "${ABS_LOG}" 2>&1 &
     echo $! > "${PID_FILE}"

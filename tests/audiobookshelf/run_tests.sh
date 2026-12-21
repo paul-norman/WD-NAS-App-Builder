@@ -72,7 +72,7 @@ for test in ${TESTS}; do
         if [ "${test}" = package ]; then
             mounts+=(-v "${PACKAGE}:/pkg/package.tar.gz:ro")
         else
-            mounts+=(-v "${WORK}/app:/app:ro" -v "${STATIC}:/mnt/HD/HD_a2/Nas_Prog/audiobookshelf/binaries:ro")
+            mounts+=(-v "${WORK}/app:/app:ro" -v "${STATIC}:/static:ro")
         fi
         docker run --rm "${mounts[@]}" "nas-test-php${version}" sh "/t/bin/test_${test}.sh" > "${log}" 2>&1 || true
         grep -E '^(PASS|FAIL)' "${log}" | cut -c1-160 || true
