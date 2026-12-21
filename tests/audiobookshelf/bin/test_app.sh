@@ -30,8 +30,9 @@ TOKEN=$(login "$PW" | j '$d["user"]["accessToken"]' | tr -d '"')
 [ "$(code -X POST -H 'Content-Type: application/json' -d '{"username":"root","password":""}' $U/login)" = 401 ] && pass 'an empty password refused' || fail 'empty password'
 
 echo '== its web interface (the React client)'
-[ "$(stat -c '%U' $A/binaries/app/client-react/.next/BUILD_ID)" = audiobookshelf ] && pass "the client's files its user's (it rewrites them at start)" \
-    || fail "client owner: $(ls -la $A/binaries/app/client-react/.next | head -5)"
+[ "$(stat -c '%U' $D/client-react/.next/BUILD_ID)" = audiobookshelf ] && [ -z "$(find $A/binaries/app ! -user root | head -n 1)" ] \
+    && pass "it runs from its user's copy of the client (it rewrites it at start); the app's own stays root's" \
+    || fail "client owner: $(ls -la $D/client-react/.next 2>&1 | head -5) $(find $A/binaries/app ! -user root | head -n 3)"
 PAGE=$(curl -sL $U/audiobookshelf/login)
 echo "$PAGE" | grep -q '/audiobookshelf/_next/' && ! echo "$PAGE" | grep -q '__ABS_BASE_PATH__' \
     && pass 'the login page served, at /audiobookshelf' || fail "page: $(echo "$PAGE" | cut -c1-300)"

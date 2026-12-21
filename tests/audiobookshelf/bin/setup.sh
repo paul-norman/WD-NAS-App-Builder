@@ -15,7 +15,7 @@ mkdir -p /mnt/HD/HD_a2/Nas_Prog "$BOOK" "$P/Audiobooks/Test Author/Café Stories
 chmod 777 /mnt/HD/HD_a2/Nas_Prog $P
 [ -d /app ] && mkdir -p /mnt/HD/HD_a2/Nas_Prog/audiobookshelf && cp -r /app/. /mnt/HD/HD_a2/Nas_Prog/audiobookshelf/
 B=/mnt/HD/HD_a2/Nas_Prog/audiobookshelf/binaries
-[ -d /static ] && mkdir -p $B && cp -a /static/. $B/
+[ -d /static ] && mkdir -p $B && cp -R /static/. $B/
 
 if [ -x $B/ffmpeg ]; then
     python3 - <<'PY'
