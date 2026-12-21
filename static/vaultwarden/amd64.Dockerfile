@@ -1,16 +1,16 @@
 # Vaultwarden publishes no standalone programs, only images: its official Alpine image holds one static program and the
 # web vault, which build.sh copies out. Pinned by digest - keep the tag in step with VERSION in build.sh
-FROM vaultwarden/server:1.37.5-alpine@sha256:bbe684a02d6b0db54256ff88eac9754f4519284a7b26314afc241fd7d0918191 AS vaultwarden
+FROM vaultwarden/server:1.38.0-alpine@sha256:2a74f1a9c84a5c51a516e506628b0ceadc4b86d59612857a724f4a0f91aa9707 AS vaultwarden
 
 # The ARM models: Vaultwarden's own ARMv7 program is laid out for 4KB memory pages, and their kernels use larger ones
 # (it wouldn't start), so it's built from the same release's source (SHA256 pinned here) - in the toolchain image its own
 # Alpine images are built with (Rust, musl, and static OpenSSL, SQLite, PostgreSQL and MySQL client libraries), with
 # the same features, linked for 64KB pages. Keep the version and the toolchain (Vaultwarden's rust-toolchain.toml) in
 # step with build.sh
-FROM ghcr.io/blackdex/rust-musl:armv7-musleabihf-stable-1.99.1@sha256:431ef6d8f87f8888c4c0787ee547de702b6d729acaf14c15705b640e6512da8a AS vaultwarden_armhf
+FROM ghcr.io/blackdex/rust-musl:armv7-musleabihf-stable-1.100.1@sha256:3fc910f8e974340ef715c5adbbdb2f26fdca294c56d5e8cc012f5ca68e553e00 AS vaultwarden_armhf
 
-ARG VW_VERSION=1.37.5
-ARG VW_SOURCE_SHA256=6be37dcc95b91a058ecbe614f1a7acff68ca8d23dc2c016cec18517c7173e4cc
+ARG VW_VERSION=1.38.0
+ARG VW_SOURCE_SHA256=0a619473e7b66bad9e8c6005a55591a2cd99de21b88fe586b60dd473e46b8c92
 
 RUN curl --retry 6 --retry-all-errors -fsSL -o /vaultwarden.tar.gz \
         "https://github.com/dani-garcia/vaultwarden/archive/refs/tags/${VW_VERSION}.tar.gz" && \

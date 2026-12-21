@@ -19,7 +19,7 @@ set -x
 VERSION=1.38.0
 # The web vault in that image (vault_version in Vaultwarden's docker/DockerSettings.yaml at its tag): checked below, and
 # used for its source (ci/sources/vaultwarden.conf). The same for both architectures
-WEB_VAULT_VERSION=2026.10.1
+WEB_VAULT_VERSION=2026.11.5
 SQLITE_VERSION=3540100
 SQLITE_YEAR=2026
 # SQLite publishes SHA3-256 hashes: 92281c86e2957f9b9305890f9ac04204caa7b677cc868dc326d942689df28e30 - checked to match
