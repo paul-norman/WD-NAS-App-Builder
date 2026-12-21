@@ -12,10 +12,10 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=2.1.0
+VERSION=2.1.1
 # Each architecture's release (GitHub's digest of each file, on the release page)
-FILEBROWSER_SHA256=d63373fdb96c0b466f28a06a87bf4694c78c59cbe1830f8b36b091c9e367687a
-FILEBROWSER_ARMHF_SHA256=c60bab6260aa324070f70d4c8d6c6f6e50faa402b32dca82aa8eedc374a040e0
+FILEBROWSER_SHA256=f284e06101bfe2bc8f3a84baf4b51e7d7cb6cbe5ae606dcfb824871a6645b881
+FILEBROWSER_ARMHF_SHA256=2ea05795cccc16865b11559d9fb2f588295acb309e84a0eeb8f8d1e239b6e294
 # The architectures built (each into packages/static/filebrowser/<version>/<arch>)
 ARCHES='amd64 armhf'
 

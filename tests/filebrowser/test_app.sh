@@ -63,10 +63,10 @@ grep -q 'proxy_pass *http://127.0.0.1:8110' $P/_nginx/sites/60-app-filebrowser.c
 echo '== its page'
 page_up filebrowser
 ST=$(get status)
-[ "$(echo "$ST" | j '$d["running"] && $d["answering"] && $d["admin"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"2.1.0"' ] \
+[ "$(echo "$ST" | j '$d["running"] && $d["answering"] && $d["admin"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"2.1.1"' ] \
     && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://filebrowser.$DOMAIN/\"" ] && [ "$(echo "$ST" | j '$d["listen"]')" = '"local"' ] \
     && [ "$(echo "$ST" | j '$d["folders"][0]["name"]." ".$d["folders"][0]["can"]')" = '"Public write"' ] \
-    && pass 'status: running, 2.1.0, its site, only through Nginx, Public (writable)' || fail "status: $(echo "$ST" | head -c 500)"
+    && pass 'status: running, 2.1.1, its site, only through Nginx, Public (writable)' || fail "status: $(echo "$ST" | head -c 500)"
 [ "$(post password -d show=1 | j '$d["password"]')" = "\"$PW\"" ] && pass 'the page shows the admin password' || fail 'password not shown'
 NEW='a new pass phrase £9'
 R=$(post new_password -d confirm=1 --data-urlencode "password=$NEW")
