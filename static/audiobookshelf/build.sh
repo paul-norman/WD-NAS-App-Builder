@@ -12,8 +12,8 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=2.39.0
-ABS_SHA256=c9fdeb5936cf1cc40f62f5372ecd3cec6ebd6214c18948136487fea5d5e42c40
+VERSION=3.0.0
+ABS_SHA256=ff99b6d47b8c2323ecb3f2dad31e0e1357c23b27d26c19c66eae41bbc2751852
 NODE_VERSION=24.22.2
 NODE_SHA256=48cc0e21e048790e54c0cf5749c2725005313d652651c40b7a21feb9697aaf75
 # The version Audiobookshelf expects, glibc build
