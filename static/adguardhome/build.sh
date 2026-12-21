@@ -13,10 +13,10 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=1.0.2
+VERSION=1.0.3
 # As its release publishes them
-ADGUARDHOME_SHA256=65272303eebdbf85f12a752e3c6e779c2761aa77f98ee03f9ff20134314fec2c
-ADGUARDHOME_ARMHF_SHA256=4b201f55f605b628f0e6a0d212fdafe34bc4fcf1a366fd67820a7c1823e331d2
+ADGUARDHOME_SHA256=a0c599480f511178abec1fe1c05a7a7656a9772611618f1968243bd62ccabd2e
+ADGUARDHOME_ARMHF_SHA256=08616f8bc62a696c9b7fc0514a217fbdfcf6114c194f7e6ce2e009c2367e37b7
 # The architectures built (each into packages/static/adguardhome/<version>/<arch>)
 ARCHES='amd64 armhf'
 
