@@ -1,5 +1,5 @@
-# Immich on a WD My Cloud NAS (OS5, Intel models) - based on Immich's own docker-compose.yml for v4.0.0:
-#     https://github.com/immich-app/immich/releases/download/v4.0.0/docker-compose.yml
+# Immich on a WD My Cloud NAS (OS5, Intel models) - based on Immich's own docker-compose.yml for v4.0.1:
+#     https://github.com/immich-app/immich/releases/download/v4.0.1/docker-compose.yml
 #
 # Changes from Immich's file (see README.md):
 #  - the time zone comes from TZ in .env (no /etc/localtime mount - a missing file there would become a folder)
