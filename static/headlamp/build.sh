@@ -9,7 +9,7 @@ set -o pipefail
 set -x
 
 # Must match the image tag in amd64.Dockerfile
-VERSION=0.46.0
+VERSION=0.47.0
 
 ARCH=$(uname -m)
 
