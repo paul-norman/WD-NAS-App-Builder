@@ -2,7 +2,7 @@
     "recipe_version": 1,
     "id":             "arr",
     "name":           "Arr stack",
-    "version":        "2026.12.19-1",
+    "version":        "2026.12.22-1",
     "summary":        "Request films and TV, and have them found, downloaded and filed into your Jellyfin or Plex library - all connected for you",
     "description":    "description.md",
     "compose":        "compose.yaml",

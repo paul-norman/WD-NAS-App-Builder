@@ -42,7 +42,7 @@ services:
   qbittorrent:
     <<: *common
     container_name: qbittorrent
-    image: lscr.io/linuxserver/qbittorrent:5.3.1@sha256:28815c59056685ecaa8a5daa56c632912093f834268f29763bb51c48600167fc
+    image: lscr.io/linuxserver/qbittorrent:5.3.1@sha256:af8cc154ff9011302b023e3e9b62366e6c5abaadacb9cbb18b8c346a2802835e
     environment:
       <<: *linuxserver
       WEBUI_PORT: 8090
@@ -58,7 +58,7 @@ services:
   prowlarr:
     <<: [*common, *nas]
     container_name: prowlarr
-    image: lscr.io/linuxserver/prowlarr:3.1.0@sha256:1aa1afd6c10534389d0659d61108d9a5a983dff0e7e03e39c93b53a64c2df0e0
+    image: lscr.io/linuxserver/prowlarr:3.2.1@sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f
     environment:
       <<: *linuxserver
       PROWLARR__AUTH__APIKEY: ${PROWLARR_API_KEY}
