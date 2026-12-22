@@ -1,5 +1,5 @@
-# Linkwarden on a WD My Cloud NAS (OS5, Intel models) - based on Linkwarden's own docker-compose.yml for v2.17.0:
-#     https://github.com/linkwarden/linkwarden/blob/v2.17.0/docker-compose.yml
+# Linkwarden on a WD My Cloud NAS (OS5, Intel models) - based on Linkwarden's own docker-compose.yml for v2.18.0:
+#     https://github.com/linkwarden/linkwarden/blob/v2.18.0/docker-compose.yml
 #
 # Changes from Linkwarden's file (see README.md):
 #  - each container is given only the settings it needs (no shared env_file: .env also holds the admin's password)
@@ -35,7 +35,7 @@ services:
 
   linkwarden:
     container_name: linkwarden
-    image: ghcr.io/linkwarden/linkwarden:v2.17.0@sha256:7c11fde57d1a0c819b6de0079966eba3a33584d718464af7dacde22bd470ae46
+    image: ghcr.io/linkwarden/linkwarden:v2.18.0@sha256:10136c166f73e45e7db677bec1a8051353fff44dbef45875621719464f52da0d
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/postgres
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
