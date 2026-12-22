@@ -2,7 +2,7 @@
     "recipe_version": 1,
     "id":             "linkwarden",
     "name":           "Linkwarden",
-    "version":        "2.17.0-2",
+    "version":        "2.18.0-1",
     "summary":        "Bookmarks kept for good: each saved page archived as a screenshot, a PDF and a readable copy - with collections, tags, highlights and sharing",
     "description":    "description.md",
     "compose":        "compose.yaml",
