@@ -17,10 +17,10 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=0.65.0
+VERSION=0.66.0
 # Each architecture's release, as its navidrome_checksums.txt gives it
-NAVIDROME_SHA256=27a0509daa301c42a8e2b72acbec5152ac549b53f34f882eb48354c68ee7a3e8
-NAVIDROME_ARMHF_SHA256=f226274d74f8cbf0d2aae6ae79329b4761ca49719d7edcb42bfd3779a933d01a
+NAVIDROME_SHA256=97e01f314a3539e3a9d6d5872180a41a51aa1de027aa9ba336fb7bedd0a9d916
+NAVIDROME_ARMHF_SHA256=77e89e7fd71f4c0f834b79856418b836bceae17e928dec7ac0b62b5cb944c37e
 # Ffmpeg publishes GPG signatures: this download's was checked against its release key
 # FCF986EA15E6E293A5644F10B4322F04D67658D8
 FFMPEG_VERSION=9.0.2
