@@ -960,6 +960,27 @@ def sha256_of(url):
     return digest.hexdigest()
 
 
+def pinned_version(url, field):
+    """
+    The version of something else that a release pins in a JSON file of its
+    source (e.g. Audiobookshelf's React client, in its package.json).
+
+    :param str url:   The file's address
+    :param str field: The field holding the version (e.g. v1.1.0)
+
+    :return: The version, without its v
+
+    :raises ValueError: When the field is missing, or isn't a version
+    """
+    value = http_json(url).get(field)
+    match = re.fullmatch(r"v?(\d+(?:\.\d+)+)", str(value))
+
+    if not match:
+        raise ValueError(f"{url}: {field} isn't a version: {value}")
+
+    return match.group(1)
+
+
 def wheel_sha256(package, version):
     """
     A PyPI package's wheel's SHA256, as PyPI publishes it.
@@ -1130,6 +1151,12 @@ def apply(name, version):
     for key, shape in options.items():
         if key.startswith("set."):
             values[key[4:]] = shape.format(*release["groups"])
+
+        # Values the new version pins itself, in a JSON file of its source
+        # (json.<VAR>=<address with {version}>#<field>)
+        if key.startswith("json."):
+            url, _, field = shape.replace("{version}", version).partition("#")
+            values[key[5:]] = pinned_version(url, field)
 
     scripts = [
         path for path in (REPO / "static" / name / "build.sh",
