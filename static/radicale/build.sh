@@ -16,9 +16,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=3.9.3
+VERSION=3.9.4
 # Radicale's own wheel, as PyPI publishes it
-RADICALE_WHEEL_SHA256=968c262fd82036da33667488e30aeb861dd80505429b40d10b384f07273aadc5
+RADICALE_WHEEL_SHA256=876d71495ce62b0ec87a547285a95571b814d5b3f693eb1c341dfdfc3878b36d
 PYTHON_VERSION=3.14.10
 PYTHON_RELEASE=20261026
 # Each architecture's checksums, as python-build-standalone's SHA256SUMS publishes them

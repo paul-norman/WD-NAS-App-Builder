@@ -14,9 +14,9 @@ pytz==2026.6 \
     --hash=sha256:3b0fc2727707663d6e517936f444fd8a8b240f1fc32f4bf7ee03274245945284 \
     --hash=sha256:7fed3fee8fd6bd4a2b7b75a8d56021d0624127bf69bd5691f115db929ac570b3
     # via vobject
-radicale==3.9.3 \
-    --hash=sha256:968c262fd82036da33667488e30aeb861dd80505429b40d10b384f07273aadc5 \
-    --hash=sha256:fade97e4d474152f6797f10bdcbedc3f9a9be28176056cf987bc5f3e864d1371
+radicale==3.9.4 \
+    --hash=sha256:3242ffc62fbb1ce267022b95326584360ce66af40cdade009ee5798706ccde36 \
+    --hash=sha256:876d71495ce62b0ec87a547285a95571b814d5b3f693eb1c341dfdfc3878b36d
     # via -r requirements.in
 six==1.17.0 \
     --hash=sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274 \
@@ -28,7 +28,7 @@ tzdata==2026.6 \
     # via
     #   python-dateutil
     #   vobject
-vobject==0.9.12 \
-    --hash=sha256:47c043daae3bf7a11170ab8c2e5a5f96379fd44fa6dc9a3ecf36e69fb853592e \
-    --hash=sha256:60f5f173521cf755449e30d2bbcddfaaf6424d40e6d70ce37e2d0d00147b694e
+vobject==0.9.13 \
+    --hash=sha256:63cf3d8ff8b8b59ade359006009e9de40b8bc8cc622b2187f4f08e0909b7ddde \
+    --hash=sha256:e8b94c3bd3e77ba8cf8f4f3cd98528be88602910e7370345fb70517b73620008
     # via radicale
