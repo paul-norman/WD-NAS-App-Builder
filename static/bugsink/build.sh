@@ -18,9 +18,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=2.6.3
+VERSION=2.7.3
 # Bugsink's own wheel, as PyPI publishes it
-BUGSINK_WHEEL_SHA256=a3ebae8ef794c105b181b62764fb8a02018f9368313c75b5a5abfdbe442744ce
+BUGSINK_WHEEL_SHA256=abd6ceac188ae751d6c3a785dd8e0640e798b7805a13b20ab088bfb39340fe75
 PYTHON_VERSION=3.14.10
 PYTHON_RELEASE=20261026
 # Each architecture's checksums, as python-build-standalone's SHA256SUMS publishes them
@@ -35,7 +35,7 @@ ZIG_VERSION=0.17.1
 ZIG_SHA256=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
 # The packages built from their source for the ARM models (their compiled parts are in Rust), and those installed there
 # as pure Python (PyPI's wheel without compiled parts, or - for PyYAML, which has none - one made from its source)
-ARM_BUILT='brotli-rs rpds-py symalot'
+ARM_BUILT='brotli-rs ferrigments rpds-py symalot zlib-rust'
 ARM_PURE_SOURCE='pyyaml'
 # The newest glibc symbol versions the NAS has (OS5: glibc 2.31 on the Intel models; the ARM build is held to 2.17,
 # python-build-standalone's own)
@@ -287,12 +287,17 @@ function check() {
     fi
 
     # (each package with compiled parts at work)
-    result="$(${run} ${python} -c 'import bugsink, django, gunicorn, yaml, charset_normalizer, rpds, brotli_rs, symalot
+    result="$(${run} ${python} -c 'import bugsink, django, gunicorn, yaml, charset_normalizer, rpds, brotli_rs, symalot, zlib_rust
+from ferrigments import highlight
+from ferrigments.formatters import HtmlFormatter
+from ferrigments.lexers import get_lexer_by_name
 data = b"bugsink " * 100
 print(django.get_version(), rpds.HashTrieMap({"a": 1})["a"], brotli_rs.decompress(brotli_rs.compress(data)) == data,
-      yaml.safe_load("a: [1, 2]")["a"][1], charset_normalizer.from_bytes("März".encode()).best().encoding)')"
+      yaml.safe_load("a: [1, 2]")["a"][1], charset_normalizer.from_bytes("März".encode()).best().encoding,
+      zlib_rust.decompress(zlib_rust.compress(data)) == data,
+      "<span" in highlight("import os", get_lexer_by_name("python"), HtmlFormatter()))')"
     echo "${result}"
-    echo "${result}" | grep -E '^[0-9.]+ 1 True 2 utf_8$' > /dev/null
+    echo "${result}" | grep -E '^[0-9.]+ 1 True 2 utf_8 True True$' > /dev/null
     echo "${result}" | grep -q "^$(grep -o '^django==[0-9.]*' ${LOCK} | cut -d= -f3) "
     # (no arguments: it says how to use it, and fails - showing that it runs)
     result="$(${run} ./bugsink_runas 2>&1 || true)"
