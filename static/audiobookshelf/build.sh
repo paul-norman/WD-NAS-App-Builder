@@ -12,8 +12,8 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=3.0.0
-ABS_SHA256=ff99b6d47b8c2323ecb3f2dad31e0e1357c23b27d26c19c66eae41bbc2751852
+VERSION=3.0.1
+ABS_SHA256=a6692d41541980187a433b0f108bab08612b13f9208a12e50af6073f109c66e9
 # Its web interface: the release its package.json pins (clientReactRelease) - checked when building
 CLIENT_VERSION=1.0.1
 CLIENT_SHA256=2d36d36e6ee435094feeb771043684b29fb0525bfb93b22218724d07505bd8c8
