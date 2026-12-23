@@ -70,9 +70,9 @@ grep -q 'proxy_pass *http://127.0.0.1:3456' $P/_nginx/sites/60-app-vikunja.conf 
 echo '== its page'
 page_up vikunja
 ST=$(get status)
-[ "$(echo "$ST" | j '$d["running"] && $d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"2.8.0"' ] \
+[ "$(echo "$ST" | j '$d["running"] && $d["answering"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"2.9.1"' ] \
     && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://vikunja.$DOMAIN/\"" ] && [ "$(echo "$ST" | j '$d["users"][0]["name"]')" = '"admin"' ] \
-    && [ "$(post password -d show=1 | j '$d["password"]')" = "\"$PW\"" ] && pass 'status: running, Vikunja 2.8.0, its site, its users, its password' \
+    && [ "$(post password -d show=1 | j '$d["password"]')" = "\"$PW\"" ] && pass 'status: running, Vikunja 2.9.1, its site, its users, its password' \
     || fail "status: $(echo "$ST" | head -c 400)"
 R=$(post new_password -d user=admin --data-urlencode "password=$XPW"); NEW=$(echo "$R" | jpw)
 [ "$NEW" = "$XPW" ] && [ "$NEW" = "$(cat $D/admin_password)" ] && [ -n "$(login admin "$NEW")" ] && [ -z "$(login admin "$PW")" ] \

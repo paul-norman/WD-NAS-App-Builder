@@ -902,7 +902,19 @@ def expand(text, template):
                          https://.../v${VERSION}/...)
 
     :return: The address
+
+    :raises ValueError: When it uses a variable that isn't assigned at the
+                        start of a line (e.g. a function's own): without it,
+                        the address would be wrong, and look unpublished
     """
+    known = {line.partition("=")[0] for line in assignments(text)}
+    missing = set(re.findall(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)", template))
+    missing -= known
+
+    if missing:
+        raise ValueError(f"{template}: can't tell what "
+                         f"{', '.join(sorted(missing))} is")
+
     script = "\n".join(assignments(text) + [f'printf "%s" "{template}"'])
 
     return subprocess.run(
@@ -966,14 +978,16 @@ def pinned_version(url, field):
     source (e.g. Audiobookshelf's React client, in its package.json).
 
     :param str url:   The file's address
-    :param str field: The field holding the version (e.g. v1.1.0)
+    :param str field: The field holding the version (e.g. v1.1.0, or
+                      pnpm@12.29.0 - a checksum may follow it, after a +)
 
-    :return: The version, without its v
+    :return: The version alone
 
     :raises ValueError: When the field is missing, or isn't a version
     """
     value = http_json(url).get(field)
-    match = re.fullmatch(r"v?(\d+(?:\.\d+)+)", str(value))
+    match = re.fullmatch(r"(?:[a-z-]+@)?v?(\d+(?:\.\d+)+)(?:\+\S+)?",
+                         str(value))
 
     if not match:
         raise ValueError(f"{url}: {field} isn't a version: {value}")

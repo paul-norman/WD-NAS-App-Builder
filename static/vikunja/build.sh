@@ -18,13 +18,13 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=2.8.0
+VERSION=2.9.1
 # Each architecture's release (a zip, hashed here: the release publishes only its program's SHA256, inside the zip -
 # checked too)
-VIKUNJA_SHA256=0b6ba2934bd432eefaa4209b0f96d20b7f7cd7f7be0269dd79071979c4363423
+VIKUNJA_SHA256=9c937b7dc63fcf2edecd1ca5ef95cfa70655580e98228205e16c17f9f4019186
 # Its source (GitHub's archive of the release's tag), for the ARM build, and the pnpm its web app is built with
-VIKUNJA_SOURCE_SHA256=c7bfb1c4d4f577b3cbad62e2e77abb85802709fdeff7f1d366b90badc5fc7f94
-PNPM_VERSION=12.16.1
+VIKUNJA_SOURCE_SHA256=3c3a5ff53d349ebe584c0098b860cb1155be7b77bb69317c9e06ffcea98b7bda
+PNPM_VERSION=12.29.0
 SQLITE_VERSION=3540100
 SQLITE_YEAR=2026
 # SQLite publishes SHA3-256 hashes: 92281c86e2957f9b9305890f9ac04204caa7b677cc868dc326d942689df28e30 - checked to match
@@ -88,7 +88,8 @@ function build_vikunja() {
     fi
 
     name="vikunja-v${VERSION}-linux-amd64"
-    fetch "https://github.com/go-vikunja/vikunja/releases/download/v${VERSION}/${name}-full.zip" vikunja.zip \
+    # (its address in full, without ${name}: ci/updates.py works it out from the variables at the top)
+    fetch "https://github.com/go-vikunja/vikunja/releases/download/v${VERSION}/vikunja-v${VERSION}-linux-amd64-full.zip" vikunja.zip \
         "${VIKUNJA_SHA256}"
 
     mkdir -p release
