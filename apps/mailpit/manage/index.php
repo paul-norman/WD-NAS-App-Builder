@@ -32,6 +32,8 @@ header('Cache-Control: no-store');
     (function () {
         <?php manage_core_script('mailpit', 'mp'); ?>
 
+        let localUrl = `http://${window.location.hostname}:8025/`;
+
         /**
          * Loads the app's status from its API and shows it.
          *
@@ -50,6 +52,9 @@ header('Cache-Control: no-store');
                 status.textContent = !response.running ? 'Stopped' : (response.answering ? 'Running' : 'Starting…');
                 status.className   = response.running && response.answering ? 'mg-ok' : 'mg-bad';
 
+                // The Nginx app's HTTPS address when it serves Mailpit, otherwise Mailpit's own port
+                part('link').href = response.site.url || localUrl;
+
                 part('version').textContent  = response.version || '-';
                 part('messages').textContent = response.answering ? response.total + ' (' + response.unread + ' unread)' : '-';
 
@@ -57,7 +62,7 @@ header('Cache-Control: no-store');
             });
         }
 
-        part('link').href = 'http://' + window.location.hostname + ':8025/';
+        part('link').href = localUrl;
 
         button('restart').addEventListener('click', function () {
             say('Restarting Mailpit…', true);

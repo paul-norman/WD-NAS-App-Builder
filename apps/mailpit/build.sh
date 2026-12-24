@@ -10,7 +10,7 @@ for ARCH in "${!MODELS[@]}"; do
     # Skip architectures without a wanted model (MODEL_OVERRIDE)
     models_wanted ${MODELS[${ARCH}]} || continue
 
-    MP_REPO="https://github.com/axllent/mailpit/releases/download/v${APKG_VERSION}/mailpit-linux-${ARCH}.tar.gz"
+    MP_REPO="https://github.com/axllent/mailpit/releases/download/v${APP_UPSTREAM_VERSION}/mailpit-linux-${ARCH}.tar.gz"
 
     # Make a directory for the files
     mkdir -p binaries

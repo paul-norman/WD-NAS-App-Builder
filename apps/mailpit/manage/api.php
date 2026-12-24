@@ -20,6 +20,7 @@ if ($action === 'status') {
 
     manage_json([
         'running'   => $running,
+        'site'      => manage_nginx_site(dirname($app_path), $mailpit_url),
         'answering' => is_array($messages),
         'version'   => preg_match('/^Version:[ \t]*(\S+)/m', $rc, $m) ? $m[1] : '',
         'total'     => isset($messages['messages_count']) ? (int)$messages['messages_count'] : (isset($messages['total']) ? (int)$messages['total'] : 0),
