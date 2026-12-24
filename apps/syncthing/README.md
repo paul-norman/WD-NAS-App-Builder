@@ -12,7 +12,7 @@
 
 ## Management page
 
-Syncthing's page in the NAS dashboard *(Apps → Syncthing)* shows whether it's running, its version, the NAS's device ID *(which other devices add it with)*, its folders and their sync state, and the other devices and whether they're connected. It links to Syncthing, can restart it, can turn anonymous usage reporting off, and shows and changes the GUI password *(see below)*. Only NAS admins can use the page *(see [Management pages](../README.md#management-pages))*.
+Syncthing's page in the NAS dashboard *(Apps → Syncthing)* shows whether it's running, its version, the NAS's device ID *(which other devices add it with)*, its folders and their sync state, and the other devices and whether they're connected. It links to Syncthing *(at its HTTPS address when the Nginx app serves it)*, can restart it, can turn anonymous usage reporting off, and shows and changes the GUI password *(see below)*. Only NAS admins can use the page *(see [Management pages](../README.md#management-pages))*.
 
 ## Logging in
 

@@ -45,9 +45,10 @@ $action = $_GET['action'] ?? 'status';
 if ($action === 'status') {
     $running = manage_pid_running('/var/run/syncthing.pid');
     $system  = $running ? st_api('GET', '/rest/system/status') : null;
+    $site    = manage_nginx_site(dirname($app_path), $syncthing_url);
 
     if (!is_array($system)) {
-        manage_json(['running' => $running, 'answering' => false]);
+        manage_json(['running' => $running, 'answering' => false, 'site' => $site]);
     }
 
     $version     = st_api('GET', '/rest/system/version');
@@ -84,6 +85,7 @@ if ($action === 'status') {
     manage_json([
         'running'         => true,
         'answering'       => true,
+        'site'            => $site,
         'version'         => isset($version['version']) ? ltrim($version['version'], 'v') : '',
         'device_id'       => $system['myID'],
         'folders'         => $folders,

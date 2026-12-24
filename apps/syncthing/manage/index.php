@@ -93,6 +93,8 @@ header('Cache-Control: no-store');
             });
         }
 
+        let localUrl = `http://${window.location.hostname}:8384/`;
+
         /**
          * Loads the app's status from its API and shows it.
          *
@@ -110,6 +112,9 @@ header('Cache-Control: no-store');
 
                 status.textContent = !response.running ? 'Stopped' : (response.answering ? 'Running' : 'Starting…');
                 status.className   = response.running && response.answering ? 'mg-ok' : 'mg-bad';
+
+                // The Nginx app's HTTPS address when it serves Syncthing, otherwise Syncthing's own port
+                part('link').href = response.site.url || localUrl;
 
                 if (!response.answering) {
                     return;
@@ -144,7 +149,7 @@ header('Cache-Control: no-store');
             });
         }
 
-        part('link').href = 'http://' + window.location.hostname + ':8384/';
+        part('link').href = localUrl;
 
         // Keep the page current (e.g. while folders sync), until the dashboard removes it
         <?php manage_timer_script(10000); ?>
