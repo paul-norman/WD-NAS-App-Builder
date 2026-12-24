@@ -23,7 +23,7 @@ Only the Intel models are supported: Jellyfin 12+ and jellyfin-ffmpeg have no 32
 
 ## Management page
 
-Jellyfin's page in the NAS dashboard *(Apps → Jellyfin)* shows whether Jellyfin is running and healthy, its version, and a link to it. It can restart Jellyfin, and set up hardware transcoding *(see below)*. Only NAS admins can use the page *(see [Management pages](../README.md#management-pages))*.
+Jellyfin's page in the NAS dashboard *(Apps → Jellyfin)* shows whether Jellyfin is running and healthy, its version, and a link to it *(at its HTTPS address when the Nginx app serves it)*. It can restart Jellyfin, and set up hardware transcoding *(see below)*. Only NAS admins can use the page *(see [Management pages](../README.md#management-pages))*.
 
 ## Hardware transcoding
 

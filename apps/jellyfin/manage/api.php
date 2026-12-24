@@ -135,6 +135,7 @@ if ($action === 'status') {
 
     manage_json([
         'running'     => $running,
+        'site'        => manage_nginx_site(dirname($app_path), $jellyfin_url),
         'restarting'  => jellyfin_job_running($job_pid_file),
         'health'      => $running ? trim((string)jellyfin_get($jellyfin_url.'/health')) : '',
         'version'     => $info['Version'] ?? '',
