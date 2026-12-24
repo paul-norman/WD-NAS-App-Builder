@@ -14,6 +14,7 @@ parameters:
         - apps/adguardhome/lib
         - apps/adminer/lib
         - apps/audiobookshelf/lib
+        - apps/buggregator/lib
         - apps/calibre-web/lib
         - apps/copyparty/lib
         - apps/filebrowser/lib
@@ -42,6 +43,7 @@ parameters:
         - apps/adguardhome/manage/api.php
         - apps/adminer/manage/api.php
         - apps/audiobookshelf/manage/api.php
+        - apps/buggregator/manage/api.php
         - apps/calibre-web/manage/api.php
         - apps/copyparty/manage/api.php
         - apps/docker/manage/api.php

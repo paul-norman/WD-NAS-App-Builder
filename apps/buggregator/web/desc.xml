@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+	<en-US>Buggregator: catches the SMS messages, emails, errors, logs, dumps and HTTP requests your programs send while you develop them, and shows them in the web browser - nothing is delivered.</en-US>
+	<fr-FR>Buggregator : intercepte les SMS, e-mails, erreurs, journaux, dumps et requêtes HTTP que vos programmes envoient pendant leur développement, et les affiche dans le navigateur web - rien n'est distribué.</fr-FR>
+	<es-ES>Buggregator: captura los SMS, correos, errores, registros, volcados y peticiones HTTP que envían sus programas mientras los desarrolla, y los muestra en el navegador web - no se entrega nada.</es-ES>
+	<de-DE>Buggregator: fängt die SMS, E-Mails, Fehler, Protokolle, Dumps und HTTP-Anfragen ab, die Ihre Programme während der Entwicklung senden, und zeigt sie im Webbrowser an - nichts wird zugestellt.</de-DE>
+</config>
