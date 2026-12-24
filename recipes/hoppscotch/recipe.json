@@ -1,0 +1,73 @@
+{
+    "recipe_version": 1,
+    "id":             "hoppscotch",
+    "name":           "Hoppscotch",
+    "version":        "2026.11.1-1",
+    "summary":        "Try out and test APIs in the browser, with a team: shared workspaces of requests, environments and tests - an alternative to Postman",
+    "description":    "description.md",
+    "compose":        "compose.yaml",
+    "project":        "hoppscotch",
+    "data_folder":    "_hoppscotch",
+    "requires":       {
+        "arch":             "amd64",
+        "apps":             ["docker", "nginx"],
+        "docker_memory_mb": 1024,
+        "disk_mb":          3072
+    },
+    "web":     { "port": 3004, "ready_timeout": 600, "nginx": { "name": "hoppscotch", "uploads": true } },
+    "options": [
+        {
+            "key":          "ADMIN_EMAIL",
+            "type":         "string",
+            "label":        "Your email address",
+            "help":         "The admin's account, which invites the others. Hoppscotch has no passwords: it emails you a link to sign in.",
+            "pattern":      "^[^@\\s\"'<>,;]+@[^@\\s\"'<>,;]+\\.[^@\\s\"'<>,;]+$",
+            "install_only": true
+        },
+        {
+            "key":     "SMTP_HOST",
+            "type":    "string",
+            "label":   "Mail server (SMTP)",
+            "help":    "What Hoppscotch sends its sign-in links and invitations through, e.g. your email provider's. It's needed to sign in.",
+            "pattern": "^[A-Za-z0-9.:-]+$"
+        },
+        { "key": "SMTP_PORT", "type": "number", "label": "Mail server's port", "default": 587, "min": 1, "max": 65535 },
+        {
+            "key":     "SMTP_SECURITY",
+            "type":    "choice",
+            "label":   "Mail server's encryption",
+            "default": "starttls",
+            "choices": [
+                { "value": "starttls", "label": "STARTTLS (usually port 587)" },
+                { "value": "tls", "label": "TLS (usually port 465)" },
+                { "value": "none", "label": "None (a mail server on your own network)" }
+            ]
+        },
+        { "key": "SMTP_USER", "type": "string", "label": "Mail server's user name", "help": "Empty if it needs no login.", "required": false },
+        { "key": "SMTP_PASSWORD", "type": "password", "label": "Mail server's password", "help": "Often an app password, made in your email account's settings.", "required": false },
+        {
+            "key":     "MAIL_FROM",
+            "type":    "string",
+            "label":   "Emails come from",
+            "help":    "An address your mail server may send as.",
+            "pattern": "^[^@\\s\"'<>,;]+@[^@\\s\"'<>,;]+\\.[^@\\s\"'<>,;]+$"
+        },
+        {
+            "key":     "ALLOW_NAS",
+            "type":    "boolean",
+            "label":   "Requests to the NAS itself",
+            "help":    "Lets Hoppscotch's proxy send requests to the NAS's own address: for testing APIs that run on it. Everyone with an account could then reach the NAS's services through it.",
+            "default": false
+        },
+        { "key": "POSTGRES_PASSWORD", "type": "secret", "generate": { "length": 32, "charset": "alnum" } },
+        { "key": "DATA_ENCRYPTION_KEY", "type": "secret", "generate": { "length": 32, "charset": "alnum" } },
+        { "key": "PG_LOCATION", "type": "hidden", "default": "{data}/pgdata", "create": true }
+    ],
+    "hooks":     {
+        "pre_install":  "hooks/prepare.sh",
+        "post_install": "hooks/configure.sh",
+        "pre_update":   "hooks/prepare.sh",
+        "post_update":  "hooks/configure.sh",
+        "post_change":  "hooks/configure.sh"
+    }
+}

@@ -1,0 +1,122 @@
+# Hoppscotch on a WD My Cloud NAS (OS5, Intel models) - based on Hoppscotch's own docker-compose.yml for 2026.11.1:
+#     https://github.com/hoppscotch/hoppscotch/blob/2026.11.1/docker-compose.yml
+#
+# Changes from Hoppscotch's file (see README.md):
+#  - everything on one address (its subpath mode): the app at /, its admin dashboard at /admin
+#  - it listens on the NAS itself only (127.0.0.1:3004): it's reached through the Nginx app's site,
+#    https://hoppscotch.<domain>, and its address comes from site.env (written by the recipe's hooks)
+#  - its database is updated when it starts, rather than by a container of its own
+#  - front and proxy: a request proxy for people signed in, in place of Hoppscotch's public one (hooks/proxy.mjs)
+#  - container logs are capped (Docker keeps them on the NAS's disk, forever otherwise)
+#
+# Its images are Hoppscotch's (pinned: version and digest; the front and proxy use its Caddy and Node) and PostgreSQL
+# 17's. Run it from the folder holding this file and its .env (setup.sh puts both in
+# /mnt/HD/HD_a2/Nas_Prog/_hoppscotch).
+
+name: hoppscotch
+
+x-logging: &logging
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: '3'
+
+services:
+  postgres:
+    container_name: hoppscotch_postgres
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: hoppscotch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ${PG_LOCATION}:/var/lib/postgresql/data
+    networks:
+      - database
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres', '-d', 'hoppscotch']
+      interval: 10s
+      retries: 30
+    restart: always
+    <<: *logging
+
+  hoppscotch:
+    container_name: hoppscotch
+    image: hoppscotch/hoppscotch:2026.11.1@sha256:a4d0b2292289cee5f182a0952e291df9705834b9124a0423361da5b1807fd3fd
+    command: ['sh', '-c', './node_modules/.bin/prisma migrate deploy && exec node /usr/src/app/aio_run.mjs']
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/hoppscotch
+      # What its secrets are encrypted with, in its database
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY}
+      ENABLE_SUBPATH_BASED_ACCESS: 'true'
+      TRUST_PROXY: 'true'
+      VITE_PROXYSCOTCH_ACCESS_TOKEN: ''
+      CHECKPOINT_DISABLE: '1'
+    env_file:
+      # Its address: https://hoppscotch.<domain> (written by hooks/prepare.sh)
+      - path: site.env
+        required: false
+    volumes:
+      - ./nas:/nas:ro
+    networks:
+      - database
+      - web
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # (its image checks every 2 seconds)
+    healthcheck:
+      test: ['CMD', 'curl', '-sf', '-o', '/dev/null', 'http://127.0.0.1:8080/ping']
+      interval: 30s
+      start_period: 5m
+      start_interval: 5s
+    stop_signal: SIGINT
+    restart: always
+    <<: *logging
+
+  # The request proxy: for people signed in to Hoppscotch only
+  proxy:
+    container_name: hoppscotch_proxy
+    image: hoppscotch/hoppscotch:2026.11.1@sha256:a4d0b2292289cee5f182a0952e291df9705834b9124a0423361da5b1807fd3fd
+    command: ['node', '/nas/proxy.mjs']
+    environment:
+      ALLOW_NAS: ${ALLOW_NAS}
+    env_file:
+      - path: site.env
+        required: false
+    volumes:
+      - ./nas:/nas:ro
+    networks:
+      - web
+    user: '65534:65534'
+    read_only: true
+    cap_drop: ['ALL']
+    healthcheck:
+      disable: true
+    restart: always
+    <<: *logging
+
+  # Hoppscotch and its request proxy on one address
+  front:
+    container_name: hoppscotch_front
+    image: hoppscotch/hoppscotch:2026.11.1@sha256:a4d0b2292289cee5f182a0952e291df9705834b9124a0423361da5b1807fd3fd
+    command: ['caddy', 'run', '--config', '/nas/Caddyfile', '--adapter', 'caddyfile']
+    ports:
+      - '127.0.0.1:3004:8000'
+    volumes:
+      - ./nas:/nas:ro
+    networks:
+      - web
+    user: '65534:65534'
+    read_only: true
+    cap_drop: ['ALL']
+    healthcheck:
+      disable: true
+    restart: always
+    <<: *logging
+
+networks:
+  # Its database: only Hoppscotch reaches it
+  database:
+    internal: true
+  web:

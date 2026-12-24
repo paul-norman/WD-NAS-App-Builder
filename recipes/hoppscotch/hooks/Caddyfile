@@ -1,0 +1,24 @@
+# In front of Hoppscotch and its request proxy, on one address (compose.yaml's front service): the proxy at /proxy, its
+# API straight to its backend (so that it's told who's asking: Hoppscotch's own web server leaves that out, and its
+# limit on requests would count everybody together), and the rest to Hoppscotch as it is
+{
+    admin off
+    persist_config off
+    servers {
+        trusted_proxies static private_ranges
+    }
+}
+
+:8000 {
+    handle /proxy {
+        reverse_proxy proxy:9159
+    }
+
+    handle_path /backend* {
+        reverse_proxy hoppscotch:8080
+    }
+
+    handle {
+        reverse_proxy hoppscotch:80
+    }
+}

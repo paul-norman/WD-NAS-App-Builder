@@ -111,6 +111,7 @@
         "immich":  { "categories": ["photos", "media"], "homepage": "https://immich.app/", "license": "AGPL-3.0-only" },
         "frigate": { "categories": ["security", "home"], "homepage": "https://frigate.video/", "license": "MIT" },
         "linkwarden": { "categories": ["productivity"], "homepage": "https://linkwarden.app/", "license": "AGPL-3.0-only" },
+        "hoppscotch": { "categories": ["development"], "homepage": "https://hoppscotch.io/", "license": "MIT" },
         "stealth-browser": { "categories": ["development"], "homepage": "https://github.com/paul-norman/stealth-browser-api", "license": "MIT" }
     }
 }
