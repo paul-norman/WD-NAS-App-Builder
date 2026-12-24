@@ -83,7 +83,7 @@ services:
   radarr:
     <<: [*common, *nas]
     container_name: radarr
-    image: lscr.io/linuxserver/radarr:7.0.3@sha256:07d984c203ea7f124d7382cf8155b3a84737f2d7877447259c9d20b69702d994
+    image: lscr.io/linuxserver/radarr:7.1.2@sha256:70ac2568d013c5dbdd19c4d44096aa21bf6bd4f72df1c0acbb5a032074b3ca3d
     environment:
       <<: *linuxserver
       RADARR__AUTH__APIKEY: ${RADARR_API_KEY}
@@ -96,7 +96,7 @@ services:
   bazarr:
     <<: *common
     container_name: bazarr
-    image: lscr.io/linuxserver/bazarr:1.6.3@sha256:eadd15749fabef3d6a8e4c65488bf71ee4df82e16c8bc7a030abedb0078d3fdb
+    image: lscr.io/linuxserver/bazarr:1.6.3@sha256:80949d78aac6b9b1fb7a242b480e74b0370a80be966fc14bdd2133ecd93098fa
     environment:
       <<: *linuxserver
     volumes:
@@ -123,7 +123,7 @@ services:
     <<: [*common, *nas]
     container_name: lidarr
     profiles: ['${LIDARR:-off}']
-    image: lscr.io/linuxserver/lidarr:3.1.6@sha256:840da67c4cb3994238e3d05002851a0ff8f311eb0a37e622720b1e909ee987c9
+    image: lscr.io/linuxserver/lidarr:3.1.6@sha256:a41dc107e2ef71a8f6dd4dffb0e3d996dbdf1861203198f59b8a522953d1e77d
     environment:
       <<: *linuxserver
       LIDARR__AUTH__APIKEY: ${LIDARR_API_KEY}
@@ -153,7 +153,7 @@ services:
     <<: *common
     container_name: sabnzbd
     profiles: ['${SABNZBD:-off}']
-    image: lscr.io/linuxserver/sabnzbd:5.2.0@sha256:21977cca8cc4a4ff31b0c0ae1469bc31d2c3b4265f9a9ad74186e40c8efde850
+    image: lscr.io/linuxserver/sabnzbd:5.2.0@sha256:361b58afad0cd626c467b70ee96380e8d06b7770146d5013271245fa3cc9590a
     environment:
       <<: *linuxserver
     volumes:
