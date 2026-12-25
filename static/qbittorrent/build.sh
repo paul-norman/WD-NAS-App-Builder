@@ -13,16 +13,16 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=5.3.1
+VERSION=5.3.2
 # The libtorrent line its releases are named after (release-<qBittorrent>_v<libtorrent>)
 LIBTORRENT_VERSION=2.1.3
 # Qt's version in that release (its dependency-version.json says it): its source is listed for the app's releases (Qt is
 # LGPL), so the build stops if they differ
 QT_VERSION=6.12.1
 # Each architecture's program, and the release's list of what it contains, as GitHub publishes their digests
-QBT_SHA256=318037b4f4f038fa13d6141fa08e90cb7b5542e994490e8884e09dcf1393acac
-QBT_ARMHF_SHA256=96075dabc01ae47b4a1095cc1810500da73510843651a34f05f6affb1fd4f785
-DEPENDENCIES_SHA256=0e5d0aab60afbab5e477c8934f6645d71d4402bc71f28e368654b82e4b7b5021
+QBT_SHA256=e35bfa325f6a1fe7257b0b89208df31e523b87f46191df814f0a6f7bb5979513
+QBT_ARMHF_SHA256=abe1d6da70246a518baa2904dd7088618f532cfc95541e5220642e39785f7a81
+DEPENDENCIES_SHA256=18fc89ff1c0c8054e6137695bad7ff4ef7a011cb30464d52004978d7e0ce7741
 # The architectures built (each into packages/static/qbittorrent/<version>/<arch>)
 ARCHES='amd64 armhf'
 
