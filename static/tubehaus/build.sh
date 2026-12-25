@@ -1,7 +1,7 @@
 #!/bin/bash
 
-# Prepares TubeHaus (a private YouTube client: its server and its web app) for the NAS's Intel models: its server (one
-# Python file, standard library only) and web app from its release's source, in their own Python (a portable,
+# Prepares TubeHaus (a private YouTube client: its server and its web app) for the NAS's Intel models: its server
+# (Python, standard library only) and web app from its release's source, in their own Python (a portable,
 # relocatable build, python-build-standalone's), with:
 #  - Deno (from its Python package): runs TubeHaus's SABR helper (YouTube's web player streams, with their "proof of
 #    origin" tokens) and yt-dlp's EJS solver (YouTube's player challenges)
@@ -20,9 +20,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=2.10.0
+VERSION=3.1.1
 # TubeHaus's release has no source archive of its own: GitHub's archive of its tag, pinned here
-TUBEHAUS_SHA256=d900f24968a74b23ac66c98a031436735667e8255ba1e444b48e0c7aac141a9d
+TUBEHAUS_SHA256=62775c9d669c76bc8953ae705ff587c37efbfda8bb368c8c53b3ceca355a828d
 PYTHON_VERSION=3.14.10
 PYTHON_RELEASE=20261026
 PYTHON_SHA256=4d3c16c59ed0802a3d1d34d8bce504b15ceeaff39d62dadecc6a9fa803412aed
@@ -119,15 +119,15 @@ def patch(path, old, new):
         file.write(text.replace(old, new))
 
 
-# (since 2.7.0 its server is split into files by subject, server/parts/, all run in one namespace)
-ENGINE = "server/parts/engine.py"
-LIVE_PULL = "server/parts/live_pull.py"
-WARP = "server/parts/warp.py"
+# (since 3.1.0 its server is a package of modules, server/tubehaus/)
+CLIENT = "server/tubehaus/youtube/client.py"
+LIVE_PULL = "server/tubehaus/streams/live_pull.py"
+WARP = "server/tubehaus/core/warp.py"
 
 # InnerTube's connections: kept with the time they were last used, and dropped when idle too long (since 2.10.0 a
 # retry is on a new one upstream too)
 patch(
-    ENGINE,
+    CLIENT,
     """def _it_conn(timeout, fresh=False):
     if not fresh:
         try:
@@ -154,7 +154,7 @@ patch(
 """,
 )
 patch(
-    ENGINE,
+    CLIENT,
     "            _it_idle.put(c)\n",
     "            _it_idle.put((time.time(), c))\n",
 )
@@ -235,7 +235,8 @@ EOF
     cp -a server web LICENSE ${STAGE}/tubehaus/
     # (only the bundle runs: the files that build it stay out)
     rm -rf ${STAGE}/tubehaus/server/sabr/build
-    sed -i "s/__V__/${VERSION}/g" ${STAGE}/tubehaus/web/index.html
+    # (web/old/: the same app for older TVs' browsers)
+    sed -i "s/__V__/${VERSION}/g" ${STAGE}/tubehaus/web/index.html ${STAGE}/tubehaus/web/old/index.html
     printf '%s\n' "${VERSION}" > ${STAGE}/version
 
     # Its compiled bytecode, made now for a faster start (the app's folder isn't writable by its user)
@@ -371,6 +372,8 @@ function check() {
     curl -sf -H 'Accept: text/html' http://127.0.0.1:3011/ | grep -q "app.css?v=${VERSION}" || result=1
     curl -sf -H 'Accept: text/html' http://127.0.0.1:3011/watch?v=aaaaaaaaaaa | grep -q '/y/main.js' || result=1
     curl -sf -o /dev/null http://127.0.0.1:3011/y/app.css || result=1
+    curl -sf -H 'Accept: text/html' -A 'Chrome/79.0' http://127.0.0.1:3011/ > ${data}/old.html || result=1
+    cmp -s ${data}/old.html ${STAGE}/tubehaus/web/old/index.html || result=1
     curl -sf http://127.0.0.1:3011/login | grep -qi '<html' || result=1
     curl -sf http://127.0.0.1:3011/robots.txt | grep -q 'Disallow: /' || result=1
     [ -s ${data}/state/setup-code.txt ] || result=1

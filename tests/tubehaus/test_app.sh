@@ -2,7 +2,7 @@
 # The TubeHaus app from its package (tests/common/nas.sh), with the Nginx app (tests/tubehaus/with): its first start as
 # its own user, only on the NAS itself, its SABR helper (Deno), the app's front (the web app's pages and files, its
 # sign-in pages, robots.txt, its privacy headers), the setup code on the page, setting it up for accounts, who may come
-# in (a browser sent to /login, anything else refused, a signed-in one let in), its site through Nginx (a Secure cookie
+# in (a browser sent to /login, anything else refused, addresses made to look open too, a signed-in one let in), its site through Nginx (a Secure cookie
 # over HTTPS), on the network too (plain HTTP: X-Forwarded-* from the network not trusted), TubeHaus's own checks (they
 # ask YouTube, when the test machine can reach it: not required), a restart (its helpers stopped with it), removal
 . /t/common/nas.sh tubehaus
@@ -53,12 +53,12 @@ CA=${CA:+$P/tubehaus/binaries$CA}
 # (no pre-loading: from one home address its extra lookups get it rate-limited by YouTube; and the server patched to
 # pause when YouTube says so, as for its bot check)
 grep -q '^ *export HT_VID_PREFETCH=0$' $P/tubehaus/tubehaus_ctl.sh \
-    && grep -q "content isn't available, try again later" $P/tubehaus/binaries/tubehaus/server/parts/warp.py \
+    && grep -q "content isn't available, try again later" $P/tubehaus/binaries/tubehaus/server/tubehaus/core/warp.py \
     && pass 'no pre-loading, and a pause when YouTube rate-limits it' || fail 'pre-loading / rate-limit pause'
 
 echo '== its front'
 H=$(curl -s -D - -o /tmp/index.html -H 'Accept: text/html' $M/)
-grep -q 'app.css?v=2.10.0' /tmp/index.html && echo "$H" | grep -qi '^X-Content-Type-Options: nosniff' \
+grep -q 'app.css?v=3.1.1' /tmp/index.html && echo "$H" | grep -qi '^X-Content-Type-Options: nosniff' \
     && echo "$H" | grep -qi '^Referrer-Policy: same-origin' && ! echo "$H" | grep -qi '^Server:' \
     && pass 'the web app at / (stamped with its version), with the privacy headers and no Server header' || fail "index: $H"
 [ "$(code -H 'Accept: text/html' "$M/watch?v=aaaaaaaaaaa")" = 200 ] && [ "$(code -H 'Accept: text/html' $M/@somechannel)" = 200 ] \
@@ -69,17 +69,27 @@ grep -q 'app.css?v=2.10.0' /tmp/index.html && echo "$H" | grep -qi '^X-Content-T
     && [ "$(code $M/y/nothing.js)" = 404 ] && [ "$(code --path-as-is $M/y/../../server/tubehaus_server.py)" = 404 ] \
     && pass 'its files (with their types, 304 when unchanged; nothing outside web/)' || fail 'files'
 curl -s $M/login | grep -qi '<html' && curl -s $M/robots.txt | grep -q 'Disallow: /' \
-    && [ "$(code -H 'Accept: text/html' "$M/watch?v=x&classic=1")" != 200 ] \
+    && ! curl -s -H 'Accept: text/html' "$M/watch?v=x&classic=1" | grep -q '/y/main.js' \
     && pass 'its sign-in page, robots.txt (no search engines), classic pages left to the server' || fail 'login / robots'
+
+OLD_TV='Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.79 Safari/537.36'
+curl -s -A "$OLD_TV" -H 'Accept: text/html' $M/ | cmp -s - $P/tubehaus/binaries/tubehaus/web/old/index.html \
+    && grep -q 'app.css?v=3.1.1' $P/tubehaus/binaries/tubehaus/web/old/index.html \
+    && curl -s -A "$OLD_TV" $M/y/core.js | cmp -s - $P/tubehaus/binaries/tubehaus/web/old/y/core.js \
+    && [ "$(code -A "$OLD_TV" $M/y/app.css)" = 200 ] && pass 'an older TV: its own copy of the web app' || fail 'older TV'
+FONT=$(basename "$(ls $P/tubehaus/binaries/tubehaus/web/y/font/*.woff2 | head -n 1)")
+curl -s -D - -o /dev/null $M/y/font/$FONT | grep -qi '^Cache-Control: private, max-age=2592000' \
+    && curl -s -D - -o /dev/null $M/y/core.js | grep -qi '^Cache-Control: no-cache' \
+    && pass 'its fonts kept by the browser, its scripts checked each time' || fail 'caching'
 
 echo '== its page'
 page_up tubehaus
 ST=$(get status)
 CODE=$(cat $S/setup-code.txt)
-[ "$(echo "$ST" | j '$d["running"] && $d["answering"] && $d["setup"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"2.10.0"' ] \
+[ "$(echo "$ST" | j '$d["running"] && $d["answering"] && $d["setup"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"3.1.1"' ] \
     && [ "$(echo "$ST" | j '$d["setup_code"]')" = "\"$CODE\"" ] && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://tubehaus.$DOMAIN/\"" ] \
     && [ "$(echo "$ST" | j '$d["listen"]')" = '"local"' ] \
-    && pass "status: running, 2.10.0, not set up yet with its setup code ($CODE), its site, only through Nginx" || fail "status: $(echo "$ST" | head -c 400)"
+    && pass "status: running, 3.1.1, not set up yet with its setup code ($CODE), its site, only through Nginx" || fail "status: $(echo "$ST" | head -c 400)"
 grep -q "its address: https://tubehaus.$DOMAIN)" /tmp/debug_apkg && pass 'its address: its site' || fail "address: $(grep 'its address' /tmp/debug_apkg)"
 
 echo '== set up, and who may come in'
@@ -93,13 +103,27 @@ echo "$R" | grep -q '"ok": true' && [ "$(echo "$ST" | j '!$d["setup"] && $d["acc
     && [ "$(code "$M/api/v1/search?q=x")" = 401 ] && [ "$(code -X POST -d x $M/api/p/yt/lib)" = 401 ] \
     && [ "$(code $M/y/app.css)" = 200 ] && [ "$(code $M/login)" = 200 ] && [ "$(code $M/api/p/health)" = 200 ] \
     && pass 'without a sign-in: a browser sent to /login, the API refused - the sign-in page, files and health open' || fail 'gate'
+# (an address let in as open but answered as another one: a stream behind the sign-in's own address, as in TubeHaus's
+# GHSA-4hpm-prrr-pwhw, or an open address before a #, which only the front would cut off)
+BAD=; for u in '/api/p/auth/hls/aaaaaaaaaaa.m3u8' '/api/p/auth/latest_version?id=aaaaaaaaaaa&itag=18' \
+    '/api/p/health#/latest_version?id=aaaaaaaaaaa&itag=18' '/login#/api/p/hls/aaaaaaaaaaa.m3u8' '/y/../api/p/hls/aaaaaaaaaaa.m3u8'; do
+    # (sent as written: curl would leave out what follows a #)
+    C=$(curl -s -m 20 -o /dev/null -w '%{http_code}' --path-as-is --request-target "$u" $M/)
+    case "$C" in 401 | 404) ;; *) BAD="$BAD $u=$C" ;; esac
+done
+[ -z "$BAD" ] && [ "$(code -X POST -d x $M/y/api/p/yt/lib)" = 405 ] \
+    && pass 'an address made to look like an open one: refused' || fail "let in:$BAD"
+BOT='Mozilla/5.0 (compatible; Discordbot/2.0; +https://discordapp.com)'
+curl -s -m 20 -A "$BOT" "$M/watch?v=aaaaaaaaaaa" | grep -q 'og:title' && [ "$(code -A "$BOT" $M/feed/history)" = 401 ] \
+    && [ "$(code -A "$BOT" "$M/api/v1/search?q=x")" = 401 ] && [ "$(code -A "$BOT" -X POST -d x $M/shorts/api/p/yt/lib)" = 401 ] \
+    && pass 'a chat app: the preview of a shared link, nothing else' || fail 'link preview'
 K=$(login $M | sed -n 's/^Set-Cookie: \([^;]*\);.*/\1/Ip')
 [ -n "$K" ] && [ "$(code -H 'Accept: text/html' -H "Cookie: $K" $M/feed/history)" = 200 ] \
     && [ "$(curl -s -H "Cookie: $K" $M/api/p/auth/me | j '$d["user"]')" = '"paul"' ] \
     && pass 'signed in: let in' || fail "signed in: $K"
 
 echo '== its site'
-grep -q 'proxy_pass *http://127.0.0.1:3011' $P/_nginx/sites/60-app-tubehaus.conf 2>/dev/null && site / -H 'Accept: text/html' -H "Cookie: $K" | grep -q 'app.css?v=2.10.0' \
+grep -q 'proxy_pass *http://127.0.0.1:3011' $P/_nginx/sites/60-app-tubehaus.conf 2>/dev/null && site / -H 'Accept: text/html' -H "Cookie: $K" | grep -q 'app.css?v=3.1.1' \
     && pass "its site https://tubehaus.$DOMAIN/ (the web app, signed in)" || fail "site: $(ls $P/_nginx/sites; site / -H "Cookie: $K" | head -c 300)"
 login "https://tubehaus.$DOMAIN" --resolve "tubehaus.$DOMAIN:443:127.0.0.1" | grep -i '^Set-Cookie' | grep -q 'Secure' \
     && pass 'its sign-in cookie Secure over HTTPS (through Nginx)' || fail 'cookie flags'
