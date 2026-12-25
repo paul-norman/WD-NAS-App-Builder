@@ -1,0 +1,23 @@
+Package:			pocket-id
+Version:			3.4.0
+Packager:			PDN
+Email:
+Homepage:			https://github.com/pocket-id/pocket-id
+Description:		Pocket ID: sign in to your own apps with passkeys instead of passwords - a simple OpenID Connect (OIDC) provider.
+Icon:				logo.svg
+AddonShowName:		Pocket ID
+AddonIndexPage:		index.php
+AddonUsedPort:
+AddonDefaultPort:
+AddonDefaultGroup:
+AddonDefaultUser:
+InstDepend:			nginx
+InstConflict:
+StartDepend:
+StartConflict:
+CenterType:			1
+UserControl:		1
+MinFWVer:			5.27.157
+MaxFWVer:
+IndividualFlag:		1
+Hidden:				off

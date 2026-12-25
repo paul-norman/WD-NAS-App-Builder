@@ -54,6 +54,7 @@
         "phpbb":              { "categories": ["productivity"], "license": "GPL-2.0-only", "data_folder": "_phpbb", "keeps_data": true, "requires": { "apps": ["php"], "ram_mb": 256 }, "web": { "local_port": 8089, "nginx": { "name": "phpbb" } } },
         "php":                { "categories": ["development", "system"], "license": "PHP-3.01", "data_folder": "_php", "keeps_data": true, "replaces": ["php"], "security": "Replaces WD's PHP 7.4, which has had no security fixes since November 2022" },
         "phpMyAdmin":         { "categories": ["databases"], "license": "GPL-2.0-only", "data_folder": "_phpMyAdmin", "keeps_data": true, "web": { "port": 80, "path": "/phpMyAdmin/", "nginx": { "name": "phpmyadmin" } } },
+        "pocket-id":          { "categories": ["security"], "license": "BSD-2-Clause", "data_folder": "_pocket-id", "keeps_data": true, "requires": { "apps": ["nginx"] }, "web": { "local_port": 1411, "nginx": { "name": "id" } } },
         "postgres_exporter":  { "categories": ["monitoring", "databases"], "license": "Apache-2.0", "data_folder": "_postgres_exporter", "keeps_data": true, "requires": { "apps": ["postgresql"] } },
         "postgresql":         { "categories": ["databases"], "license": "PostgreSQL", "data_folder": "_postgresql", "keeps_data": true },
         "prometheus":         { "categories": ["monitoring"], "license": "Apache-2.0", "data_folder": "_prometheus", "keeps_data": true },

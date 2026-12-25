@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<config>
+	<en-US>Pocket ID: sign in to your own apps with passkeys (a fingerprint, face or security key) instead of passwords - a simple OpenID Connect (OIDC) provider. Needs the Nginx app.</en-US>
+	<fr-FR>Pocket ID : connectez-vous à vos propres applications avec des clés d'accès (empreinte, visage ou clé de sécurité) au lieu de mots de passe - un fournisseur OpenID Connect (OIDC) simple. Nécessite l'application Nginx.</fr-FR>
+	<es-ES>Pocket ID: inicie sesión en sus propias aplicaciones con llaves de acceso (huella, rostro o llave de seguridad) en lugar de contraseñas - un proveedor OpenID Connect (OIDC) sencillo. Necesita la aplicación Nginx.</es-ES>
+	<de-DE>Pocket ID: Anmeldung bei den eigenen Apps mit Passkeys (Fingerabdruck, Gesicht oder Sicherheitsschlüssel) statt Passwörtern - ein einfacher OpenID-Connect-Anbieter (OIDC). Benötigt die Nginx-App.</de-DE>
+</config>

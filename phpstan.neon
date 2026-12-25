@@ -34,6 +34,7 @@ parameters:
         - apps/pgweb/lib
         - apps/qbittorrent/lib
         - apps/rclone/lib
+        - apps/pocket-id/lib
         - apps/retroassembly/lib
         - apps/uptime-kuma/lib
         - apps/vaultwarden/lib
@@ -73,6 +74,7 @@ parameters:
         - apps/pgweb/manage/api.php
         - apps/php/manage/api.php
         - apps/phpMyAdmin/manage/api.php
+        - apps/pocket-id/manage/api.php
         - apps/postgresql/manage/api.php
         - apps/prometheus/manage/api.php
         - apps/python/manage/api.php

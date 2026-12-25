@@ -1,0 +1,6 @@
+{
+    "name":    "id",
+    "label":   "Pocket ID",
+    "target":  "http://127.0.0.1:1411",
+    "uploads": true
+}

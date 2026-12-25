@@ -208,6 +208,7 @@ So each app has its own ID, listed here. They count down from 99 *(below 51 are 
 | 498 | [`utube`](utube/README.md) | `utube` |
 | 497 | [`filebrowser`](filebrowser/README.md) | `filebrowser` |
 | 496 | [`buggregator`](buggregator/README.md) | `buggregator` |
+| 495 | [`pocket-id`](pocket-id/README.md) | `pocketid` |
 
 ## APKG Helpers
 
