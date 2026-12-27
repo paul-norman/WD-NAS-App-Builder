@@ -13,10 +13,10 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=3.4.0
+VERSION=3.5.0
 # Each architecture's release (from its checksums.txt)
-POCKETID_SHA256=28a7c76402e4103a8812ae9a88a83e1b42eb4fb71a970d0400edcd72f57e805c
-POCKETID_ARMHF_SHA256=bb74fc3770303243c03ee13991cc5e88a1f89608767cfb1d901d08beda46b72f
+POCKETID_SHA256=dc4663edb8b1978b8a3fabc4b2fc9b0ad0e92018dd38535731960a12dd94d126
+POCKETID_ARMHF_SHA256=261e45ed421f52776ae47e70f3664fa21179de0f094b6bf1ccc2fa95f902cc53
 # The architectures built (each into packages/static/pocket-id/<version>/<arch>)
 ARCHES='amd64 armhf'
 
