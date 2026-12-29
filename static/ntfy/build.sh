@@ -14,11 +14,11 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=2.39.0
+VERSION=2.40.0
 # Each architecture's release, as its checksums.txt publishes it
-NTFY_SHA256=42fa440d6a6fa141eb1a7e4ae410be9d47e42589401b861f68cfbb5d93b9c7bb
+NTFY_SHA256=bd35242484a6603988a1cde2a456275b7d28dabdf1ae2d87ef95e9bdc9555879
 # Its source (GitHub's archive of the release's tag), for the ARM build
-NTFY_SOURCE_SHA256=6d811e503c773ad39033c3086b2a0a172aafcc0c2f028e77fff30d5cd1e8d524
+NTFY_SOURCE_SHA256=557f5dd74184227822f4c6117af4a823f8ff54ce1ebc852e48dfb15c2b34935a
 # The documentation's tools (ntfy's requirements.txt doesn't pin them)
 MKDOCS_VERSION=1.6.1
 MKDOCS_MATERIAL_VERSION=9.8.1
