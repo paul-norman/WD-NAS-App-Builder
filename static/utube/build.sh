@@ -14,9 +14,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=1.14.4
+VERSION=1.14.5
 # The release's utube-linux-x64, as its SHA256SUMS publishes it
-UTUBE_SHA256=17974ca6fb3245414edc6fdf35ed7815b848223096bdfddc5a9c564712d7a2e4
+UTUBE_SHA256=2133f0e186e49593a7cde9efdc2060b8bcfc00e69ad36e6625bbacc4031f6549
 
 BUILD_PATH=/build
 OUTPUT=/data/packages/static/utube/${VERSION}/amd64
