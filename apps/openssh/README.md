@@ -1,10 +1,10 @@
 # OpenSSH App
 
-Replaces the NAS's own SSH server - **OpenSSH 8.4p1**, from 2020 - with **OpenSSH 10.6p2**, keeping everything WD set up: its settings, its host key *(so computers that know the NAS don't warn)* and its login *(user `sshd`, with the password set in the dashboard)*. Its page adds SSH keys and a "keys only" switch, and shows how to set up a computer to connect. Intel models only.
+Replaces the NAS's own SSH server - **OpenSSH 8.4p1**, from 2020 - with **OpenSSH 10.7p2**, keeping everything WD set up: its settings, its host key *(so computers that know the NAS don't warn)* and its login *(user `sshd`, with the password set in the dashboard)*. Its page adds SSH keys and a "keys only" switch, and shows how to set up a computer to connect.
 
 - OpenSSH's own release is used *(checked against its SHA256; also signed with OpenSSH's release key)*, built by `static/openssh` fully static against musl, with OpenSSL's libcrypto *(for RSA keys - the NAS's host key is one)*. Nothing depends on the NAS's own libraries, and musl reads `/etc/passwd` and `/etc/shadow` itself: a static glibc build would load the NAS's own user lookup libraries at every login, and break when they change.
 - **What's newer**: post-quantum key exchange *(`mlkem768x25519` - OpenSSH 10.1+ clients warn about servers without it)*, the pre-login code in its own process *(`sshd-auth`)* inside a system call sandbox, penalties for addresses that keep failing to log in *(the internet's scanners - except the NAS itself)*, strict key exchange *(against the Terrapin attack)* and six years of fixes.
-- **Enabling** the app switches the NAS to OpenSSH 10.6, **disabling** it switches back to WD's 8.4. The NAS's `/` and `/etc` are rebuilt on every boot, so the switch is made again on every boot.
+- **Enabling** the app switches the NAS to OpenSSH 10.7, **disabling** it switches back to WD's 8.4. The NAS's `/` and `/etc` are rebuilt on every boot, so the switch is made again on every boot.
 - SSH is still switched on and off in the dashboard *(Settings → Network → SSH)*: with SSH off, the app's `sshd` starts when it's switched on.
 
 ## Keys
@@ -27,7 +27,7 @@ Then commands like: `ssh nas`, `sftp nas`, `scp file nas:/shares/Public/` will w
 
 ## How it works
 
-WD starts its sshd with `ssh_daemon -s` *(at boot, and from the dashboard's SSH switch)*, which runs `/usr/sbin/sshd -E /var/log/sshd.log -f /etc/ssh/sshd_config` - `/usr/sbin/sshd` being a link in RAM to WD's binary *(and `/usr/bin/sftp-server` to WD's SFTP server)*. So `ssh_ctl.sh` slips 10.6 underneath, and WD's scripts carry on working:
+WD starts its sshd with `ssh_daemon -s` *(at boot, and from the dashboard's SSH switch)*, which runs `/usr/sbin/sshd -E /var/log/sshd.log -f /etc/ssh/sshd_config` - `/usr/sbin/sshd` being a link in RAM to WD's binary *(and `/usr/bin/sftp-server` to WD's SFTP server)*. So `ssh_ctl.sh` slips 10.7 underneath, and WD's scripts carry on working:
 
 1. Its own user for privilege separation *(`sshpriv`, ID 85 - WD's `sshd` user is the login user, with root's ID)*, `/var/empty`, and `/usr/local/openssh`: links to the app's programs, where its sshd was built to find its helpers *(`sshd-session`, `sshd-auth`)*. Its sandbox is chosen there: seccomp filters if the NAS's kernel has them *(a tiny check, `seccomp_check`, tries one)* - since 10.4 sshd stops rather than run without its sandbox - or otherwise a build of `sshd-auth` without one *(privilege separation still applies: the pre-login code runs as `sshpriv`, shut in `/var/empty`)*.
 2. A **trial**: the app's sshd with WD's configuration on a spare port on the NAS itself, and a login to it - a command and SFTP, with a throwaway key.
@@ -48,4 +48,4 @@ From the project root directory:
 ./build.sh openssh
 ```
 
-The WD bin files will be created in `packages/openssh/`. The app's version *(`10.6.2` for OpenSSH's `10.6p2`)* is set in `apkg.rc` and `static/openssh/build.sh` *(which must match, with OpenSSH's version and its release's checksum)*.
+The WD bin files will be created in `packages/openssh/`. The app's version *(`10.7.2` for OpenSSH's `10.7p2`)* is set in `apkg.rc` and `static/openssh/build.sh` *(which must match, with OpenSSH's version and its release's checksum)*.

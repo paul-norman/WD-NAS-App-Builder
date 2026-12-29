@@ -1,6 +1,6 @@
 #!/bin/sh
 # The OpenSSH app from its package (tests/common/nas.sh), on a stand-in for WD's own SSH server (wd.sh: OpenSSH 8.4p1
-# set out as WD has it): 10.6 swapped in underneath WD's ssh_daemon after a trial login, an open session kept, the same
+# set out as WD has it): 10.7 swapped in underneath WD's ssh_daemon after a trial login, an open session kept, the same
 # logins (the user's key, the password, root refused), SFTP, keys from the page, password logins off, falling back to
 # WD's sshd when the app's can't take over, no seccomp filters, a reboot, switching back, removal
 . /t/common/nas.sh openssh
@@ -30,9 +30,9 @@ wait_server OpenSSH_8.4p1 && [ "$(key_login /client/old_rsa sshd 'id -u')" = 0 ]
 (ssh $O -i /client/old_rsa sshd@127.0.0.1 'sleep 25; echo still-connected' > /tmp/session.out 2>&1 &)
 sleep 2
 
-echo '== switched to 10.6'
+echo '== switched to 10.7'
 install_app
-wait_server OpenSSH_10.6 && pass 'OpenSSH 10.6 answers on port 22' || fail "not switched: $(server) $(tail -n 6 /tmp/debug_apkg)"
+wait_server OpenSSH_10.7 && pass 'OpenSSH 10.7 answers on port 22' || fail "not switched: $(server) $(tail -n 6 /tmp/debug_apkg)"
 [ "$(readlink /usr/sbin/sshd)" = /usr/local/openssh/sshd ] && [ "$(readlink /usr/bin/sftp-server)" = /usr/local/openssh/libexec/sftp-server ] \
     && [ "$(listener)" = "$(readlink -f $P/openssh/binaries/bin/sshd)" ] && grep -q 'trial' /tmp/debug_apkg -v && ! grep -q 'trial login .* failed' /tmp/debug_apkg \
     && pass "WD's links point at the app's sshd and sftp-server; its listener is the app's (after a trial login)" || fail "links: $(readlink /usr/sbin/sshd) $(listener)"
@@ -57,15 +57,15 @@ mkdir -p /mnt/HD/HD_a2/Public && echo 'a file from the laptop' > /tmp/up.txt
 printf 'put /tmp/up.txt /mnt/HD/HD_a2/Public/up.txt\nget /mnt/HD/HD_a2/Public/up.txt /tmp/down.txt\n' | sftp $O -i /client/old_rsa -b - sshd@127.0.0.1 > /dev/null 2>&1
 cmp -s /tmp/up.txt /tmp/down.txt && pass "SFTP: a file up and back (the app's sftp-server)" || fail 'sftp'
 kill "$(cat /var/run/sshd.pid)"; sleep 1; /usr/sbin/ssh_daemon -s
-wait_server OpenSSH_10.6 && pass "switched off and on in the dashboard (WD's ssh_daemon -s): the app's sshd again" || fail "WD's restart: $(server)"
+wait_server OpenSSH_10.7 && pass "switched off and on in the dashboard (WD's ssh_daemon -s): the app's sshd again" || fail "WD's restart: $(server)"
 
 echo '== its page'
 page_up
 ST=$(get status)
 FP=$(ssh-keygen -l -f /etc/ssh/ssh_host_rsa_key.pub | cut -d ' ' -f 2)
-[ "$(echo "$ST" | j '$d["listener"]')" = '"app"' ] && [ "$(echo "$ST" | j '$d["version"]')" = '"10.6p2"' ] && [ "$(echo "$ST" | j '$d["sandbox"]')" = '"seccomp"' ] \
+[ "$(echo "$ST" | j '$d["listener"]')" = '"app"' ] && [ "$(echo "$ST" | j '$d["version"]')" = '"10.7p2"' ] && [ "$(echo "$ST" | j '$d["sandbox"]')" = '"seccomp"' ] \
     && [ "$(echo "$ST" | j '$d["host_keys"][0]["fingerprint"]')" = "\"$FP\"" ] && [ "$(echo "$ST" | j '$d["home"]["keys"][0]["comment"]')" = '"users-old-key"' ] \
-    && [ "$(echo "$ST" | j '$d["home"]["kept"]')" = false ] && pass "the page: 10.6p2 running (seccomp sandbox), the NAS's fingerprint, the user's own key (in RAM here: lost at a reboot)" \
+    && [ "$(echo "$ST" | j '$d["home"]["kept"]')" = false ] && pass "the page: 10.7p2 running (seccomp sandbox), the NAS's fingerprint, the user's own key (in RAM here: lost at a reboot)" \
     || fail "status: $(echo "$ST" | head -c 400)"
 
 echo '== keys from the page'
@@ -81,14 +81,14 @@ R=$(post add_key --data-urlencode "key=$(cat $NEW.pub)" -d "name=Paul's laptop")
 post add_key --data-urlencode "key=$(cat $NEW.pub)" | grep -q 'already there' && pass 'the same key again refused' || fail 'duplicate'
 
 echo '== password logins off'
-post passwords > /dev/null; wait_server OpenSSH_10.6
+post passwords > /dev/null; wait_server OpenSSH_10.7
 [ "$(pw_login sshd Wd-Passw0rd)" != logged-in ] && [ "$(key_login $NEW sshd 'echo in')" = in ] && [ "$(key_login /client/old_rsa sshd 'echo in')" = in ] \
     && [ "$(get status | j '$d["passwords"]')" = false ] && pass 'keys only: the password refused, both keys log in (SSH restarted)' || fail "passwords off: $(pw_login sshd Wd-Passw0rd)"
 mv /home/root/.ssh/authorized_keys /tmp/home_keys
 FPNEW=$(ssh-keygen -l -f $NEW.pub | cut -d ' ' -f 2)
 post remove_key --data-urlencode "fingerprint=$FPNEW" | grep -q 'last key' && pass "the last key can't be removed while password logins are off" || fail 'last key removed'
 mv /tmp/home_keys /home/root/.ssh/authorized_keys
-post passwords -d on=1 > /dev/null; wait_server OpenSSH_10.6
+post passwords -d on=1 > /dev/null; wait_server OpenSSH_10.7
 [ "$(pw_login sshd Wd-Passw0rd)" = logged-in ] && pass '...and the password allowed again' || fail 'passwords on'
 post remove_key --data-urlencode "fingerprint=$FPNEW" > /dev/null
 key_login $NEW sshd 'echo in' | grep -q 'denied' && pass "a key removed on the page can't log in" || fail 'removed key still logs in'
@@ -99,18 +99,18 @@ sh $P/openssh/stop.sh $P/openssh > /dev/null 2>&1; wait_server OpenSSH_8.4p1
 mv $P/openssh/binaries/libexec/sshd-session /tmp/sshd-session
 sh $P/openssh/start.sh $P/openssh > /dev/null 2>&1
 wait_server OpenSSH_8.4p1 && [ "$(readlink /usr/sbin/sshd)" = /usr/local/modules/usr/sbin/sshd ] && [ "$(key_login /client/old_rsa sshd 'echo in')" = in ] \
-    && get status | grep -q 'trial login' && pass "a broken 10.6 fails its trial: WD's sshd keeps running, the page says why" || fail "fallback: $(server) $(get status | head -c 300)"
+    && get status | grep -q 'trial login' && pass "a broken 10.7 fails its trial: WD's sshd keeps running, the page says why" || fail "fallback: $(server) $(get status | head -c 300)"
 mv /tmp/sshd-session $P/openssh/binaries/libexec/sshd-session
 post restart > /dev/null
-wait_server OpenSSH_10.6 && [ "$(get status | j '$d["fallback"]')" = '""' ] && pass 'Restart SSH on the page: 10.6 again' || fail "after the fix: $(server)"
+wait_server OpenSSH_10.7 && [ "$(get status | j '$d["fallback"]')" = '""' ] && pass 'Restart SSH on the page: 10.7 again' || fail "after the fix: $(server)"
 
 echo '== no seccomp filters'
 sh $P/openssh/stop.sh $P/openssh > /dev/null 2>&1; wait_server OpenSSH_8.4p1
 mv $P/openssh/binaries/bin/seccomp_check /tmp/seccomp_check; printf '#!/bin/sh\nexit 2\n' > $P/openssh/binaries/bin/seccomp_check; chmod 755 $P/openssh/binaries/bin/seccomp_check
 sh $P/openssh/start.sh $P/openssh > /dev/null 2>&1
-wait_server OpenSSH_10.6 && [ "$(readlink /usr/local/openssh/libexec/sshd-auth)" = $P/openssh/binaries/libexec-nosandbox/sshd-auth ] \
+wait_server OpenSSH_10.7 && [ "$(readlink /usr/local/openssh/libexec/sshd-auth)" = $P/openssh/binaries/libexec-nosandbox/sshd-auth ] \
     && [ "$(get status | j '$d["sandbox"]')" = '"none"' ] && [ "$(key_login $NEW sshd 'echo in')" = in ] \
-    && pass 'a kernel without seccomp filters: 10.6 without its sandbox, logins work' || fail "no seccomp: $(server) $(readlink /usr/local/openssh/libexec/sshd-auth)"
+    && pass 'a kernel without seccomp filters: 10.7 without its sandbox, logins work' || fail "no seccomp: $(server) $(readlink /usr/local/openssh/libexec/sshd-auth)"
 mv -f /tmp/seccomp_check $P/openssh/binaries/bin/seccomp_check
 
 echo '== a reboot'
@@ -121,7 +121,7 @@ ln -sf /usr/local/modules/usr/sbin/sshd /usr/sbin/sshd; ln -sf /usr/local/module
 sed -i '/^sshpriv:/d' /etc/passwd /etc/group /etc/shadow
 /usr/sbin/ssh_daemon -s; wait_server OpenSSH_8.4p1
 sh $P/openssh/init.sh $P/openssh > /dev/null 2>&1; sh $P/openssh/start.sh $P/openssh > /dev/null 2>&1
-wait_server OpenSSH_10.6 && [ "$(key_login $NEW sshd 'echo in')" = in ] && pass "after a reboot: 10.6 again, the page's key still logs in" || fail "reboot: $(server) $(tail -n 4 /tmp/debug_apkg)"
+wait_server OpenSSH_10.7 && [ "$(key_login $NEW sshd 'echo in')" = in ] && pass "after a reboot: 10.7 again, the page's key still logs in" || fail "reboot: $(server) $(tail -n 4 /tmp/debug_apkg)"
 
 echo '== switched back (stopped)'
 sh $P/openssh/stop.sh $P/openssh > /dev/null 2>&1

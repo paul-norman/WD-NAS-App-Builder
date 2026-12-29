@@ -26,9 +26,9 @@ set -o pipefail
 set -x
 
 # The app's version, and OpenSSH's (10.6p2 = OpenSSH 10.6, portable release 2)
-VERSION=10.6.2
-OPENSSH_VERSION=10.6p2
-SHA256=9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b
+VERSION=10.7.2
+OPENSSH_VERSION=10.7p2
+SHA256=16f91007ae0b9730bafaa2d5f2ecf085e03e815d2c4283c325b4bfbb20d12460
 PRIVSEP_USER=sshpriv
 # The ARM models' OpenSSL (its libcrypto) and zlib (the Intel models' are Alpine's), as their releases publish them
 OPENSSL_VERSION=3.5.9
@@ -116,10 +116,10 @@ build_openssh() {
         cc=${TOOLS_PATH}/arm-cc
     fi
 
-    mkdir -p ${BUILD_PATH}/${arch}
-    cd ${BUILD_PATH}/${arch}
-    tar -xzf ${BUILD_PATH}/openssh.tar.gz
-    cd openssh-${OPENSSH_VERSION}
+    # (its folder in the archive isn't always named after its version: 10.7p2's is openssh-10.7p1)
+    mkdir -p ${BUILD_PATH}/${arch}/openssh
+    cd ${BUILD_PATH}/${arch}/openssh
+    tar -xzf ${BUILD_PATH}/openssh.tar.gz --strip-components=1
 
     # No PAM, utmp, wtmp or lastlog: WD's sshd uses none - passwords are checked against /etc/shadow - and musl's login
     # records are stubs (the pre-login program without a sandbox first, then everything with the seccomp sandbox)
