@@ -26,9 +26,9 @@ set -o pipefail
 set -x
 
 # The app's version, and OpenSSH's (10.6p2 = OpenSSH 10.6, portable release 2)
-VERSION=10.6.2
-OPENSSH_VERSION=10.6p2
-SHA256=9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b
+VERSION=10.7.2
+OPENSSH_VERSION=10.7p2
+SHA256=16f91007ae0b9730bafaa2d5f2ecf085e03e815d2c4283c325b4bfbb20d12460
 PRIVSEP_USER=sshpriv
 # The ARM models' OpenSSL (its libcrypto) and zlib (the Intel models' are Alpine's), as their releases publish them
 OPENSSL_VERSION=3.5.9
