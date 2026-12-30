@@ -12,9 +12,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=1.100.0
-EXPORTER_SHA256=bae390cfbc09b83c739a2d440a3cd73dd2be7c437bc0e9ecf39d599d7e043047
-EXPORTER_ARMHF_SHA256=fb84d672acb802fae30a3e14270e803c13fb9817b688088e3608764186c9ba6e
+VERSION=1.101.1
+EXPORTER_SHA256=929f2319826f3a48e0ac74c77d00e06eab84cb99d2f97cad086bb0d97ec42ccb
+EXPORTER_ARMHF_SHA256=9ab3f888d3431aeb6c8d89221920fc736a04e3da46a793875e10fc698e86a7a6
 # The architectures built (each into packages/static/redis_exporter/<version>/<arch>)
 ARCHES='amd64 armhf'
 
