@@ -42,7 +42,7 @@ services:
   qbittorrent:
     <<: *common
     container_name: qbittorrent
-    image: lscr.io/linuxserver/qbittorrent:5.3.2@sha256:9bcd82a33cb07a1e22b132f3cc68bb3ac999442da8bed17728d5cf1f4b3eb5af
+    image: lscr.io/linuxserver/qbittorrent:5.3.2@sha256:5f60c84225b8798b5e5d80773b5f9788858062ae925984be76718bea912f32a7
     environment:
       <<: *linuxserver
       WEBUI_PORT: 8090
@@ -58,7 +58,7 @@ services:
   prowlarr:
     <<: [*common, *nas]
     container_name: prowlarr
-    image: lscr.io/linuxserver/prowlarr:3.2.1@sha256:e89b1e7cabe90c1764742170febaaf01bb8feb2e59c1bbcdb76a3db20fd33c3f
+    image: lscr.io/linuxserver/prowlarr:3.2.1@sha256:1e7ebf860496bf38d1fd2886a8589ec13b833f56f41e5a02f2ced826292673ae
     environment:
       <<: *linuxserver
       PROWLARR__AUTH__APIKEY: ${PROWLARR_API_KEY}
@@ -83,7 +83,7 @@ services:
   radarr:
     <<: [*common, *nas]
     container_name: radarr
-    image: lscr.io/linuxserver/radarr:7.1.2@sha256:70ac2568d013c5dbdd19c4d44096aa21bf6bd4f72df1c0acbb5a032074b3ca3d
+    image: lscr.io/linuxserver/radarr:7.1.2@sha256:19c62708aa10459ab1a71261e0b3d4827f619a08a6b0d9b10deea854b587f25a
     environment:
       <<: *linuxserver
       RADARR__AUTH__APIKEY: ${RADARR_API_KEY}
@@ -96,7 +96,7 @@ services:
   bazarr:
     <<: *common
     container_name: bazarr
-    image: lscr.io/linuxserver/bazarr:1.6.3@sha256:80949d78aac6b9b1fb7a242b480e74b0370a80be966fc14bdd2133ecd93098fa
+    image: lscr.io/linuxserver/bazarr:1.6.3@sha256:492fc7168d647b0e01d4b1ebe4189f5d860aa67f58672cb91ea92bfd450831d9
     environment:
       <<: *linuxserver
     volumes:
@@ -123,7 +123,7 @@ services:
     <<: [*common, *nas]
     container_name: lidarr
     profiles: ['${LIDARR:-off}']
-    image: lscr.io/linuxserver/lidarr:3.1.6@sha256:a41dc107e2ef71a8f6dd4dffb0e3d996dbdf1861203198f59b8a522953d1e77d
+    image: lscr.io/linuxserver/lidarr:3.1.6@sha256:bf97a09d257a9b6545ffd6dc1d14ac9c1d87ad8a59e7ff18cc008ef20de9038a
     environment:
       <<: *linuxserver
       LIDARR__AUTH__APIKEY: ${LIDARR_API_KEY}
@@ -153,7 +153,7 @@ services:
     <<: *common
     container_name: sabnzbd
     profiles: ['${SABNZBD:-off}']
-    image: lscr.io/linuxserver/sabnzbd:5.2.0@sha256:361b58afad0cd626c467b70ee96380e8d06b7770146d5013271245fa3cc9590a
+    image: lscr.io/linuxserver/sabnzbd:5.2.1@sha256:4d4ed164011a0f0ba287604e01cd0fb17115060b0c29824c025bcdac0292a11c
     environment:
       <<: *linuxserver
     volumes:
