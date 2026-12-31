@@ -9,9 +9,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=2.23.0
+VERSION=2.24.0
 # The release's buggregator-linux-amd64, as its checksums.txt publishes it
-BUGGREGATOR_SHA256=207f086577f43b187e891f1449f473e4449d39cafaffc77017cb18fbe5cc2a2a
+BUGGREGATOR_SHA256=862a472769c4789cfbd60da5cd97005116a6c2f9bf04e49b98c760d58cd9ee63
 
 BUILD_PATH=/build
 OUTPUT=/data/packages/static/buggregator/${VERSION}/amd64

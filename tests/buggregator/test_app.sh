@@ -37,7 +37,7 @@ php -r '$f=$argv[1]; $s=json_decode(file_get_contents($f),true); $s["domain"]=$a
 
 echo '== first start'
 install_app
-wait_port 8111 60 && PW=$(cat $D/password) && api /api/version | grep -q '2.23.0' && pass 'answering on 8111 (2.23.0)' \
+wait_port 8111 60 && PW=$(cat $D/password) && api /api/version | grep -q '2.24.0' && pass 'answering on 8111 (2.24.0)' \
     || { fail "not answering: $(tail -n 10 /tmp/start.log; tail -n 20 $D/buggregator.log)"; exit 1; }
 PID=$(cat /var/run/buggregator.pid)
 INNER=$(inner)
@@ -115,8 +115,8 @@ N=$(api '/api/events?limit=100' | j 'count($d["data"])')
 echo '== its page'
 page_up buggregator
 ST=$(get status)
-[ "$(echo "$ST" | j '[$d["running"], $d["answering"], $d["version"], $d["listen"], $d["keep_days"], $d["max_mb"], $d["local_requests"]]')" = '[true,true,"2.23.0","all",30,512,false]' ] \
-    && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://buggregator.$DOMAIN/\"" ] && pass 'status: running, 2.23.0, its site, the default settings' || fail "status: $(echo "$ST" | head -c 500)"
+[ "$(echo "$ST" | j '[$d["running"], $d["answering"], $d["version"], $d["listen"], $d["keep_days"], $d["max_mb"], $d["local_requests"]]')" = '[true,true,"2.24.0","all",30,512,false]' ] \
+    && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://buggregator.$DOMAIN/\"" ] && pass 'status: running, 2.24.0, its site, the default settings' || fail "status: $(echo "$ST" | head -c 500)"
 [ "$(post password -d show=1 | j '$d["password"]')" = "\"$PW\"" ] && pass 'the page shows the password' || fail 'password not shown'
 [ "$(post test_sms -d confirm=1 | j '$d["ok"]')" = true ] && caught sms 'A test from the NAS' && pass 'its test SMS' || fail 'test SMS'
 OLD=$PW; NEW='a new pass: phrase £9 $x "q"'
