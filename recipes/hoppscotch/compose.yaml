@@ -1,5 +1,5 @@
-# Hoppscotch on a WD My Cloud NAS (OS5, Intel models) - based on Hoppscotch's own docker-compose.yml for 2026.11.1:
-#     https://github.com/hoppscotch/hoppscotch/blob/2026.11.1/docker-compose.yml
+# Hoppscotch on a WD My Cloud NAS (OS5, Intel models) - based on Hoppscotch's own docker-compose.yml for 2026.12.0:
+#     https://github.com/hoppscotch/hoppscotch/blob/2026.12.0/docker-compose.yml
 #
 # Changes from Hoppscotch's file (see README.md):
 #  - everything on one address (its subpath mode): the app at /, its admin dashboard at /admin
@@ -42,7 +42,7 @@ services:
 
   hoppscotch:
     container_name: hoppscotch
-    image: hoppscotch/hoppscotch:2026.11.1@sha256:a4d0b2292289cee5f182a0952e291df9705834b9124a0423361da5b1807fd3fd
+    image: hoppscotch/hoppscotch:2026.12.0@sha256:1c2b9177cad463f55f867a16b83c17612d70ff5bdbcf35292f15f7e50f0cfa3b
     command: ['sh', '-c', './node_modules/.bin/prisma migrate deploy && exec node /usr/src/app/aio_run.mjs']
     environment:
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/hoppscotch
@@ -77,7 +77,7 @@ services:
   # The request proxy: for people signed in to Hoppscotch only
   proxy:
     container_name: hoppscotch_proxy
-    image: hoppscotch/hoppscotch:2026.11.1@sha256:a4d0b2292289cee5f182a0952e291df9705834b9124a0423361da5b1807fd3fd
+    image: hoppscotch/hoppscotch:2026.12.0@sha256:1c2b9177cad463f55f867a16b83c17612d70ff5bdbcf35292f15f7e50f0cfa3b
     command: ['node', '/nas/proxy.mjs']
     environment:
       ALLOW_NAS: ${ALLOW_NAS}
@@ -99,7 +99,7 @@ services:
   # Hoppscotch and its request proxy on one address
   front:
     container_name: hoppscotch_front
-    image: hoppscotch/hoppscotch:2026.11.1@sha256:a4d0b2292289cee5f182a0952e291df9705834b9124a0423361da5b1807fd3fd
+    image: hoppscotch/hoppscotch:2026.12.0@sha256:1c2b9177cad463f55f867a16b83c17612d70ff5bdbcf35292f15f7e50f0cfa3b
     command: ['caddy', 'run', '--config', '/nas/Caddyfile', '--adapter', 'caddyfile']
     ports:
       - '127.0.0.1:3004:8000'
