@@ -20,9 +20,9 @@ set -e
 set -o pipefail
 set -x
 
-VERSION=3.1.1
+VERSION=3.1.2
 # TubeHaus's release has no source archive of its own: GitHub's archive of its tag, pinned here
-TUBEHAUS_SHA256=62775c9d669c76bc8953ae705ff587c37efbfda8bb368c8c53b3ceca355a828d
+TUBEHAUS_SHA256=caebe70b05e1f3d97216bfe28742901233e6ec9ef1656c3873d12553d23e5dc6
 PYTHON_VERSION=3.14.10
 PYTHON_RELEASE=20261026
 PYTHON_SHA256=4d3c16c59ed0802a3d1d34d8bce504b15ceeaff39d62dadecc6a9fa803412aed

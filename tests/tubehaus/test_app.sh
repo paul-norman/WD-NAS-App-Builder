@@ -58,7 +58,7 @@ grep -q '^ *export HT_VID_PREFETCH=0$' $P/tubehaus/tubehaus_ctl.sh \
 
 echo '== its front'
 H=$(curl -s -D - -o /tmp/index.html -H 'Accept: text/html' $M/)
-grep -q 'app.css?v=3.1.1' /tmp/index.html && echo "$H" | grep -qi '^X-Content-Type-Options: nosniff' \
+grep -q 'app.css?v=3.1.2' /tmp/index.html && echo "$H" | grep -qi '^X-Content-Type-Options: nosniff' \
     && echo "$H" | grep -qi '^Referrer-Policy: same-origin' && ! echo "$H" | grep -qi '^Server:' \
     && pass 'the web app at / (stamped with its version), with the privacy headers and no Server header' || fail "index: $H"
 [ "$(code -H 'Accept: text/html' "$M/watch?v=aaaaaaaaaaa")" = 200 ] && [ "$(code -H 'Accept: text/html' $M/@somechannel)" = 200 ] \
@@ -74,7 +74,7 @@ curl -s $M/login | grep -qi '<html' && curl -s $M/robots.txt | grep -q 'Disallow
 
 OLD_TV='Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.79 Safari/537.36'
 curl -s -A "$OLD_TV" -H 'Accept: text/html' $M/ | cmp -s - $P/tubehaus/binaries/tubehaus/web/old/index.html \
-    && grep -q 'app.css?v=3.1.1' $P/tubehaus/binaries/tubehaus/web/old/index.html \
+    && grep -q 'app.css?v=3.1.2' $P/tubehaus/binaries/tubehaus/web/old/index.html \
     && curl -s -A "$OLD_TV" $M/y/core.js | cmp -s - $P/tubehaus/binaries/tubehaus/web/old/y/core.js \
     && [ "$(code -A "$OLD_TV" $M/y/app.css)" = 200 ] && pass 'an older TV: its own copy of the web app' || fail 'older TV'
 FONT=$(basename "$(ls $P/tubehaus/binaries/tubehaus/web/y/font/*.woff2 | head -n 1)")
@@ -86,10 +86,10 @@ echo '== its page'
 page_up tubehaus
 ST=$(get status)
 CODE=$(cat $S/setup-code.txt)
-[ "$(echo "$ST" | j '$d["running"] && $d["answering"] && $d["setup"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"3.1.1"' ] \
+[ "$(echo "$ST" | j '$d["running"] && $d["answering"] && $d["setup"]')" = true ] && [ "$(echo "$ST" | j '$d["version"]')" = '"3.1.2"' ] \
     && [ "$(echo "$ST" | j '$d["setup_code"]')" = "\"$CODE\"" ] && [ "$(echo "$ST" | j '$d["site"]["url"]')" = "\"https://tubehaus.$DOMAIN/\"" ] \
     && [ "$(echo "$ST" | j '$d["listen"]')" = '"local"' ] \
-    && pass "status: running, 3.1.1, not set up yet with its setup code ($CODE), its site, only through Nginx" || fail "status: $(echo "$ST" | head -c 400)"
+    && pass "status: running, 3.1.2, not set up yet with its setup code ($CODE), its site, only through Nginx" || fail "status: $(echo "$ST" | head -c 400)"
 grep -q "its address: https://tubehaus.$DOMAIN)" /tmp/debug_apkg && pass 'its address: its site' || fail "address: $(grep 'its address' /tmp/debug_apkg)"
 
 echo '== set up, and who may come in'
@@ -123,7 +123,7 @@ K=$(login $M | sed -n 's/^Set-Cookie: \([^;]*\);.*/\1/Ip')
     && pass 'signed in: let in' || fail "signed in: $K"
 
 echo '== its site'
-grep -q 'proxy_pass *http://127.0.0.1:3011' $P/_nginx/sites/60-app-tubehaus.conf 2>/dev/null && site / -H 'Accept: text/html' -H "Cookie: $K" | grep -q 'app.css?v=3.1.1' \
+grep -q 'proxy_pass *http://127.0.0.1:3011' $P/_nginx/sites/60-app-tubehaus.conf 2>/dev/null && site / -H 'Accept: text/html' -H "Cookie: $K" | grep -q 'app.css?v=3.1.2' \
     && pass "its site https://tubehaus.$DOMAIN/ (the web app, signed in)" || fail "site: $(ls $P/_nginx/sites; site / -H "Cookie: $K" | head -c 300)"
 login "https://tubehaus.$DOMAIN" --resolve "tubehaus.$DOMAIN:443:127.0.0.1" | grep -i '^Set-Cookie' | grep -q 'Secure' \
     && pass 'its sign-in cookie Secure over HTTPS (through Nginx)' || fail 'cookie flags'
