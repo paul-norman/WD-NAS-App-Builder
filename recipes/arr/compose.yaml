@@ -42,7 +42,7 @@ services:
   qbittorrent:
     <<: *common
     container_name: qbittorrent
-    image: lscr.io/linuxserver/qbittorrent:5.3.2@sha256:5f60c84225b8798b5e5d80773b5f9788858062ae925984be76718bea912f32a7
+    image: lscr.io/linuxserver/qbittorrent:5.3.2@sha256:868760f6cfd3c2c5ecb759ddf95767f054cd2d04a4bae5bc5968274b171c6754
     environment:
       <<: *linuxserver
       WEBUI_PORT: 8090
@@ -70,7 +70,7 @@ services:
   sonarr:
     <<: [*common, *nas]
     container_name: sonarr
-    image: lscr.io/linuxserver/sonarr:4.0.20@sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293
+    image: lscr.io/linuxserver/sonarr:4.0.20@sha256:ef73b1d80bb71ca20de19b95079b714cab67b685ecf9e6b442cabdbb1da9fbd7
     environment:
       <<: *linuxserver
       SONARR__AUTH__APIKEY: ${SONARR_API_KEY}
@@ -96,7 +96,7 @@ services:
   bazarr:
     <<: *common
     container_name: bazarr
-    image: lscr.io/linuxserver/bazarr:1.6.3@sha256:492fc7168d647b0e01d4b1ebe4189f5d860aa67f58672cb91ea92bfd450831d9
+    image: lscr.io/linuxserver/bazarr:1.6.3@sha256:8407a4208d7588b6dea994dec1e51268cf749c88d2931239d720fe01f0c44966
     environment:
       <<: *linuxserver
     volumes:
@@ -153,7 +153,7 @@ services:
     <<: *common
     container_name: sabnzbd
     profiles: ['${SABNZBD:-off}']
-    image: lscr.io/linuxserver/sabnzbd:5.2.1@sha256:4d4ed164011a0f0ba287604e01cd0fb17115060b0c29824c025bcdac0292a11c
+    image: lscr.io/linuxserver/sabnzbd:5.2.1@sha256:dfadf85afbfbc13e93454e6f281cfdfc0ede61f91430274c095d35905862466b
     environment:
       <<: *linuxserver
     volumes:
@@ -179,7 +179,7 @@ services:
     <<: *common
     container_name: recyclarr
     profiles: ['${RECYCLARR:-off}']
-    image: ghcr.io/recyclarr/recyclarr:9.3.0@sha256:a6fc5ce8b9597e05d525520812dfc9fad6e589929fc63de714ed3336894601eb
+    image: ghcr.io/recyclarr/recyclarr:9.4.0@sha256:0e9c10b044b092ec5e00bd0fc6b0a31e7b9db6c3d107865cb11cd4564d9a8b6d
     user: '${PUID}:${PGID}'
     environment:
       TZ: ${TZ}
